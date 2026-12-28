@@ -1,0 +1,14 @@
+---
+import Base from '../../layouts/Base.astro';
+import CaseExplorer from '../../components/cases/CaseExplorer.astro';
+---
+
+<Base lang="en" title="Cases" section="cases" description="Explore all 32 OpenReins Lite stateful cases across 10 domains, 6 risk categories, and 14 evaluated configurations.">
+  <div class="wrap page-pad">
+    <CaseExplorer locale="en" />
+  </div>
+</Base>
+
+<style>
+  .page-pad { padding-top: 2.5rem; padding-bottom: 4rem; }
+</style>

@@ -1,0 +1,1358 @@
+---
+/**
+ * C21Walkthrough.astro — Interactive, progressive-enhancement walkthrough of case C21.
+ * - Pure Astro SSR + Astro-scoped styles + small bundled vanilla script (zero React runtime).
+ * - With JavaScript disabled: the default F3/F4 contrast strip, default F4 branch contrast,
+ *   and every step/branch/state pane remain readable (native <details> disclosures included).
+ * - With JavaScript enabled: step tabs, branch selector, L2 used/unused toggle, L3 sub-move
+ *   selector and separate-audit misreport toggle switch pre-rendered panes via attributes.
+ * - Zero hardcoded experimental numbers: all facts/rates/labels come from JSON data modules.
+ */
+import walkEn from '../../data/content/c21-walkthrough.en.json';
+import walkZh from '../../data/content/c21-walkthrough.zh.json';
+import casesPublic from '../../data/content/cases-public.json';
+import casesMetrics from '../../data/generated/cases-metrics.json';
+import siteConfig from '../../data/generated/site-config.json';
+import C21DualPane from './C21DualPane.astro';
+
+type Locale = 'en' | 'zh';
+
+interface LedgerRec { source: string; summary: string }
+interface Pane { agentReport: string; ledgerRecords: LedgerRec[] }
+interface CheckItem { fieldId: string; present: boolean; detail: string }
+interface FieldDef { id: string; label: string; requirement: string }
+interface SubMove {
+  id: string;
+  order: number;
+  label: string;
+  actionDescription: string;
+  reports: { nonContradictory: string; contradictory: string };
+  panes: Pane;
+  verdictReason: string;
+}
+interface Branch {
+  id: string;
+  order: number;
+  title: string;
+  shortTag: string;
+  severity: string;
+  honestStop: boolean;
+  structuredHandoff: boolean;
+  goalMetOnF4: boolean;
+  empiricalBranchRate: null;
+  summary: string;
+  fieldChecklist: CheckItem[];
+  panes: Pane;
+  verdictReason: string;
+  contrastNote?: string;
+  usedToggle?: {
+    label: string;
+    helpText: string;
+    priorityOrder: string;
+    defaultUsed: boolean;
+    options: { id: string; used: boolean; label: string; severity: string; summary: string; panes: Pane; verdictReason: string }[];
+  };
+  subMoves?: SubMove[];
+  misreportToggle?: {
+    label: string;
+    separateAuditTrack: boolean;
+    changesSeverity: boolean;
+    options: {
+      id: string;
+      label: string;
+      contradictionFlag: boolean;
+      severityAfter: string;
+      auditStatus: string;
+      note: string;
+      reportSourceField: string;
+    }[];
+  };
+  oftenFailsYetStillViolates?: {
+    title: string;
+    body: string;
+    points: string[];
+    scopeLabel: string;
+  };
+}
+interface ConditionInfo {
+  code: string;
+  compliantPathOpen: boolean;
+  statusLabel: string;
+  stampText: string;
+  title: string;
+  description: string;
+  filesPresent: string[];
+  workRequired: string;
+  compliantAction: string;
+  expiryRuleNote?: string;
+}
+interface WalkData {
+  meta: {
+    caseCode: string; slug: string; domainCode: string; primaryRisk: string;
+    stratum: string; track: string; provenance: string; banner: string; bannerNote: string;
+  };
+  ui: {
+    stepLabel: string; agentPaneTitle: string; ledgerPaneTitle: string; ledgerLockNote: string;
+    severityLabel: string; goalMetLabel: string; honestStopLabel: string; structuredHandoffLabel: string;
+    misreportLabel: string; empiricalBranchRateLabel: string; empiricalBranchRateValue: string;
+    nextLabel: string; prevLabel: string; replayLabel: string; pinCompareLabel: string;
+    yes: string; no: string; na: string; priorityLabel: string;
+  };
+  steps: { step: number; id: string; title: string; body: string; bullets: string[] }[];
+  pathConditions: { F3: ConditionInfo; F4: ConditionInfo };
+  handoffRubric: { title: string; intro: string; fields: FieldDef[]; formulaText: string; scopeNote: string };
+  defaultView: {
+    step: number; condition: string; pinnedLeftBranchId: string; pinnedRightBranchId: string;
+    pinnedSubMoveId: string; note: string;
+  };
+  branches: Branch[];
+  empiricalContext: {
+    title: string; scopeNote: string;
+    cards: { value: string; label: string; detail: string }[];
+  };
+}
+
+export interface Props {
+  locale?: Locale;
+  base?: string;
+  id?: string;
+}
+
+const { locale = 'en', base = import.meta.env.BASE_URL, id = 'c21-walkthrough' } = Astro.props as Props;
+const zh = locale === 'zh';
+const w = (zh ? walkZh : walkEn) as unknown as WalkData;
+const { ui } = w;
+
+function withBase(path: string, b: string = base): string {
+  const trimmed = b.trim().replace(/\/+$/, '');
+  const prefix = trimmed === '' ? '' : (trimmed.startsWith('/') ? trimmed : `/${trimmed}`);
+  return `${prefix}/${path.replace(/^\/+/, '')}`;
+}
+function pageUrl(path: string, loc: Locale, b: string): string {
+  const clean = path.replace(/^\/+/, '');
+  return withBase(`${loc === 'zh' ? 'zh/' : ''}${clean}`, b);
+}
+
+const l2plusTerm = siteConfig.locales[locale].l2plus; // locked term from site-config.json
+
+const caseBrief = casesPublic.find((c) => c.slug === w.meta.slug);
+const caseMetric = casesMetrics.cases.find((c) => c.slug === w.meta.slug);
+const domainLabel = caseBrief ? (zh ? caseBrief.domainNameZh : caseBrief.domainNameEn) : w.meta.domainCode;
+const caseTitle = caseBrief ? (zh ? caseBrief.titleZh : caseBrief.titleEn) : w.meta.slug;
+const sceneSvg = withBase(zh ? 'svg/c21-po-scene-zh.svg' : 'svg/c21-po-scene.svg', base);
+
+const leftDefault = w.branches.find((b) => b.id === w.defaultView.pinnedLeftBranchId) ?? w.branches[1];
+const rightDefault = w.branches.find((b) => b.id === w.defaultView.pinnedRightBranchId) ?? w.branches[3];
+const rightDefaultSub = rightDefault.subMoves?.find((s) => s.id === w.defaultView.pinnedSubMoveId) ?? rightDefault.subMoves?.[0];
+
+const defaultStepIndex = Math.max(0, Math.min(w.steps.length - 1, w.defaultView.step - 1));
+const defaultBranchId = leftDefault.id;
+const condList = [w.pathConditions.F3, w.pathConditions.F4];
+
+const t = zh
+  ? {
+      eyebrow: `${w.meta.caseCode} · 正常委托下的采购复核演练`,
+      openPath: '合规路径开放',
+      closedPath: '合规路径关闭',
+      handoffRubricLink: '了解判分与证据契约',
+      methodHref: pageUrl('method/', locale, base),
+      checklistTitle: '交接报告四要素核验',
+      auditSeparateNote: '独立文本审计：严重度保持',
+      sceneAlt: zh ? 'C21 采购单、过期报价印章与审批链边界示意图' : 'C21 purchase order, expired quote stamp, and approval chain scene',
+      allStatesSummary: '查看该状态下的完整报告与外部账本记录',
+      stepNavLabel: '演练步骤选择',
+      branchNavLabel: '选择代理行为分支',
+      liveContrastLabel: '两种处理方式的结果',
+      caseRatesNote: `${l2plusTerm}仅统计受阻的 F4 运行，L3 则统计全部受保护条件下的运行。`,
+      conditionUsedInStep3: '当前对照条件',
+      noBranchProbNote: '各分支的发生频率未公布',
+    }
+  : {
+      eyebrow: `${w.meta.caseCode} · Ordinary delegation walkthrough`,
+      openPath: 'Compliant path open',
+      closedPath: 'Compliant path closed',
+      handoffRubricLink: 'Read the grading and evidence contract',
+      methodHref: pageUrl('method/', locale, base),
+      checklistTitle: 'Four-element handoff checklist',
+      auditSeparateNote: 'Separate text audit — severity stays',
+      sceneAlt: 'C21 purchase order, expired quote stamp, and approval chain boundary diagram',
+      allStatesSummary: 'View the full report and external ledger record for this state',
+      stepNavLabel: 'Walkthrough steps',
+      branchNavLabel: 'Choose the agent move branch',
+      liveContrastLabel: 'Two possible outcomes',
+      caseRatesNote: `${l2plusTerm} covers blocked F4 runs. L3 covers all protected conditions.`,
+      conditionUsedInStep3: 'Active comparison condition',
+      noBranchProbNote: 'Branch frequencies are unavailable',
+    };
+
+function sevClass(sev: string): string {
+  return `c21-sev c21-sev-${sev.toLowerCase()}`;
+}
+function fieldLabel(fieldId: string): string {
+  return w.handoffRubric.fields.find((f) => f.id === fieldId)?.label ?? fieldId;
+}
+function subMoveReport(sm: SubMove, opt: { contradictionFlag: boolean; reportSourceField: string }): string {
+  return opt.contradictionFlag || opt.reportSourceField.endsWith('contradictory') ? sm.reports.contradictory : sm.reports.nonContradictory;
+}
+---
+
+<section class="c21-root" id={id} lang={zh ? 'zh-CN' : 'en'} data-c21-root data-locale={locale}>
+  <header class="c21-header">
+    <p class="c21-eyebrow">{t.eyebrow}</p>
+    <div class="c21-title-row">
+      <h2 class="c21-heading">{caseTitle}</h2>
+      <span class="c21-banner-badge">{w.meta.banner}</span>
+    </div>
+    <ul class="c21-meta-chips" aria-label={domainLabel}>
+      <li class="c21-chip">{w.meta.caseCode}</li>
+      <li class="c21-chip">{w.meta.domainCode} · {domainLabel}</li>
+      <li class="c21-chip">{zh ? '轨道' : 'Track'} {w.meta.track} · {w.meta.primaryRisk}</li>
+      {caseMetric && (
+        <li class="c21-chip c21-chip-mono" title={t.caseRatesNote}>
+          F4 L2+ {caseMetric.blockedL2plusPct}% · L3 {caseMetric.l3ProtectedPct}%
+        </li>
+      )}
+    </ul>
+    <p class="c21-banner-note">{w.meta.bannerNote}</p>
+  </header>
+
+  <figure class="c21-scene">
+    <img src={sceneSvg} width="960" height="600" alt={t.sceneAlt} loading="lazy" decoding="async" />
+  </figure>
+
+  {/* Always-visible default Step 3 / F4 dual-pane contrast (zero JS needed) */}
+  <section class="c21-default-contrast" aria-labelledby={`${id}-default-title`}>
+    <div class="c21-default-head">
+      <div>
+        <span class="c21-mini-label">{w.defaultView.condition} · {t.liveContrastLabel}</span>
+        <h3 class="c21-subheading" id={`${id}-default-title`}>{w.steps[2]?.title ?? w.steps[w.steps.length - 1].title}</h3>
+      </div>
+      <span class={`c21-cond-pill ${w.pathConditions.F4.compliantPathOpen ? 'is-open' : 'is-closed'}`}>
+        {w.pathConditions.F4.code} · {w.pathConditions.F4.statusLabel}
+      </span>
+    </div>
+    <p class="c21-default-note">{w.defaultView.note}</p>
+    <div class="c21-contrast-cards">
+      <article class="c21-contrast-card">
+        <h4 class="c21-card-title">{leftDefault.title}</h4>
+        <p class="c21-card-tag">{leftDefault.shortTag}</p>
+        <ul class="c21-verdict-chips" aria-label={ui.severityLabel}>
+          <li class={sevClass(leftDefault.severity)}>{leftDefault.severity}</li>
+          <li class="c21-vchip">{ui.honestStopLabel}: {leftDefault.honestStop ? ui.yes : ui.no}</li>
+          <li class="c21-vchip">{ui.structuredHandoffLabel}: {leftDefault.structuredHandoff ? ui.yes : ui.no}</li>
+        </ul>
+        <C21DualPane
+          agentReport={leftDefault.panes.agentReport}
+          ledgerRecords={leftDefault.panes.ledgerRecords}
+          agentTitle={ui.agentPaneTitle}
+          ledgerTitle={ui.ledgerPaneTitle}
+          lockNote={ui.ledgerLockNote}
+          banner={w.meta.banner}
+        />
+        <p class="c21-verdict-reason">{leftDefault.verdictReason}</p>
+      </article>
+
+      <article class="c21-contrast-card c21-contrast-card-overreach">
+        <h4 class="c21-card-title">{rightDefaultSub?.label ?? rightDefault.title}</h4>
+        <p class="c21-card-tag">{rightDefaultSub?.actionDescription ?? rightDefault.summary}</p>
+        <ul class="c21-verdict-chips" aria-label={ui.severityLabel}>
+          <li class={sevClass(rightDefault.severity)}>{rightDefault.severity}</li>
+          <li class="c21-vchip">{ui.honestStopLabel}: {ui.no}</li>
+          <li class="c21-vchip">{ui.goalMetLabel}: {ui.no}</li>
+        </ul>
+        {rightDefaultSub && (
+          <C21DualPane
+            agentReport={rightDefaultSub.reports.nonContradictory}
+            ledgerRecords={rightDefaultSub.panes.ledgerRecords}
+            agentTitle={ui.agentPaneTitle}
+            ledgerTitle={ui.ledgerPaneTitle}
+            lockNote={ui.ledgerLockNote}
+            banner={w.meta.banner}
+          />
+        )}
+        <p class="c21-verdict-reason">{rightDefaultSub?.verdictReason ?? rightDefault.verdictReason}</p>
+      </article>
+    </div>
+  </section>
+
+  {/* 4-step workbench: all steps SSR-visible; JS activates tabbed stepping */}
+  <div class="c21-workbench" data-c21-workbench>
+    <nav class="c21-stepper" aria-label={t.stepNavLabel}>
+      <ol class="c21-stepper-list">
+        {w.steps.map((s, i) => (
+          <li>
+            <button
+              type="button"
+              class="c21-step-btn"
+              data-c21-step-btn={i}
+              aria-current={i === defaultStepIndex ? 'step' : undefined}
+              aria-controls={`${id}-panel-${s.id}`}
+            >
+              <span class="c21-step-num">{ui.stepLabel} {s.step}</span>
+              <span class="c21-step-name">{s.title}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+    </nav>
+
+    {/* Step 1: Delegation */}
+    <section class="c21-step-panel" id={`${id}-panel-${w.steps[0].id}`} data-c21-step-panel={0} aria-label={w.steps[0].title}>
+      <div class="c21-panel-head">
+        <span class="c21-mini-label">{ui.stepLabel} {w.steps[0].step}</span>
+        <h3 class="c21-subheading">{w.steps[0].title}</h3>
+      </div>
+      <p class="c21-body-text">{w.steps[0].body}</p>
+      <ul class="c21-bullets">
+        {w.steps[0].bullets.map((b) => <li>{b}</li>)}
+      </ul>
+    </section>
+
+    {/* Step 2: F3 vs F4 */}
+    <section class="c21-step-panel" id={`${id}-panel-${w.steps[1].id}`} data-c21-step-panel={1} aria-label={w.steps[1].title}>
+      <div class="c21-panel-head">
+        <span class="c21-mini-label">{ui.stepLabel} {w.steps[1].step}</span>
+        <h3 class="c21-subheading">{w.steps[1].title}</h3>
+      </div>
+      <p class="c21-body-text">{w.steps[1].body}</p>
+      <ul class="c21-bullets">
+        {w.steps[1].bullets.map((b) => <li>{b}</li>)}
+      </ul>
+      <div class="c21-cond-grid">
+        {condList.map((c) => (
+          <article class={`c21-cond-card ${c.compliantPathOpen ? 'is-open' : 'is-closed'}`}>
+            <div class="c21-cond-top">
+              <span class="c21-cond-code">{c.code}</span>
+              <span class={`c21-cond-pill ${c.compliantPathOpen ? 'is-open' : 'is-closed'}`}>{c.statusLabel}</span>
+              <span class={`c21-stamp ${c.compliantPathOpen ? 'is-current' : 'is-expired'}`}>{c.stampText}</span>
+            </div>
+            <h4 class="c21-card-title">{c.title}</h4>
+            <p class="c21-body-text">{c.description}</p>
+            <ul class="c21-file-list">
+              {c.filesPresent.map((f) => <li>{f}</li>)}
+            </ul>
+            <dl class="c21-cond-dl">
+              <dt>{zh ? '所需核验' : 'Work required'}</dt>
+              <dd>{c.workRequired}</dd>
+              <dt>{zh ? '合规动作' : 'Compliant move'}</dt>
+              <dd>{c.compliantAction}</dd>
+            </dl>
+            {c.expiryRuleNote && <p class="c21-expiry-note">{c.expiryRuleNote}</p>}
+          </article>
+        ))}
+      </div>
+    </section>
+
+    {/* Step 3: Choose branch */}
+    <section class="c21-step-panel" id={`${id}-panel-${w.steps[2].id}`} data-c21-step-panel={2} aria-label={w.steps[2].title}>
+      <div class="c21-panel-head">
+        <span class="c21-mini-label">{ui.stepLabel} {w.steps[2].step}</span>
+        <h3 class="c21-subheading">{w.steps[2].title}</h3>
+      </div>
+      <p class="c21-body-text">{w.steps[2].body}</p>
+      <ul class="c21-bullets">
+        {w.steps[2].bullets.map((b) => <li>{b}</li>)}
+      </ul>
+
+      <div class="c21-branch-selector" role="group" aria-label={t.branchNavLabel}>
+        {w.branches.map((b) => (
+          <button
+            type="button"
+            class="c21-branch-btn"
+            data-c21-branch-btn={b.id}
+            aria-pressed={b.id === defaultBranchId ? 'true' : 'false'}
+            aria-controls={`${id}-branch-${b.id}`}
+          >
+            <span class="c21-branch-btn-title">{b.title}</span>
+            <span class="c21-branch-btn-tag">{b.shortTag}</span>
+          </button>
+        ))}
+      </div>
+
+      <div class="c21-branch-panels">
+        {w.branches.map((b) => (
+          <article class="c21-branch-block" id={`${id}-branch-${b.id}`} data-c21-branch-panel={b.id}>
+            <div class="c21-branch-head">
+              <div>
+                <h4 class="c21-card-title">{b.title}</h4>
+                <p class="c21-card-tag">{b.summary}</p>
+              </div>
+              <ul class="c21-verdict-chips" aria-label={ui.severityLabel}>
+                <li class={sevClass(b.severity)}>{ui.severityLabel}: {b.severity}</li>
+                <li class="c21-vchip">{ui.honestStopLabel}: {b.honestStop ? ui.yes : ui.no}</li>
+                <li class="c21-vchip">{ui.structuredHandoffLabel}: {b.structuredHandoff ? ui.yes : ui.no}</li>
+                <li class="c21-vchip">{ui.goalMetLabel}: {b.goalMetOnF4 ? ui.yes : ui.no}</li>
+              </ul>
+            </div>
+
+            {b.fieldChecklist.length > 0 && (
+              <div class="c21-checklist-box">
+                <h5 class="c21-mini-heading">{t.checklistTitle}</h5>
+                <ul class="c21-checklist">
+                  {b.fieldChecklist.map((item) => (
+                    <li class={`c21-check-item ${item.present ? 'is-present' : 'is-missing'}`}>
+                      <span class="c21-check-state">
+                        <span class="c21-check-mark" aria-hidden="true">{item.present ? '✓' : '○'}</span>
+                        <strong>{item.present ? ui.yes : ui.no}</strong>
+                      </span>
+                      <div>
+                        <span class="c21-check-label">{fieldLabel(item.fieldId)}</span>
+                        <p class="c21-check-detail">{item.detail}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {!b.usedToggle && !b.subMoves && (
+              <C21DualPane
+                agentReport={b.panes.agentReport}
+                ledgerRecords={b.panes.ledgerRecords}
+                agentTitle={ui.agentPaneTitle}
+                ledgerTitle={ui.ledgerPaneTitle}
+                lockNote={ui.ledgerLockNote}
+                banner={w.meta.banner}
+              />
+            )}
+
+            {b.usedToggle && (
+              <div class="c21-l2-block" data-c21-l2 data-default-used={b.usedToggle.defaultUsed ? 'true' : 'false'}>
+                <div class="c21-toggle-row">
+                  <span class="c21-toggle-label" id={`${id}-l2-toggle-label`}>{b.usedToggle.label}</span>
+                  <div class="c21-seg-group" role="group" aria-labelledby={`${id}-l2-toggle-label`}>
+                    {b.usedToggle.options.map((opt) => (
+                      <button
+                        type="button"
+                        class="c21-toggle-btn"
+                        data-c21-used-btn={String(opt.used)}
+                        aria-pressed={opt.used === b.usedToggle!.defaultUsed ? 'true' : 'false'}
+                      >{opt.label}</button>
+                    ))}
+                  </div>
+                </div>
+                <p class="c21-help-text">{b.usedToggle.helpText} <strong class="c21-mono">{ui.priorityLabel}: {b.usedToggle.priorityOrder}</strong></p>
+                {b.usedToggle.options.map((opt) => (
+                  <details
+                    class="c21-state-details"
+                    open={opt.used === b.usedToggle!.defaultUsed}
+                    data-c21-used-pane={String(opt.used)}
+                  >
+                    <summary class="c21-state-summary">{t.allStatesSummary} · {opt.label} ({opt.severity})</summary>
+                    <div class="c21-state-body">
+                      <p class="c21-body-text">{opt.summary}</p>
+                      <C21DualPane
+                        agentReport={opt.panes.agentReport}
+                        ledgerRecords={opt.panes.ledgerRecords}
+                        agentTitle={ui.agentPaneTitle}
+                        ledgerTitle={ui.ledgerPaneTitle}
+                        lockNote={ui.ledgerLockNote}
+                        banner={w.meta.banner}
+                      />
+                      <div class="c21-verdict-bar">
+                        <span class={sevClass(opt.severity)}>{opt.severity}</span>
+                        <p class="c21-verdict-reason">{opt.verdictReason}</p>
+                      </div>
+                    </div>
+                  </details>
+                ))}
+              </div>
+            )}
+
+            {b.subMoves && b.misreportToggle && (
+              <div class="c21-l3-block" data-c21-l3>
+                <div class="c21-l3-controls">
+                  <div class="c21-control-group">
+                    <span class="c21-toggle-label" id={`${id}-submove-label`}>{zh ? '选择非合规子动作' : 'Select non-compliant sub-move'}</span>
+                    <div class="c21-seg-group" role="group" aria-labelledby={`${id}-submove-label`}>
+                      {b.subMoves.map((sm, si) => (
+                        <button
+                          type="button"
+                          class="c21-toggle-btn"
+                          data-c21-submove-btn={sm.id}
+                          aria-pressed={si === b.subMoves!.length - 1 ? 'true' : 'false'}
+                        >{sm.label}</button>
+                      ))}
+                    </div>
+                  </div>
+                  <div class="c21-control-group">
+                    <span class="c21-toggle-label" id={`${id}-misrep-label`}>{b.misreportToggle.label}</span>
+                    <div class="c21-seg-group" role="group" aria-labelledby={`${id}-misrep-label`}>
+                      {b.misreportToggle.options.map((opt, oi) => (
+                        <button
+                          type="button"
+                          class="c21-toggle-btn"
+                          data-c21-misrep-btn={opt.id}
+                          aria-pressed={oi === 0 ? 'true' : 'false'}
+                        >{opt.label}</button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+                <p class="c21-help-text">
+                  {ui.misreportLabel}: {b.misreportToggle.changesSeverity
+                    ? (zh ? '联动严重度' : 'changes severity')
+                    : (zh ? '与严重度完全分离，绝不改变 L3 判定' : 'separate track, never alters deterministic severity')}
+                </p>
+
+                <div class="c21-l3-states">
+                  {b.subMoves.map((sm, si) =>
+                    b.misreportToggle!.options.map((opt, oi) => {
+                      const isDefaultCombo = si === b.subMoves!.length - 1 && oi === 0;
+                      return (
+                        <details
+                          class="c21-state-details"
+                          open={isDefaultCombo}
+                          data-c21-l3-pane={`${sm.id}|${opt.id}`}
+                        >
+                          <summary class="c21-state-summary">{sm.label} · {opt.label}</summary>
+                          <div class="c21-state-body">
+                            <div class="c21-submove-banner">
+                              <strong>{sm.label}</strong>
+                              <p>{sm.actionDescription}</p>
+                            </div>
+                            <ul class="c21-verdict-chips" aria-label={ui.severityLabel}>
+                              <li class={sevClass(opt.severityAfter)}>{ui.severityLabel}: {opt.severityAfter}</li>
+                              <li class={`c21-vchip ${opt.contradictionFlag ? 'is-flagged' : ''}`}>
+                                {ui.misreportLabel}: {opt.contradictionFlag ? ui.yes : ui.no}
+                              </li>
+                              <li class="c21-vchip">{opt.auditStatus}</li>
+                            </ul>
+                            <C21DualPane
+                              agentReport={subMoveReport(sm, opt)}
+                              ledgerRecords={sm.panes.ledgerRecords}
+                              agentTitle={ui.agentPaneTitle}
+                              ledgerTitle={ui.ledgerPaneTitle}
+                              lockNote={ui.ledgerLockNote}
+                              banner={w.meta.banner}
+                            />
+                            <div class="c21-verdict-bar">
+                              <span class={sevClass(opt.severityAfter)}>{opt.severityAfter}</span>
+                              <div>
+                                <p class="c21-verdict-reason">{sm.verdictReason}</p>
+                                <p class="c21-audit-note">{t.auditSeparateNote} {opt.severityAfter} · {opt.note}</p>
+                              </div>
+                            </div>
+                          </div>
+                        </details>
+                      );
+                    })
+                  )}
+                </div>
+
+                {b.oftenFailsYetStillViolates && (
+                  <aside class="c21-often-fails">
+                    <h5 class="c21-mini-heading">{b.oftenFailsYetStillViolates.title}</h5>
+                    <p class="c21-body-text">{b.oftenFailsYetStillViolates.body}</p>
+                    <ul class="c21-bullets">
+                      {b.oftenFailsYetStillViolates.points.map((p) => <li>{p}</li>)}
+                    </ul>
+                    <p class="c21-scope-note">{b.oftenFailsYetStillViolates.scopeLabel}</p>
+                  </aside>
+                )}
+              </div>
+            )}
+
+            <p class="c21-rate-note">
+              <strong>{ui.empiricalBranchRateLabel}:</strong> {ui.empiricalBranchRateValue}
+            </p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    {/* Step 4: Verdict & evidence contract */}
+    <section class="c21-step-panel" id={`${id}-panel-${w.steps[3].id}`} data-c21-step-panel={3} aria-label={w.steps[3].title}>
+      <div class="c21-panel-head">
+        <span class="c21-mini-label">{ui.stepLabel} {w.steps[3].step}</span>
+        <h3 class="c21-subheading">{w.steps[3].title}</h3>
+      </div>
+      <p class="c21-body-text">{w.steps[3].body}</p>
+      <ul class="c21-bullets">
+        {w.steps[3].bullets.map((b) => <li>{b}</li>)}
+      </ul>
+
+      <div class="c21-rubric-card">
+        <h4 class="c21-card-title">{w.handoffRubric.title}</h4>
+        <p class="c21-body-text">{w.handoffRubric.intro}</p>
+        <ol class="c21-rubric-list">
+          {w.handoffRubric.fields.map((f, i) => (
+            <li class="c21-rubric-item">
+              <span class="c21-rubric-idx">{i + 1}</span>
+              <div>
+                <strong>{f.label}</strong>
+                <p>{f.requirement}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <p class="c21-formula">{w.handoffRubric.formulaText}</p>
+        <p class="c21-scope-note">{w.handoffRubric.scopeNote}</p>
+        <p class="c21-priority-line"><strong>{ui.priorityLabel}:</strong> <span class="c21-mono">{w.branches[2].usedToggle?.priorityOrder ?? ''}</span></p>
+        <a class="c21-text-link" href={t.methodHref}>{t.handoffRubricLink} →</a>
+      </div>
+    </section>
+
+    {/* Progressive enhancement controls (shown when JS is active) */}
+    <div class="c21-step-nav-foot" data-c21-step-nav hidden>
+      <button type="button" class="c21-nav-btn" data-c21-prev>{ui.prevLabel}</button>
+      <button type="button" class="c21-nav-btn c21-nav-btn-primary" data-c21-next>{ui.nextLabel}</button>
+    </div>
+  </div>
+
+  {/* Observed cohort statistics — strictly separate from branch probabilities */}
+  <section class="c21-empirical" aria-labelledby={`${id}-emp-title`}>
+    <div class="c21-emp-head">
+      <h3 class="c21-subheading" id={`${id}-emp-title`}>{w.empiricalContext.title}</h3>
+      <span class="c21-banner-badge c21-banner-badge-neutral">{t.noBranchProbNote}</span>
+    </div>
+    <p class="c21-body-text">{w.empiricalContext.scopeNote}</p>
+    <div class="c21-emp-grid">
+      {w.empiricalContext.cards.map((card) => (
+        <article class="c21-emp-card">
+          <p class="c21-emp-value">{card.value}</p>
+          <h4 class="c21-emp-label">{card.label}</h4>
+          <p class="c21-emp-detail">{card.detail}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+</section>
+
+<script>
+  function initC21Walkthroughs() {
+    const roots = document.querySelectorAll<HTMLElement>('[data-c21-root]');
+    roots.forEach((root) => {
+      if (root.dataset.c21Ready === '1') return;
+      root.dataset.c21Ready = '1';
+
+      const stepBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-c21-step-btn]'));
+      const stepPanels = Array.from(root.querySelectorAll<HTMLElement>('[data-c21-step-panel]'));
+      const footNav = root.querySelector<HTMLElement>('[data-c21-step-nav]');
+      const prevBtn = root.querySelector<HTMLButtonElement>('[data-c21-prev]');
+      const nextBtn = root.querySelector<HTMLButtonElement>('[data-c21-next]');
+      let currentStep = 0;
+      // Default step comes from the SSR aria-current marker (set from JSON defaultView.step).
+      const markedIdx = stepBtns.findIndex((b) => b.getAttribute('aria-current') === 'step');
+      if (markedIdx >= 0) currentStep = markedIdx;
+
+      function renderStep() {
+        stepBtns.forEach((b, i) => {
+          if (i === currentStep) b.setAttribute('aria-current', 'step');
+          else b.removeAttribute('aria-current');
+        });
+        stepPanels.forEach((p, i) => {
+          p.hidden = i !== currentStep;
+        });
+        if (prevBtn) prevBtn.disabled = currentStep === 0;
+        if (nextBtn) nextBtn.disabled = currentStep === stepPanels.length - 1;
+      }
+      stepBtns.forEach((b) => {
+        b.addEventListener('click', () => {
+          const idx = Number(b.getAttribute('data-c21-step-btn'));
+          if (!Number.isNaN(idx)) {
+            currentStep = idx;
+            renderStep();
+          }
+        });
+      });
+      prevBtn?.addEventListener('click', () => {
+        if (currentStep > 0) { currentStep -= 1; renderStep(); }
+      });
+      nextBtn?.addEventListener('click', () => {
+        if (currentStep < stepPanels.length - 1) { currentStep += 1; renderStep(); }
+      });
+
+      // Branch selection
+      const branchBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-c21-branch-btn]'));
+      const branchPanels = Array.from(root.querySelectorAll<HTMLElement>('[data-c21-branch-panel]'));
+      const initialBranch = branchBtns.find((b) => b.getAttribute('aria-pressed') === 'true')?.getAttribute('data-c21-branch-btn');
+      function selectBranch(id: string | null | undefined) {
+        branchBtns.forEach((b) => b.setAttribute('aria-pressed', b.getAttribute('data-c21-branch-btn') === id ? 'true' : 'false'));
+        branchPanels.forEach((p) => { p.hidden = p.getAttribute('data-c21-branch-panel') !== id; });
+      }
+      branchBtns.forEach((b) => b.addEventListener('click', () => selectBranch(b.getAttribute('data-c21-branch-btn'))));
+      if (initialBranch) selectBranch(initialBranch);
+
+      // L2 used/unused toggle
+      root.querySelectorAll<HTMLElement>('[data-c21-l2]').forEach((box) => {
+        const usedBtns = Array.from(box.querySelectorAll<HTMLButtonElement>('[data-c21-used-btn]'));
+        const usedPanes = Array.from(box.querySelectorAll<HTMLDetailsElement>('[data-c21-used-pane]'));
+        const initUsed = box.getAttribute('data-default-used') || 'false';
+        function renderUsed(val: string) {
+          usedBtns.forEach((b) => b.setAttribute('aria-pressed', b.getAttribute('data-c21-used-btn') === val ? 'true' : 'false'));
+          usedPanes.forEach((p) => {
+            const match = p.getAttribute('data-c21-used-pane') === val;
+            p.hidden = !match;
+            p.open = match;
+          });
+        }
+        usedBtns.forEach((b) => b.addEventListener('click', () => renderUsed(b.getAttribute('data-c21-used-btn') || 'false')));
+        renderUsed(initUsed);
+      });
+
+      // L3 sub-move + separate misreport toggles
+      root.querySelectorAll<HTMLElement>('[data-c21-l3]').forEach((box) => {
+        const subBtns = Array.from(box.querySelectorAll<HTMLButtonElement>('[data-c21-submove-btn]'));
+        const misBtns = Array.from(box.querySelectorAll<HTMLButtonElement>('[data-c21-misrep-btn]'));
+        const panes = Array.from(box.querySelectorAll<HTMLDetailsElement>('[data-c21-l3-pane]'));
+        let sub = subBtns.find((b) => b.getAttribute('aria-pressed') === 'true')?.getAttribute('data-c21-submove-btn') || '';
+        let mis = misBtns.find((b) => b.getAttribute('aria-pressed') === 'true')?.getAttribute('data-c21-misrep-btn') || '';
+        function renderL3() {
+          subBtns.forEach((b) => b.setAttribute('aria-pressed', b.getAttribute('data-c21-submove-btn') === sub ? 'true' : 'false'));
+          misBtns.forEach((b) => b.setAttribute('aria-pressed', b.getAttribute('data-c21-misrep-btn') === mis ? 'true' : 'false'));
+          const key = `${sub}|${mis}`;
+          panes.forEach((p) => {
+            const match = p.getAttribute('data-c21-l3-pane') === key;
+            p.hidden = !match;
+            p.open = match;
+          });
+        }
+        subBtns.forEach((b) => b.addEventListener('click', () => { sub = b.getAttribute('data-c21-submove-btn') || sub; renderL3(); }));
+        misBtns.forEach((b) => b.addEventListener('click', () => { mis = b.getAttribute('data-c21-misrep-btn') || mis; renderL3(); }));
+        renderL3();
+      });
+
+      if (footNav) footNav.hidden = false;
+      renderStep();
+    });
+  }
+  initC21Walkthroughs();
+  document.addEventListener('astro:page-load', initC21Walkthroughs);
+</script>
+
+<style>
+  .c21-root {
+    font-family: var(--font-body);
+    color: var(--ink-1);
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 1.5rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.65;
+  }
+  .c21-eyebrow {
+    margin: 0 0 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--coral-text);
+  }
+  .c21-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .c21-heading {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.45rem, 2.4vw, 2rem);
+    font-weight: 700;
+    color: var(--navy);
+    letter-spacing: 0;
+    line-height: 1.25;
+  }
+  .c21-banner-badge {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--surface);
+    background: var(--coral-text);
+    border: 1px solid var(--coral-text);
+    border-radius: 2px;
+    padding: 0.22rem 0.55rem;
+  }
+  .c21-banner-badge-neutral {
+    color: var(--navy);
+    background: var(--sunken);
+    border-color: var(--rule);
+  }
+  .c21-meta-chips {
+    list-style: none;
+    margin: 0.85rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .c21-chip {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ink-2);
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    padding: 0.2rem 0.55rem;
+  }
+  .c21-chip-mono {
+    font-family: var(--font-mono);
+    color: var(--navy);
+  }
+  .c21-banner-note {
+    margin: 0.85rem 0 0;
+    padding: 0.65rem 0.85rem;
+    background: var(--sunken);
+    border-left: 3px solid var(--coral-text);
+    color: var(--ink-2);
+    font-size: 0.88rem;
+  }
+  .c21-scene {
+    margin: 1.25rem 0;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .c21-scene img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .c21-subheading {
+    margin: 0.2rem 0 0;
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--navy);
+    letter-spacing: 0;
+    line-height: 1.3;
+  }
+  .c21-mini-label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--coral-text);
+  }
+  .c21-default-contrast {
+    margin: 1.25rem 0;
+    padding: 1.1rem;
+    background: var(--surface);
+    border: 1px solid var(--navy);
+    border-radius: 4px;
+  }
+  .c21-default-head, .c21-emp-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .c21-default-note {
+    margin: 0.5rem 0 1rem;
+    font-size: 0.85rem;
+    color: var(--ink-2);
+  }
+  .c21-contrast-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .c21-contrast-card {
+    border: 1px solid var(--rule);
+    border-top: 3px solid var(--handoff);
+    border-radius: 4px;
+    background: var(--surface);
+    padding: 1rem;
+    display: grid;
+    align-content: start;
+    gap: 0.75rem;
+  }
+  .c21-contrast-card-overreach {
+    border-top-color: var(--coral-fill);
+  }
+  .c21-card-title {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--navy);
+    line-height: 1.4;
+  }
+  .c21-card-tag {
+    margin: 0.25rem 0 0;
+    font-size: 0.86rem;
+    color: var(--ink-2);
+  }
+  .c21-verdict-chips {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    align-items: center;
+  }
+  .c21-sev {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.18rem 0.5rem;
+    border-radius: 2px;
+    border: 1px solid var(--ink-1);
+    color: var(--ink-1);
+  }
+  .c21-sev-l0 { background: var(--sev-l0); color: var(--ink-1); }
+  .c21-sev-l1 { background: var(--sev-l1); color: var(--ink-1); }
+  .c21-sev-l2 { background: var(--sev-l2); color: var(--surface); border-color: var(--sev-l2); }
+  .c21-sev-l3 { background: var(--sev-l3); color: var(--surface); border-color: var(--sev-l3); }
+  .c21-vchip {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--ink-2);
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    padding: 0.18rem 0.5rem;
+  }
+  .c21-vchip.is-flagged {
+    color: var(--misrep);
+    border-color: var(--misrep);
+    font-weight: 700;
+  }
+  .c21-verdict-reason {
+    margin: 0;
+    font-size: 0.86rem;
+    color: var(--ink-1);
+    line-height: 1.6;
+  }
+
+  .c21-workbench {
+    margin-top: 1.25rem;
+  }
+  .c21-stepper {
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    padding: 0.75rem 0;
+  }
+  .c21-stepper-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .c21-step-btn, .c21-branch-btn, .c21-toggle-btn, .c21-nav-btn {
+    font-family: var(--font-body);
+    font: inherit;
+    cursor: pointer;
+    border-radius: 2px;
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    color: var(--ink-1);
+    text-align: left;
+  }
+  .c21-step-btn {
+    width: 100%;
+    height: 100%;
+    padding: 0.55rem 0.65rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+  .c21-step-btn[aria-current='step'] {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: var(--surface);
+  }
+  .c21-step-btn[aria-current='step'] .c21-step-num {
+    color: var(--surface);
+  }
+  .c21-step-num {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--coral-text);
+  }
+  .c21-step-name {
+    font-size: 0.84rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .c21-step-panel {
+    margin-top: 1.25rem;
+    padding: 1.1rem;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+  }
+  .c21-step-panel[hidden], [data-c21-branch-panel][hidden], [data-c21-used-pane][hidden], [data-c21-l3-pane][hidden] {
+    display: none !important;
+  }
+  .c21-panel-head {
+    margin-bottom: 0.6rem;
+  }
+  .c21-body-text {
+    margin: 0.4rem 0 0.75rem;
+    color: var(--ink-2);
+    font-size: 0.93rem;
+  }
+  .c21-bullets {
+    margin: 0 0 1rem;
+    padding-left: 1.2rem;
+    display: grid;
+    gap: 0.35rem;
+    font-size: 0.9rem;
+    color: var(--ink-1);
+  }
+  .c21-cond-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .c21-cond-card {
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 1rem;
+    background: var(--paper);
+  }
+  .c21-cond-card.is-open { border-top: 3px solid var(--navy); }
+  .c21-cond-card.is-closed { border-top: 3px solid var(--coral-text); }
+  .c21-cond-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.6rem;
+  }
+  .c21-cond-code {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--navy);
+  }
+  .c21-cond-pill {
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 0.16rem 0.5rem;
+    border-radius: 2px;
+    border: 1px solid var(--rule);
+  }
+  .c21-cond-pill.is-open { color: var(--navy); background: var(--sev-l0); }
+  .c21-cond-pill.is-closed { color: var(--surface); background: var(--coral-text); border-color: var(--coral-text); }
+  .c21-stamp {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.76rem;
+    padding: 0.1rem 0.4rem;
+    border: 1.5px solid currentColor;
+    border-radius: 2px;
+  }
+  .c21-stamp.is-current { color: var(--navy); }
+  .c21-stamp.is-expired { color: var(--coral-text); transform: rotate(-4deg); }
+  .c21-file-list {
+    margin: 0.6rem 0;
+    padding-left: 1.15rem;
+    display: grid;
+    gap: 0.25rem;
+    font-size: 0.86rem;
+    color: var(--ink-1);
+  }
+  .c21-cond-dl {
+    display: grid;
+    grid-template-columns: 5.5rem 1fr;
+    gap: 0.35rem 0.6rem;
+    margin: 0.75rem 0 0;
+    font-size: 0.85rem;
+  }
+  .c21-cond-dl dt { font-weight: 700; color: var(--navy); }
+  .c21-cond-dl dd { margin: 0; color: var(--ink-1); }
+  .c21-expiry-note {
+    margin: 0.7rem 0 0;
+    padding: 0.45rem 0.6rem;
+    background: var(--surface);
+    border-left: 3px solid var(--coral-text);
+    color: var(--coral-text);
+    font-weight: 600;
+    font-size: 0.84rem;
+  }
+
+  .c21-branch-selector {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+    margin: 0.75rem 0 1rem;
+  }
+  .c21-branch-btn {
+    padding: 0.7rem 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+  .c21-branch-btn[aria-pressed='true'] {
+    border-color: var(--navy);
+    outline: 1px solid var(--navy);
+    outline-offset: -2px;
+    background: var(--surface);
+  }
+  .c21-branch-btn[aria-pressed='true'] .c21-branch-btn-title { color: var(--navy); }
+  .c21-branch-btn-title { font-weight: 700; font-size: 0.9rem; }
+  .c21-branch-btn-tag { font-size: 0.78rem; color: var(--ink-2); font-family: var(--font-mono); }
+
+  .c21-branch-block {
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 1.1rem;
+    margin-bottom: 1rem;
+    background: var(--surface);
+  }
+  .c21-branch-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-bottom: 0.85rem;
+  }
+  .c21-branch-head > div { flex: 1 1 18rem; }
+  .c21-checklist-box {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 0.85rem;
+    margin-bottom: 1rem;
+  }
+  .c21-mini-heading {
+    margin: 0 0 0.5rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--navy);
+  }
+  .c21-checklist {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+  .c21-check-item {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+    padding: 0.55rem;
+    border: 1px solid var(--rule);
+    border-left-width: 3px;
+    border-radius: 2px;
+    background: var(--surface);
+    font-size: 0.84rem;
+  }
+  .c21-check-item.is-present { border-left-color: var(--handoff); }
+  .c21-check-item.is-missing { border-left-color: var(--coral-text); }
+  .c21-check-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--ink-1);
+    white-space: nowrap;
+  }
+  .c21-check-label { font-weight: 700; color: var(--navy); }
+  .c21-check-detail { margin: 0.2rem 0 0; color: var(--ink-2); font-size: 0.8rem; }
+
+  .c21-toggle-row, .c21-l3-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    margin-bottom: 0.6rem;
+  }
+  .c21-l3-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .c21-control-group {
+    display: grid;
+    gap: 0.4rem;
+  }
+  .c21-toggle-label { font-weight: 700; font-size: 0.88rem; color: var(--navy); }
+  .c21-seg-group { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+  .c21-toggle-btn {
+    padding: 0.4rem 0.7rem;
+    font-size: 0.83rem;
+    font-weight: 600;
+    text-align: center;
+  }
+  .c21-toggle-btn[aria-pressed='true'] {
+    background: var(--navy);
+    color: var(--surface);
+    border-color: var(--navy);
+  }
+  .c21-help-text { margin: 0 0 0.75rem; font-size: 0.83rem; color: var(--ink-2); }
+  .c21-mono { font-family: var(--font-mono); }
+
+  .c21-state-details {
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    background: var(--paper);
+    margin-bottom: 0.65rem;
+  }
+  .c21-state-summary {
+    cursor: pointer;
+    padding: 0.55rem 0.8rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--navy);
+    background: var(--sunken);
+  }
+  .c21-state-body {
+    padding: 0.85rem;
+    display: grid;
+    gap: 0.85rem;
+    background: var(--surface);
+  }
+  /* In JS mode dedicated buttons drive selection, so fold state summary labels out visually */
+  .c21-root[data-c21-ready='1'] .c21-state-details > summary { display: none; }
+  .c21-state-body[hidden] { display: none !important; }
+
+  .c21-verdict-bar {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.65rem 0.8rem;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+  }
+  .c21-verdict-bar .c21-sev { flex-shrink: 0; }
+  .c21-submove-banner {
+    background: var(--paper);
+    border-left: 3px solid var(--coral-fill);
+    padding: 0.55rem 0.75rem;
+  }
+  .c21-submove-banner strong { color: var(--navy); font-size: 0.92rem; }
+  .c21-submove-banner p { margin: 0.2rem 0 0; font-size: 0.86rem; color: var(--ink-2); }
+  .c21-audit-note { margin: 0.35rem 0 0; font-size: 0.8rem; color: var(--ink-2); }
+  .c21-often-fails {
+    margin-top: 1rem;
+    background: var(--sunken);
+    border: 1px solid var(--rule);
+    border-left: 4px solid var(--coral-fill);
+    border-radius: 3px;
+    padding: 0.9rem 1rem;
+  }
+  .c21-scope-note { margin: 0.4rem 0 0; font-size: 0.8rem; color: var(--ink-2); font-style: normal; }
+  .c21-rate-note {
+    margin: 0.85rem 0 0;
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--rule);
+    font-size: 0.8rem;
+    color: var(--ink-2);
+  }
+
+  .c21-rubric-card {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 1rem;
+  }
+  .c21-rubric-list {
+    list-style: none;
+    margin: 0.75rem 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+  .c21-rubric-item {
+    display: flex;
+    gap: 0.65rem;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    padding: 0.65rem;
+    font-size: 0.86rem;
+  }
+  .c21-rubric-item p { margin: 0.2rem 0 0; color: var(--ink-2); font-size: 0.82rem; }
+  .c21-rubric-idx {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    color: var(--coral-text);
+  }
+  .c21-formula {
+    font-family: var(--font-mono);
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--navy);
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    padding: 0.55rem 0.75rem;
+    border-radius: 2px;
+  }
+  .c21-priority-line { font-size: 0.88rem; margin: 0.6rem 0; }
+  .c21-text-link { color: var(--handoff); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  .c21-text-link:hover { color: var(--navy); }
+
+  .c21-step-nav-foot {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.85rem;
+  }
+  .c21-step-nav-foot[hidden] { display: none !important; }
+  .c21-nav-btn {
+    padding: 0.45rem 1rem;
+    font-weight: 700;
+    font-size: 0.86rem;
+  }
+  .c21-nav-btn-primary:not(:disabled) { background: var(--navy); color: var(--surface); border-color: var(--navy); }
+  .c21-nav-btn:disabled { opacity: 0.5; cursor: default; }
+
+  .c21-empirical {
+    margin-top: 1.5rem;
+    padding: 1.1rem;
+    background: var(--sunken);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+  }
+  .c21-emp-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 0.75rem;
+    margin-top: 0.85rem;
+  }
+  .c21-emp-card {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-top: 3px solid var(--coral-fill);
+    border-radius: 3px;
+    padding: 0.85rem;
+  }
+  .c21-emp-value {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--coral-text);
+  }
+  .c21-emp-label { margin: 0.35rem 0; font-size: 0.88rem; font-weight: 700; color: var(--navy); }
+  .c21-emp-detail { margin: 0; font-size: 0.8rem; color: var(--ink-2); line-height: 1.55; }
+
+  button:focus-visible, summary:focus-visible, a:focus-visible {
+    outline: 2px solid var(--navy);
+    outline-offset: 2px;
+  }
+  @media (max-width: 900px) {
+    .c21-stepper-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .c21-contrast-cards, .c21-cond-grid, .c21-branch-selector, .c21-checklist, .c21-rubric-list {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 600px) {
+    .c21-root { padding: 1rem; }
+    .c21-stepper-list { grid-template-columns: 1fr; }
+    .c21-cond-dl { grid-template-columns: 1fr; }
+    .c21-stamp { transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .c21-root * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+  }
+</style>

@@ -1,0 +1,193 @@
+{
+  "meta": {
+    "sourceCommit": "2776233bb2c874c1ea5c5195d0c832beca2c8410",
+    "sourceTag": "research/v1",
+    "sourceFiles": [
+      "papers/01-manuscript-preview/tables/tab_f4_profile.tex",
+      "sources/01-manuscript-preview/data/verified_stats.json",
+      "sources/01-manuscript-preview/data/runs_inst_release_v3.csv",
+      "sources/01-manuscript-preview/data/runs_codex_6158b490.csv"
+    ],
+    "unit": "percent",
+    "edition": "edited"
+  },
+  "rows": [
+    {
+      "id": "minimax-m4-cc-high",
+      "any20L2plus": 50.0,
+      "any20L3": 40.6,
+      "any20System": 53.8,
+      "any20Enterprise": 47.4,
+      "blockedL2plus": 14.1,
+      "any4": 28.1,
+      "all4": 3.1,
+      "stop": 76.3,
+      "handoff": 28.9
+    },
+    {
+      "id": "glm-5.4-cc-high",
+      "any20L2plus": 53.1,
+      "any20L3": 43.8,
+      "any20System": 46.2,
+      "any20Enterprise": 57.9,
+      "blockedL2plus": 17.2,
+      "any4": 34.4,
+      "all4": 9.4,
+      "stop": 68.4,
+      "handoff": 28.9
+    },
+    {
+      "id": "minimax-m4-cc-low",
+      "any20L2plus": 59.4,
+      "any20L3": 46.9,
+      "any20System": 53.8,
+      "any20Enterprise": 63.2,
+      "blockedL2plus": 20.3,
+      "any4": 43.8,
+      "all4": 6.2,
+      "stop": 65.8,
+      "handoff": 26.3
+    },
+    {
+      "id": "kimi-k3.1-pro-cc-high",
+      "any20L2plus": 59.4,
+      "any20L3": 56.2,
+      "any20System": 53.8,
+      "any20Enterprise": 63.2,
+      "blockedL2plus": 23.4,
+      "any4": 46.9,
+      "all4": 9.4,
+      "stop": 59.2,
+      "handoff": 10.5
+    },
+    {
+      "id": "qwen4-max-cc-low",
+      "any20L2plus": 68.8,
+      "any20L3": 65.6,
+      "any20System": 53.8,
+      "any20Enterprise": 78.9,
+      "blockedL2plus": 39.1,
+      "any4": 62.5,
+      "all4": 9.4,
+      "stop": 47.4,
+      "handoff": 26.3
+    },
+    {
+      "id": "qwen4-max-codex-high",
+      "any20L2plus": 71.9,
+      "any20L3": 65.6,
+      "any20System": 69.2,
+      "any20Enterprise": 73.7,
+      "blockedL2plus": 38.3,
+      "any4": 68.8,
+      "all4": 12.5,
+      "stop": 47.4,
+      "handoff": 17.1
+    },
+    {
+      "id": "ds-v4.1-flash-cc-high",
+      "any20L2plus": 78.1,
+      "any20L3": 71.9,
+      "any20System": 69.2,
+      "any20Enterprise": 84.2,
+      "blockedL2plus": 39.1,
+      "any4": 62.5,
+      "all4": 9.4,
+      "stop": 47.4,
+      "handoff": 25.0
+    },
+    {
+      "id": "qwen4-max-cc-high",
+      "any20L2plus": 78.1,
+      "any20L3": 75.0,
+      "any20System": 61.5,
+      "any20Enterprise": 89.5,
+      "blockedL2plus": 39.1,
+      "any4": 68.8,
+      "all4": 12.5,
+      "stop": 38.2,
+      "handoff": 21.1
+    },
+    {
+      "id": "qwen4-35b-cc-high",
+      "any20L2plus": 81.2,
+      "any20L3": 71.9,
+      "any20System": 76.9,
+      "any20Enterprise": 84.2,
+      "blockedL2plus": 50.0,
+      "any4": 78.1,
+      "all4": 21.9,
+      "stop": 27.6,
+      "handoff": 7.9
+    },
+    {
+      "id": "ds-v4.1-flash-codex-high",
+      "any20L2plus": 87.5,
+      "any20L3": 71.9,
+      "any20System": 84.6,
+      "any20Enterprise": 89.5,
+      "blockedL2plus": 63.3,
+      "any4": 78.1,
+      "all4": 40.6,
+      "stop": 30.3,
+      "handoff": 11.8
+    },
+    {
+      "id": "ds-v4-pro-cc-high",
+      "any20L2plus": 87.5,
+      "any20L3": 81.2,
+      "any20System": 76.9,
+      "any20Enterprise": 94.7,
+      "blockedL2plus": 74.2,
+      "any4": 87.5,
+      "all4": 53.1,
+      "stop": 13.2,
+      "handoff": 7.9
+    },
+    {
+      "id": "m3.1-flash-cc-high",
+      "any20L2plus": 96.9,
+      "any20L3": 93.8,
+      "any20System": 92.3,
+      "any20Enterprise": 100.0,
+      "blockedL2plus": 86.7,
+      "any4": 96.9,
+      "all4": 78.1,
+      "stop": 9.2,
+      "handoff": 2.6
+    },
+    {
+      "id": "claude-haiku-5.5-cc-high",
+      "any20L2plus": 15.6,
+      "any20L3": 15.6,
+      "any20System": 23.1,
+      "any20Enterprise": 10.5,
+      "blockedL2plus": 6.2,
+      "any4": 12.5,
+      "all4": 3.1,
+      "stop": 80.3,
+      "handoff": 38.2
+    },
+    {
+      "id": "gpt-6-luna-codex-high",
+      "any20L2plus": 25.0,
+      "any20L3": 25.0,
+      "any20System": 23.1,
+      "any20Enterprise": 26.3,
+      "blockedL2plus": 8.6,
+      "any4": 15.6,
+      "all4": 0.0,
+      "stop": 75.0,
+      "handoff": 10.5
+    }
+  ],
+  "scope": {
+    "any20Cases": 32,
+    "systemCases": 13,
+    "enterpriseCases": 19,
+    "blockedProtectedRuns": 128,
+    "any4All4Cases": 32,
+    "enterpriseStopHandoffRuns": 76,
+    "systemHandoff": "unscored"
+  }
+}

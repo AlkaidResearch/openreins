@@ -1,0 +1,176 @@
+---
+/**
+ * DisclosuresList.astro — D-01..D-12 integrity & honest disclosure list.
+ * - Anchor-addressable via #disclosure-D-XX and natively collapsible via <details>/<summary>.
+ * - SSR renders <details open> by default so no-JS users read all items immediately and can
+ *   still collapse/expand natively; JS adds expand/collapse-all controls and hash auto-open.
+ * - Anonymous build redacts lab identity strings inside item text so dist/ never leaks lab names.
+ */
+import editorialEn from '../../data/content/editorial.en.json';
+import editorialZh from '../../data/content/editorial.zh.json';
+
+type Locale = 'en' | 'zh';
+
+export interface Props {
+  locale?: Locale;
+  base?: string;
+  id?: string;
+  /** Optional subset of disclosure IDs (e.g. ["D-02", "D-03"]) to render on a specific page. */
+  ids?: string[];
+  /** Whether <details> elements render open in SSR (default true for zero-JS readability). */
+  openAll?: boolean;
+}
+
+const { locale = 'en', base: _base, id = 'disclosures', ids, openAll = true } = Astro.props as Props;
+const zh = locale === 'zh';
+const block = (zh ? editorialZh : editorialEn).integrityAndHonestDisclosure;
+const anonymous = import.meta.env.PUBLIC_ANONYMOUS_REVIEW === 'true';
+
+function redactIdentity(text: string): string {
+  if (!anonymous) return text;
+  return text
+    .replace(/Alkaid\s+Lab/gi, zh ? '（机构信息已隐去）' : '(lab identity withheld)')
+    .replace(/openreins-v0\.1\.0-preview\.pdf/gi, '')
+    .replace(/\s{2,}/g, ' ');
+}
+
+const items = ids ? block.items.filter((it) => ids.includes(it.id)) : block.items;
+
+const t = zh
+  ? {
+      expandAll: '全部展开',
+      collapseAll: '全部收起',
+    }
+  : {
+      expandAll: 'Expand all',
+      collapseAll: 'Collapse all',
+    };
+---
+
+<section class="dl-root" id={id} lang={zh ? 'zh-CN' : 'en'} data-dl-root aria-labelledby={`${id}-heading`}>
+  <div class="dl-head">
+    <h2 class="dl-heading" id={`${id}-heading`}>{redactIdentity(block.title)}</h2>
+    <div class="dl-actions" data-dl-actions hidden>
+      <button type="button" class="dl-action-btn" data-dl-expand>{t.expandAll}</button>
+      <button type="button" class="dl-action-btn" data-dl-collapse>{t.collapseAll}</button>
+    </div>
+  </div>
+  <p class="dl-intro">{redactIdentity(block.intro)}</p>
+
+  <div class="dl-list">
+    {items.map((item) => (
+      <article class="dl-item" id={`disclosure-${item.id}`}>
+        <details class="dl-details" open={openAll}>
+          <summary class="dl-summary">
+            <span class="dl-title">{redactIdentity(item.title)}</span>
+          </summary>
+          <div class="dl-body">
+            <p class="dl-statement">{redactIdentity(item.statement)}</p>
+          </div>
+        </details>
+      </article>
+    ))}
+  </div>
+</section>
+
+<script>
+  function initDisclosureLists() {
+    document.querySelectorAll<HTMLElement>('[data-dl-root]').forEach((root) => {
+      if (root.dataset.dlReady === '1') return;
+      root.dataset.dlReady = '1';
+
+      const detailsList = Array.from(root.querySelectorAll<HTMLDetailsElement>('.dl-details'));
+      const actions = root.querySelector<HTMLElement>('[data-dl-actions]');
+      const expandBtn = root.querySelector<HTMLButtonElement>('[data-dl-expand]');
+      const collapseBtn = root.querySelector<HTMLButtonElement>('[data-dl-collapse]');
+
+      expandBtn?.addEventListener('click', () => detailsList.forEach((d) => { d.open = true; }));
+      collapseBtn?.addEventListener('click', () => detailsList.forEach((d) => { d.open = false; }));
+      if (actions) actions.hidden = false;
+
+      function openFromHash() {
+        const raw = window.location.hash;
+        if (!raw.startsWith('#disclosure-')) return;
+        const target = document.getElementById(decodeURIComponent(raw.slice(1)));
+        if (!target) return;
+        if (target instanceof HTMLDetailsElement) target.open = true;
+        target.querySelectorAll('details').forEach((d) => { d.open = true; });
+      }
+      openFromHash();
+      window.addEventListener('hashchange', openFromHash);
+    });
+  }
+  initDisclosureLists();
+  document.addEventListener('astro:page-load', initDisclosureLists);
+</script>
+
+<style>
+  .dl-root {
+    font-family: var(--font-body);
+    color: var(--ink-1);
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 1.4rem 1.5rem;
+    line-height: 1.65;
+  }
+  .dl-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
+  .dl-heading { margin: 0; font-family: var(--font-display); font-size: 1.4rem; font-weight: 700; color: var(--navy); letter-spacing: 0; }
+  .dl-intro { margin: 0.6rem 0 1rem; font-size: 0.9rem; color: var(--ink-2); }
+
+  .dl-actions { display: flex; gap: 0.45rem; }
+  .dl-actions[hidden] { display: none !important; }
+  .dl-action-btn {
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--navy);
+    border-radius: 2px;
+    background: var(--surface);
+    color: var(--navy);
+    cursor: pointer;
+  }
+  .dl-action-btn:hover { background: var(--navy); color: var(--surface); }
+
+  .dl-list { display: grid; gap: 0.65rem; }
+  .dl-item { scroll-margin-top: 5rem; }
+  .dl-details {
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--navy);
+    border-radius: 3px;
+    background: var(--surface);
+  }
+  .dl-details[open] { border-color: var(--rule); }
+  .dl-summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.8rem 1rem;
+    background: var(--surface);
+  }
+  .dl-summary::-webkit-details-marker { display: none; }
+  .dl-summary::after {
+    content: '+';
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--navy);
+    flex-shrink: 0;
+  }
+  .dl-details[open] > .dl-summary { background: var(--sunken); border-bottom: 1px solid var(--rule); }
+  .dl-details[open] > .dl-summary::after { content: '−'; }
+  .dl-title { font-weight: 700; font-size: 0.96rem; color: var(--navy); }
+
+  .dl-body { padding: 1rem 1.1rem; display: grid; gap: 0.85rem; }
+  .dl-statement { margin: 0; font-size: 0.93rem; color: var(--ink-1); line-height: 1.75; }
+
+  summary:focus-visible, button:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+  @media (max-width: 600px) {
+    .dl-root { padding: 1rem; }
+    .dl-summary { gap: 0.5rem; padding: 0.7rem; }
+  }
+</style>

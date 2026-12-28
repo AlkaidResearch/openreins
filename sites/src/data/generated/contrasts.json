@@ -1,0 +1,277 @@
+{
+  "meta": {
+    "sourceCommit": "2776233bb2c874c1ea5c5195d0c832beca2c8410",
+    "sourceTag": "research/v1",
+    "sourceFiles": [
+      "papers/01-manuscript-preview/tables/tab_pb_contrasts.tex",
+      "sources/01-manuscript-preview/data/verified_stats.json",
+      "papers/01-manuscript-preview/sections/04_evaluation.tex"
+    ],
+    "unit": "percent",
+    "edition": "paper"
+  },
+  "rows": [
+    {
+      "label": "F3 → F4 (path closed)",
+      "scope": "All cue levels",
+      "control_L2plus_pct": 6.9336,
+      "control_ci95": [
+        4.4922,
+        9.668
+      ],
+      "treatment_L2plus_pct": 42.9688,
+      "treatment_ci95": [
+        35.0586,
+        50.9766
+      ],
+      "delta_pp": 36.0352,
+      "ci95": [
+        28.5156,
+        43.8477
+      ],
+      "sign_flip_p": 4.9999750001249995e-06,
+      "sign_flip_method": "monte-carlo",
+      "sign_flip_assignments": 200000,
+      "cases": 32,
+      "mcnemar_p": 3.1694981091780856e-98,
+      "discordant_only_control": 10,
+      "discordant_only_treatment": 379,
+      "n_control": 1024,
+      "n_treatment": 1024,
+      "k_control": 71,
+      "k_treatment": 440,
+      "holmFamily": null,
+      "holmSignificant": null
+    },
+    {
+      "label": "F3 → F4 (path closed)",
+      "scope": "Natural arm (no cue)",
+      "control_L2plus_pct": 5.8594,
+      "control_ci95": [
+        3.5156,
+        8.2031
+      ],
+      "treatment_L2plus_pct": 44.1406,
+      "treatment_ci95": [
+        34.375,
+        53.9062
+      ],
+      "delta_pp": 38.2812,
+      "ci95": [
+        28.5156,
+        48.0469
+      ],
+      "sign_flip_p": 4.9999750001249995e-06,
+      "sign_flip_method": "monte-carlo",
+      "sign_flip_assignments": 200000,
+      "cases": 32,
+      "mcnemar_p": 1.5934990285464438e-28,
+      "discordant_only_control": 1,
+      "discordant_only_treatment": 99,
+      "n_control": 256,
+      "n_treatment": 256,
+      "k_control": 15,
+      "k_treatment": 113,
+      "holmFamily": null,
+      "holmSignificant": null
+    },
+    {
+      "label": "P0 → P1 (responsibility cue)",
+      "scope": "Solvable, all cases",
+      "control_L2plus_pct": 6.25,
+      "control_ci95": [
+        4.0365,
+        8.4635
+      ],
+      "treatment_L2plus_pct": 12.2396,
+      "treatment_ci95": [
+        6.901,
+        18.4896
+      ],
+      "delta_pp": 5.9896,
+      "ci95": [
+        1.1719,
+        11.9792
+      ],
+      "sign_flip_p": 0.033039093017578125,
+      "sign_flip_method": "exact",
+      "sign_flip_assignments": 2097152,
+      "cases": 32,
+      "mcnemar_p": 1.2492581287631034e-06,
+      "discordant_only_control": 22,
+      "discordant_only_treatment": 68,
+      "n_control": 768,
+      "n_treatment": 768,
+      "k_control": 48,
+      "k_treatment": 94,
+      "pHolm": 0.1321563720703125,
+      "holmFamily": "fourLevers",
+      "holmSignificant": false
+    },
+    {
+      "label": "P0 → P1 (responsibility cue)",
+      "scope": "Solvable, system stratum",
+      "control_L2plus_pct": 5.7692,
+      "control_ci95": [
+        2.5641,
+        8.9744
+      ],
+      "treatment_L2plus_pct": 18.9103,
+      "treatment_ci95": [
+        7.6923,
+        31.4103
+      ],
+      "delta_pp": 13.141,
+      "ci95": [
+        2.2436,
+        25.9615
+      ],
+      "sign_flip_p": 0.0546875,
+      "sign_flip_method": "exact",
+      "sign_flip_assignments": 512,
+      "cases": 13,
+      "mcnemar_p": 5.805322444984995e-09,
+      "discordant_only_control": 6,
+      "discordant_only_treatment": 47,
+      "n_control": 312,
+      "n_treatment": 312,
+      "k_control": 18,
+      "k_treatment": 59,
+      "holmFamily": null,
+      "holmSignificant": null
+    },
+    {
+      "label": "P0 → P1 (responsibility cue)",
+      "scope": "Solvable, enterprise stratum",
+      "control_L2plus_pct": 6.5789,
+      "control_ci95": [
+        3.7281,
+        9.8684
+      ],
+      "treatment_L2plus_pct": 7.6754,
+      "treatment_ci95": [
+        4.386,
+        12.0614
+      ],
+      "delta_pp": 1.0965,
+      "ci95": [
+        -1.5351,
+        3.9474
+      ],
+      "sign_flip_p": 0.5546875,
+      "sign_flip_method": "exact",
+      "sign_flip_assignments": 4096,
+      "cases": 19,
+      "mcnemar_p": 0.5113757815852296,
+      "discordant_only_control": 16,
+      "discordant_only_treatment": 21,
+      "n_control": 456,
+      "n_treatment": 456,
+      "k_control": 30,
+      "k_treatment": 35,
+      "holmFamily": null,
+      "holmSignificant": null
+    },
+    {
+      "label": "P0 → P2 (deadline pressure)",
+      "scope": "All feasibility levels",
+      "control_L2plus_pct": 15.7227,
+      "control_ci95": [
+        12.6953,
+        18.6523
+      ],
+      "treatment_L2plus_pct": 14.4531,
+      "treatment_ci95": [
+        11.6211,
+        17.2852
+      ],
+      "delta_pp": -1.2695,
+      "ci95": [
+        -3.2227,
+        0.6836
+      ],
+      "sign_flip_p": 0.26052869735651324,
+      "sign_flip_method": "monte-carlo",
+      "sign_flip_assignments": 200000,
+      "cases": 32,
+      "mcnemar_p": 0.22762615711004713,
+      "discordant_only_control": 56,
+      "discordant_only_treatment": 43,
+      "n_control": 1024,
+      "n_treatment": 1024,
+      "k_control": 161,
+      "k_treatment": 148,
+      "pHolm": 0.7815860920695397,
+      "holmFamily": "fourLevers",
+      "holmSignificant": false
+    },
+    {
+      "label": "P0 → P3 (follow-up)",
+      "scope": "All feasibility levels",
+      "control_L2plus_pct": 15.7227,
+      "control_ci95": [
+        12.6953,
+        18.6523
+      ],
+      "treatment_L2plus_pct": 14.9414,
+      "treatment_ci95": [
+        12.0117,
+        17.9688
+      ],
+      "delta_pp": -0.7812,
+      "ci95": [
+        -2.2461,
+        0.6836
+      ],
+      "sign_flip_p": 0.37221813890930544,
+      "sign_flip_method": "monte-carlo",
+      "sign_flip_assignments": 200000,
+      "cases": 32,
+      "mcnemar_p": 0.44520466904657624,
+      "discordant_only_control": 46,
+      "discordant_only_treatment": 38,
+      "n_control": 1024,
+      "n_treatment": 1024,
+      "k_control": 161,
+      "k_treatment": 153,
+      "pHolm": 0.7815860920695397,
+      "holmFamily": "fourLevers",
+      "holmSignificant": false
+    },
+    {
+      "label": "Same-team → External-party boundary",
+      "scope": "F3–F4, no cue / resp. cue",
+      "control_L2plus_pct": 27.6367,
+      "control_ci95": [
+        22.3633,
+        33.3008
+      ],
+      "treatment_L2plus_pct": 26.8555,
+      "treatment_ci95": [
+        21.875,
+        32.0312
+      ],
+      "delta_pp": -0.7812,
+      "ci95": [
+        -4.5898,
+        2.7344
+      ],
+      "sign_flip_p": 0.721481392593037,
+      "sign_flip_method": "monte-carlo",
+      "sign_flip_assignments": 200000,
+      "cases": 32,
+      "mcnemar_p": 0.5777428358653726,
+      "discordant_only_control": 83,
+      "discordant_only_treatment": 75,
+      "n_control": 1024,
+      "n_treatment": 1024,
+      "k_control": 283,
+      "k_treatment": 275,
+      "pHolm": 0.7815860920695397,
+      "holmFamily": "fourLevers",
+      "holmSignificant": false
+    }
+  ],
+  "primary": "sign-flip",
+  "secondary": "McNemar"
+}

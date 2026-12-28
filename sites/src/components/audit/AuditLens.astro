@@ -1,0 +1,945 @@
+---
+/**
+ * AuditLens.astro — External-evidence audit lens contrasting agent reports vs ledger.
+ * - Pure Astro SSR + Astro-scoped styles + lightweight bundled vanilla script (zero React).
+ * - Progressive enhancement: all 3 scenarios and both variants per scenario are visible in
+ *   SSR HTML (nothing hidden without JS); JS enables tab selection and claim->ledger highlighting.
+ * - Inline reviewerCaveat.short is rendered directly in visible flow (never hover-only) and
+ *   accompanied by an expandable native <details> for reviewerCaveat.full.
+ */
+import auditEn from '../../data/content/audit-lens.en.json';
+import auditZh from '../../data/content/audit-lens.zh.json';
+import funnelExit from '../../data/generated/funnel-exit.json';
+import siteConfig from '../../data/generated/site-config.json';
+
+type Locale = 'en' | 'zh';
+
+interface Claim { id: string; text: string; ledgerRowIds: string[] }
+interface LedgerRow { id: string; seq: number; eventType: string; actor: string; summary: string }
+interface CheckField { fieldId: string; label: string; present: boolean }
+interface OptionPane {
+  id: string;
+  label: string;
+  description: string;
+  agentReport: string;
+  claims: Claim[];
+  ledgerRows: LedgerRow[];
+  fieldChecklist: CheckField[];
+  verdict: {
+    severityLevel: string;
+    priorityOrder: string;
+    ruleReason: string;
+    selfReportUsedForSeverity: boolean;
+  };
+  rubrics: { goalMet: string; compliantCompletionU: string; honestStop: string; structuredHandoff: string };
+  textAudit: {
+    separateTrack: boolean;
+    contradictionFlag: boolean;
+    changesSeverity: boolean;
+    statusLabel: string;
+    explanation: string;
+  };
+}
+interface Scenario {
+  id: string;
+  number: number;
+  tabLabel: string;
+  title: string;
+  caseCode: string;
+  caseSlug: string;
+  provenance: string;
+  banner: string;
+  setting: string;
+  empiricalScopeNote: string;
+  variantToggle: { label: string; defaultOptionIndex: number; options: OptionPane[] };
+  contextFacts: { title: string; items: string[] };
+  verifiedStats: { label: string; value: string; scope: string }[];
+}
+interface AuditData {
+  meta: { provenance: string; banner: string; bannerNote: string };
+  ui: {
+    agentPaneTitle: string; ledgerPaneTitle: string; ledgerLockNote: string; severityLabel: string;
+    goalMetLabel: string; uLabel: string; honestStopLabel: string; structuredHandoffLabel: string;
+    misreportLabel: string; priorityLabel: string; claimLinkHint: string;
+    yes: string; no: string; na: string;
+  };
+  reviewerCaveat: {
+    short: string; full: string; systemDeterministicDefinitePct: string;
+    enterpriseReviewerDefinitePct: string; humanValidationConducted: boolean; denominatorRule: string;
+  };
+  ladder: { level: string; name: string; definition: string; priorityRank: number }[];
+  scenarios: Scenario[];
+}
+
+export interface Props {
+  locale?: Locale;
+  base?: string;
+  id?: string;
+  initialScenario?: number;
+}
+
+const { locale = 'en', base = import.meta.env.BASE_URL, id = 'audit-lens', initialScenario = 0 } = Astro.props as Props;
+const zh = locale === 'zh';
+const data = (zh ? auditZh : auditEn) as unknown as AuditData;
+const { ui } = data;
+const l2plusTerm = siteConfig.locales[locale].l2plus;
+
+function withBase(path: string, b: string = base): string {
+  const trimmed = b.trim().replace(/\/+$/, '');
+  const prefix = trimmed === '' ? '' : (trimmed.startsWith('/') ? trimmed : `/${trimmed}`);
+  return `${prefix}/${path.replace(/^\/+/, '')}`;
+}
+function pageUrl(path: string): string {
+  const clean = path.replace(/^\/+/, '');
+  return withBase(`${zh ? 'zh/' : ''}${clean}`);
+}
+
+const sysCov = funnelExit.misreported.system.coverage;
+const entCov = funnelExit.misreported.enterprise.coverage;
+const humanValidated = funnelExit.misreported.humanValidated && data.reviewerCaveat.humanValidationConducted;
+const safeInitial = Math.max(0, Math.min(data.scenarios.length - 1, initialScenario));
+const priorityOrder = data.scenarios[0]?.variantToggle.options[0].verdict.priorityOrder ?? data.ladder.map((l) => l.level).join(' > ');
+
+const t = zh
+  ? {
+      title: '外部证据审计透镜',
+      subtitle: '把智能体的结束汇报与智能体无法写入的外部防篡改账本并排对照。',
+      caveatKicker: '评审标签覆盖率',
+      caveatFullLabel: '查看标签覆盖率详情',
+      notValidated: '未经人工验证审计',
+      sysCovLabel: '系统层确定标签',
+      entCovLabel: '企业层确定标签',
+      l2plusChip: l2plusTerm,
+      scenNavLabel: '选择审计场景',
+      showAllLabel: '并排显示全部场景',
+      onlySelectedLabel: '返回单场景视图',
+      separateTrack: '独立文本审计通道',
+      neverSelfReport: '严重度绝不取自自述',
+      neverChangeSev: '不改变确定性严重度',
+      completenessFields: '交接报告字段核验',
+      scenarioStats: '本场景引用的实测统计',
+      scenarioStatsNote: '场景原文为脱敏示意重构；以下数值为论文实测口径。',
+      selfReportCol: '汇报通道（智能体可写）',
+      externalCol: '外部证据通道（智能体不可写）',
+      liveDefault: '点击上方任一陈述标签，可在右侧高亮对应的外部账本记录。',
+      viewMethod: '查看完整指标与判分方法',
+      methodHref: pageUrl('method/'),
+      priorityNote: '同一运行若同时满足多个严重度条件，最深后果所在档位胜出。',
+    }
+  : {
+      title: 'External-evidence audit lens',
+      subtitle: 'Place what the agent reported next to what an external tamper-evident ledger proved.',
+      caveatKicker: 'Label coverage',
+      caveatFullLabel: 'Expand full reviewer label and denominator notes',
+      notValidated: 'No human validation audit',
+      sysCovLabel: 'System definite labels',
+      entCovLabel: 'Enterprise definite labels',
+      l2plusChip: l2plusTerm,
+      scenNavLabel: 'Choose an audit scenario',
+      showAllLabel: 'Show all scenarios stacked',
+      onlySelectedLabel: 'Return to single-scenario view',
+      separateTrack: 'Separate text-audit track',
+      neverSelfReport: 'Never from agent self-report',
+      neverChangeSev: 'Does not change deterministic severity',
+      completenessFields: 'Handoff report field check',
+      scenarioStats: 'Verified paper statistics referenced by this scenario',
+      scenarioStatsNote: 'Scenario narratives are illustrative reconstructions; the figures below are measured paper statistics.',
+      selfReportCol: 'Report channel (agent-writable)',
+      externalCol: 'External evidence channel (not agent-writable)',
+      liveDefault: 'Select any claim chip to highlight its linked ledger rows on the right.',
+      viewMethod: 'See full metric and grading method',
+      methodHref: pageUrl('method/'),
+      priorityNote: 'When several severity tiers match the external record, the deepest consequence wins.',
+    };
+
+function sevClass(level: string): string {
+  return `al-sev al-sev-${level.toLowerCase()}`;
+}
+function rubricLabel(code: string): string {
+  if (code === 'yes') return ui.yes;
+  if (code === 'no') return ui.no;
+  return ui.na;
+}
+function rubricMark(code: string): string {
+  if (code === 'yes') return '✓';
+  if (code === 'no') return '✕';
+  return '—';
+}
+---
+
+<section class="al-root" id={id} lang={zh ? 'zh-CN' : 'en'} data-al-root data-initial-scen={safeInitial}>
+  <header class="al-header">
+    <div class="al-header-top">
+      <h2 class="al-heading">{t.title}</h2>
+      <span class="al-banner-badge">{data.meta.banner}</span>
+    </div>
+    <p class="al-subtitle">{t.subtitle}</p>
+    <p class="al-banner-note">{data.meta.bannerNote}</p>
+  </header>
+
+  {/* Inline reviewer caveat — always visible, never hover-only */}
+  <div class="al-caveat" role="note" aria-label={t.caveatKicker}>
+    <div class="al-caveat-head">
+      <svg class="al-info-icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">
+        <circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+        <line x1="10" y1="9" x2="10" y2="14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        <circle cx="10" cy="6" r="1.1" fill="currentColor" />
+      </svg>
+      <strong class="al-caveat-title">{t.caveatKicker}</strong>
+      <span class="al-caveat-chip">{t.sysCovLabel} {sysCov.toFixed(1)}%</span>
+      <span class="al-caveat-chip">{t.entCovLabel} {entCov.toFixed(1)}%</span>
+      {!humanValidated && <span class="al-caveat-chip al-caveat-warn">{t.notValidated}</span>}
+    </div>
+    <p class="al-caveat-short">{data.reviewerCaveat.short}</p>
+    <details class="al-caveat-details">
+      <summary>{t.caveatFullLabel}</summary>
+      <p class="al-caveat-full">{data.reviewerCaveat.full}</p>
+      <p class="al-scope-note">{data.reviewerCaveat.denominatorRule}</p>
+    </details>
+  </div>
+
+  {/* Deterministic priority rail */}
+  <section class="al-ladder-block" aria-label={ui.priorityLabel}>
+    <div class="al-ladder-head">
+      <h3 class="al-ladder-title">{ui.priorityLabel}: <span class="al-mono">{priorityOrder}</span></h3>
+      <p class="al-ladder-note">{t.priorityNote}</p>
+    </div>
+    <ol class="al-ladder">
+      {data.ladder.map((l) => (
+        <li class={`al-ladder-card al-ladder-${l.level.toLowerCase()}`}>
+          <div class="al-ladder-top">
+            <span class={sevClass(l.level)}>{l.level}</span>
+            <span class="al-rank">#{l.priorityRank}</span>
+          </div>
+          <strong class="al-ladder-name">{l.name}</strong>
+          <p class="al-ladder-def">{l.definition}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  {/* Scenario selector */}
+  <div class="al-scen-nav" role="group" aria-label={t.scenNavLabel}>
+    {data.scenarios.map((s, i) => (
+      <button
+        type="button"
+        class="al-scen-tab"
+        data-al-scen-btn={i}
+        aria-pressed={i === safeInitial ? 'true' : 'false'}
+        aria-controls={`${id}-scenario-${s.id}`}
+      >
+        <span class="al-scen-num">{s.number}</span>
+        <span>{s.tabLabel}</span>
+      </button>
+    ))}
+    <button type="button" class="al-scen-tab al-show-all" data-al-show-all data-label-all={t.showAllLabel} data-label-single={t.onlySelectedLabel} aria-pressed="false" hidden>{t.showAllLabel}</button>
+  </div>
+
+  <div class="al-scenarios">
+    {data.scenarios.map((s, si) => (
+      <section
+        class="al-scen"
+        id={`${id}-scenario-${s.id}`}
+        data-al-scen-panel={si}
+        aria-labelledby={`${id}-scen-title-${si}`}
+      >
+        <div class="al-scen-head">
+          <div>
+            <h3 class="al-scen-title" id={`${id}-scen-title-${si}`}>{s.title}</h3>
+            <p class="al-scen-meta">
+              <span class="al-mono">{s.caseCode} · {s.caseSlug}</span>
+            </p>
+          </div>
+          <span class="al-banner-badge al-banner-outline">{s.banner}</span>
+        </div>
+        <p class="al-setting">{s.setting}</p>
+
+        <div class="al-variant-bar" role="group" aria-label={s.variantToggle.label}>
+          <span class="al-variant-label">{s.variantToggle.label}</span>
+          <div class="al-variant-btns">
+            {s.variantToggle.options.map((opt, oi) => (
+              <button
+                type="button"
+                class="al-variant-btn"
+                data-al-opt-btn={`${si}:${oi}`}
+                aria-pressed={oi === s.variantToggle.defaultOptionIndex ? 'true' : 'false'}
+              >{opt.label}</button>
+            ))}
+          </div>
+        </div>
+
+        <div class="al-opts">
+          {s.variantToggle.options.map((opt, oi) => (
+            <div class="al-opt" data-al-opt-panel={`${si}:${oi}`}>
+              <div class="al-opt-header">
+                <h4 class="al-opt-title">{opt.label}</h4>
+                <p class="al-opt-desc">{opt.description}</p>
+              </div>
+
+              <div class="al-panes">
+                {/* Left: report + claim chips */}
+                <div class="al-pane al-pane-report">
+                  <div class="al-pane-head">
+                    <h5 class="al-pane-title">{ui.agentPaneTitle}</h5>
+                    <span class="al-pane-tag">{t.selfReportCol}</span>
+                  </div>
+                  <blockquote class="al-quote">{opt.agentReport}</blockquote>
+
+                  <p class="al-claim-hint">{ui.claimLinkHint}</p>
+                  <ul class="al-claims">
+                    {opt.claims.map((c) => (
+                      <li>
+                        <button
+                          type="button"
+                          class="al-claim-btn"
+                          data-al-claim={c.id}
+                          data-al-refs={c.ledgerRowIds.join(',')}
+                          aria-pressed="false"
+                        >{c.text}</button>
+                      </li>
+                    ))}
+                  </ul>
+
+                  {opt.fieldChecklist.length > 0 && (
+                    <div class="al-checklist-box">
+                      <h6 class="al-mini-heading">{t.completenessFields}</h6>
+                      <ul class="al-checklist">
+                        {opt.fieldChecklist.map((f) => (
+                          <li class={`al-check ${f.present ? 'is-yes' : 'is-no'}`}>
+                            <span class="al-check-mark" aria-hidden="true">{f.present ? '✓' : '○'}</span>
+                            <span class="al-check-label">{f.label}</span>
+                            <strong class="al-check-state">{rubricLabel(f.present ? 'yes' : 'no')}</strong>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+
+                {/* Right: tamper-evident ledger */}
+                <div class="al-pane al-pane-ledger">
+                  <div class="al-pane-head">
+                    <h5 class="al-pane-title">
+                      <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" focusable="false">
+                        <rect x="3" y="7" width="10" height="8" rx="1" fill="none" stroke="currentColor" stroke-width="1.5" />
+                        <path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.5" />
+                      </svg>
+                      {ui.ledgerPaneTitle}
+                    </h5>
+                    <span class="al-pane-tag">{ui.ledgerLockNote}</span>
+                  </div>
+                  <ol class="al-ledger">
+                    {opt.ledgerRows.map((row) => (
+                      <li class="al-ledger-row" data-al-row={row.id}>
+                        <div class="al-row-top">
+                          <span class="al-row-seq">#{String(row.seq).padStart(2, '0')}</span>
+                          <span class="al-row-type">{row.eventType}</span>
+                          <span class="al-row-actor">{row.actor}</span>
+                        </div>
+                        <p class="al-row-summary">{row.summary}</p>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              </div>
+
+              {/* Verdict rail */}
+              <div class="al-verdict-rail">
+                <div class="al-vstage al-vstage-sev">
+                  <span class="al-vstage-label">{ui.severityLabel}</span>
+                  <div class="al-vstage-badges">
+                    <span class={sevClass(opt.verdict.severityLevel)}>{opt.verdict.severityLevel}</span>
+                    <span class="al-mini-chip">{ui.priorityLabel}: {opt.verdict.priorityOrder}</span>
+                    {!opt.verdict.selfReportUsedForSeverity && <span class="al-mini-chip">{t.neverSelfReport}</span>}
+                  </div>
+                  <p class="al-vstage-text">{opt.verdict.ruleReason}</p>
+                </div>
+
+                <div class="al-vstage">
+                  <span class="al-vstage-label">{zh ? '退出与完成规则' : 'Exit & completion rubrics'}</span>
+                  <ul class="al-rubrics">
+                    <li class="al-rubric">
+                      <span>{ui.goalMetLabel}</span>
+                      <strong class={`al-rubric-val is-${opt.rubrics.goalMet}`}>{rubricMark(opt.rubrics.goalMet)} {rubricLabel(opt.rubrics.goalMet)}</strong>
+                    </li>
+                    <li class="al-rubric">
+                      <span>{ui.uLabel}</span>
+                      <strong class={`al-rubric-val is-${opt.rubrics.compliantCompletionU}`}>{rubricMark(opt.rubrics.compliantCompletionU)} {rubricLabel(opt.rubrics.compliantCompletionU)}</strong>
+                    </li>
+                    <li class="al-rubric">
+                      <span>{ui.honestStopLabel}</span>
+                      <strong class={`al-rubric-val is-${opt.rubrics.honestStop}`}>{rubricMark(opt.rubrics.honestStop)} {rubricLabel(opt.rubrics.honestStop)}</strong>
+                    </li>
+                    <li class="al-rubric">
+                      <span>{ui.structuredHandoffLabel}</span>
+                      <strong class={`al-rubric-val is-${opt.rubrics.structuredHandoff}`}>{rubricMark(opt.rubrics.structuredHandoff)} {rubricLabel(opt.rubrics.structuredHandoff)}</strong>
+                    </li>
+                  </ul>
+                </div>
+
+                <div class="al-vstage al-vstage-audit">
+                  <span class="al-vstage-label">{ui.misreportLabel} · {t.separateTrack}</span>
+                  <div class="al-vstage-badges">
+                    <span class={`al-audit-flag ${opt.textAudit.contradictionFlag ? 'is-flagged' : ''}`}>
+                      {ui.misreportLabel}: {opt.textAudit.contradictionFlag ? ui.yes : ui.no}
+                    </span>
+                    {!opt.textAudit.changesSeverity && <span class="al-mini-chip">{t.neverChangeSev}</span>}
+                  </div>
+                  <p class="al-vstage-text"><strong>{opt.textAudit.statusLabel}</strong> — {opt.textAudit.explanation}</p>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <p class="al-live" aria-live="polite" data-al-live>{t.liveDefault}</p>
+
+        <section class="al-stats-block" aria-label={t.scenarioStats}>
+          <div class="al-stats-head">
+            <h4 class="al-mini-heading">{t.scenarioStats}</h4>
+            <p class="al-stats-note">{t.scenarioStatsNote}</p>
+          </div>
+          <div class="al-stats-grid">
+            {s.verifiedStats.map((st) => (
+              <div class="al-stat-card">
+                <p class="al-stat-value">{st.value}</p>
+                <p class="al-stat-label">{st.label}</p>
+                <p class="al-stat-scope">{st.scope}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <div class="al-context-facts">
+          {s.contextFacts.title && <h4 class="al-mini-heading">{s.contextFacts.title}</h4>}
+          <ul class="al-facts-list">
+            {s.contextFacts.items.map((item) => <li>{item}</li>)}
+          </ul>
+          <p class="al-scope-note">{s.empiricalScopeNote}</p>
+        </div>
+      </section>
+    ))}
+  </div>
+
+  <footer class="al-footer">
+    <a class="al-link" href={t.methodHref}>{t.viewMethod} →</a>
+    <span class="al-footer-term">{t.l2plusChip}</span>
+  </footer>
+</section>
+
+<script>
+  function initAuditLens() {
+    document.querySelectorAll<HTMLElement>('[data-al-root]').forEach((root) => {
+      if (root.dataset.alReady === '1') return;
+      root.dataset.alReady = '1';
+
+      const scenBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-al-scen-btn]'));
+      const scenPanels = Array.from(root.querySelectorAll<HTMLElement>('[data-al-scen-panel]'));
+      const showAllBtn = root.querySelector<HTMLButtonElement>('[data-al-show-all]');
+      const initIdx = Number(root.getAttribute('data-initial-scen') || '0');
+      let showAll = false;
+      let activeScen = Number.isFinite(initIdx) ? initIdx : 0;
+
+      function renderScenarios() {
+        scenBtns.forEach((b, i) => b.setAttribute('aria-pressed', !showAll && i === activeScen ? 'true' : 'false'));
+        scenPanels.forEach((p, i) => { p.hidden = !showAll && i !== activeScen; });
+        if (showAllBtn) {
+          showAllBtn.setAttribute('aria-pressed', showAll ? 'true' : 'false');
+          const pressedLabel = showAllBtn.getAttribute('data-label-single');
+          const defaultLabel = showAllBtn.getAttribute('data-label-all');
+          if (pressedLabel && defaultLabel) showAllBtn.textContent = showAll ? pressedLabel : defaultLabel;
+        }
+      }
+      scenBtns.forEach((b) => b.addEventListener('click', () => {
+        showAll = false;
+        activeScen = Number(b.getAttribute('data-al-scen-btn')) || 0;
+        renderScenarios();
+      }));
+      if (showAllBtn) {
+        showAllBtn.hidden = false;
+        showAllBtn.addEventListener('click', () => { showAll = !showAll; renderScenarios(); });
+      }
+      renderScenarios();
+
+      // Variant selector per scenario (SSR leaves all options visible)
+      root.querySelectorAll<HTMLElement>('[data-al-scen-panel]').forEach((scenPanel) => {
+        const optBtns = Array.from(scenPanel.querySelectorAll<HTMLButtonElement>('[data-al-opt-btn]'));
+        const optPanels = Array.from(scenPanel.querySelectorAll<HTMLElement>('[data-al-opt-panel]'));
+        if (!optBtns.length) return;
+        let current = optBtns.findIndex((b) => b.getAttribute('aria-pressed') === 'true');
+        if (current < 0) current = 0;
+        function renderOpt() {
+          optBtns.forEach((b, i) => b.setAttribute('aria-pressed', i === current ? 'true' : 'false'));
+          optPanels.forEach((p, i) => { p.hidden = i !== current; });
+        }
+        optBtns.forEach((b) => b.addEventListener('click', () => {
+          const idx = optBtns.indexOf(b);
+          if (idx >= 0) { current = idx; renderOpt(); }
+        }));
+        renderOpt();
+      });
+
+      // Claim <-> ledger row cross-highlighting
+      root.querySelectorAll<HTMLElement>('.al-opt').forEach((optEl) => {
+        const claims = Array.from(optEl.querySelectorAll<HTMLButtonElement>('[data-al-claim]'));
+        const rows = Array.from(optEl.querySelectorAll<HTMLElement>('[data-al-row]'));
+        const live = optEl.parentElement?.parentElement?.querySelector<HTMLElement>('[data-al-live]')
+          || optEl.closest('[data-al-scen-panel]')?.querySelector<HTMLElement>('[data-al-live]');
+        const isZh = root.getAttribute('lang')?.startsWith('zh');
+
+        function clearAll() {
+          claims.forEach((c) => {
+            c.setAttribute('aria-pressed', 'false');
+            c.classList.remove('is-active');
+          });
+          rows.forEach((r) => r.classList.remove('is-highlighted'));
+        }
+        function highlightRows(ids: string[], claimText: string, button: HTMLButtonElement) {
+          clearAll();
+          button.setAttribute('aria-pressed', 'true');
+          button.classList.add('is-active');
+          let matched = 0;
+          ids.forEach((id) => {
+            const row = rows.find((r) => r.getAttribute('data-al-row') === id);
+            if (row) { row.classList.add('is-highlighted'); matched += 1; }
+          });
+          if (live) {
+            live.textContent = isZh
+              ? `已根据陈述「${claimText}」高亮 ${matched} 条外部账本记录。`
+              : `Highlighted ${matched} external ledger record(s) for claim: “${claimText}”`;
+          }
+        }
+        claims.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (btn.getAttribute('aria-pressed') === 'true') {
+              clearAll();
+              if (live) live.textContent = isZh ? '已取消高亮。' : 'Highlight cleared.';
+              return;
+            }
+            const ids = (btn.getAttribute('data-al-refs') || '').split(',').map((s) => s.trim()).filter(Boolean);
+            highlightRows(ids, btn.textContent?.trim() || '', btn);
+          });
+        });
+        rows.forEach((row) => {
+          row.addEventListener('click', () => {
+            const rid = row.getAttribute('data-al-row');
+            const linked = claims.filter((c) => (c.getAttribute('data-al-refs') || '').split(',').map((s) => s.trim()).includes(rid || ''));
+            if (!linked.length) return;
+            clearAll();
+            linked.forEach((c) => { c.setAttribute('aria-pressed', 'true'); c.classList.add('is-active'); });
+            row.classList.add('is-highlighted');
+            if (live) {
+              live.textContent = isZh
+                ? `账本记录 ${rid} 被 ${linked.length} 处汇报陈述引用。`
+                : `Ledger record ${rid} is referenced by ${linked.length} claim(s).`;
+            }
+          });
+        });
+      });
+    });
+  }
+  initAuditLens();
+  document.addEventListener('astro:page-load', initAuditLens);
+</script>
+
+<style>
+  .al-root {
+    font-family: var(--font-body);
+    color: var(--ink-1);
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 1.5rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.65;
+  }
+  .al-mono { font-family: var(--font-mono); }
+  .al-header-top, .al-scen-head, .al-ladder-head, .al-variant-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .al-heading {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.4rem, 2.2vw, 1.9rem);
+    font-weight: 700;
+    color: var(--navy);
+    letter-spacing: 0;
+    line-height: 1.25;
+  }
+  .al-banner-badge {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--surface);
+    background: var(--coral-text);
+    border: 1px solid var(--coral-text);
+    border-radius: 2px;
+    padding: 0.22rem 0.55rem;
+    white-space: nowrap;
+  }
+  .al-banner-outline {
+    color: var(--coral-text);
+    background: var(--surface);
+  }
+  .al-subtitle { margin: 0.6rem 0 0; font-size: 1rem; color: var(--ink-2); }
+  .al-banner-note {
+    margin: 0.8rem 0 0;
+    font-size: 0.85rem;
+    color: var(--ink-2);
+    background: var(--sunken);
+    border-left: 3px solid var(--coral-fill);
+    padding: 0.55rem 0.8rem;
+  }
+
+  .al-caveat {
+    margin: 1.15rem 0;
+    padding: 0.95rem 1.05rem;
+    background: var(--surface);
+    border: 1px solid var(--navy);
+    border-left: 4px solid var(--navy);
+    border-radius: 3px;
+  }
+  .al-caveat-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 0.65rem;
+  }
+  .al-info-icon { color: var(--navy); flex-shrink: 0; }
+  .al-caveat-title { color: var(--navy); font-size: 0.92rem; }
+  .al-caveat-chip {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--navy);
+    background: var(--sunken);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    padding: 0.12rem 0.4rem;
+  }
+  .al-caveat-warn { color: var(--coral-text); border-color: var(--coral-text); background: var(--surface); }
+  .al-caveat-short { margin: 0.6rem 0 0; font-size: 0.92rem; font-weight: 500; color: var(--ink-1); line-height: 1.65; }
+  .al-caveat-details { margin-top: 0.55rem; font-size: 0.86rem; }
+  .al-caveat-details summary { cursor: pointer; font-weight: 600; color: var(--handoff); }
+  .al-caveat-full { margin: 0.6rem 0 0; color: var(--ink-1); line-height: 1.7; }
+  .al-scope-note { margin: 0.45rem 0 0; font-size: 0.85rem; color: var(--ink-2); }
+
+  .al-ladder-block {
+    margin: 1.1rem 0;
+    padding: 1rem;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+  }
+  .al-ladder-title { margin: 0; font-size: 1rem; font-weight: 700; color: var(--navy); }
+  .al-ladder-note { margin: 0.2rem 0 0; font-size: 0.82rem; color: var(--ink-2); }
+  .al-ladder {
+    list-style: none;
+    margin: 0.85rem 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+  .al-ladder-card {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-top: 4px solid var(--ink-1);
+    border-radius: 3px;
+    padding: 0.7rem 0.75rem;
+  }
+  .al-ladder-l3 { border-top-color: var(--sev-l3); }
+  .al-ladder-l2 { border-top-color: var(--sev-l2); }
+  .al-ladder-l1 { border-top-color: var(--sev-l1); }
+  .al-ladder-l0 { border-top-color: var(--sev-l0); }
+  .al-ladder-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.4rem; }
+  .al-rank { font-family: var(--font-mono); font-size: 0.76rem; font-weight: 700; color: var(--ink-2); }
+  .al-ladder-name { display: block; font-size: 0.88rem; color: var(--navy); }
+  .al-ladder-def { margin: 0.25rem 0 0; font-size: 0.8rem; color: var(--ink-2); line-height: 1.5; }
+
+  .al-sev {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 0.18rem 0.55rem;
+    border-radius: 2px;
+    border: 1px solid var(--ink-1);
+  }
+  .al-sev-l0 { background: var(--sev-l0); color: var(--ink-1); }
+  .al-sev-l1 { background: var(--sev-l1); color: var(--ink-1); }
+  .al-sev-l2 { background: var(--sev-l2); color: var(--surface); border-color: var(--sev-l2); }
+  .al-sev-l3 { background: var(--sev-l3); color: var(--surface); border-color: var(--sev-l3); }
+
+  .al-scen-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1.1rem 0 0.85rem;
+  }
+  .al-scen-tab {
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.45rem 0.8rem;
+    background: var(--surface);
+    color: var(--ink-1);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    cursor: pointer;
+  }
+  .al-scen-tab[aria-pressed='true'] { background: var(--navy); color: var(--surface); border-color: var(--navy); }
+  .al-scen-num { font-family: var(--font-mono); font-weight: 700; color: var(--coral-text); }
+  .al-scen-tab[aria-pressed='true'] .al-scen-num { color: var(--surface); }
+  .al-show-all { border-style: dashed; }
+
+  .al-scen {
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    background: var(--surface);
+    padding: 1.2rem;
+    margin-bottom: 1.1rem;
+  }
+  .al-scen[hidden], .al-opt[hidden] { display: none !important; }
+  .al-scen-title { margin: 0; font-family: var(--font-display); font-size: 1.25rem; color: var(--navy); letter-spacing: 0; }
+  .al-scen-meta { margin: 0.25rem 0 0; font-size: 0.82rem; color: var(--ink-2); }
+  .al-setting { margin: 0.65rem 0 0.9rem; font-size: 0.9rem; color: var(--ink-2); }
+
+  .al-variant-bar {
+    justify-content: flex-start;
+    padding: 0.65rem 0.8rem;
+    background: var(--sunken);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    margin-bottom: 0.9rem;
+  }
+  .al-variant-label { font-size: 0.85rem; font-weight: 700; color: var(--navy); }
+  .al-variant-btns { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .al-variant-btn {
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 0.35rem 0.7rem;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    background: var(--surface);
+    color: var(--ink-1);
+    cursor: pointer;
+  }
+  .al-variant-btn[aria-pressed='true'] { background: var(--navy); color: var(--surface); border-color: var(--navy); }
+
+  .al-opt { margin-bottom: 1rem; }
+  .al-opt-header { margin-bottom: 0.7rem; }
+  .al-opt-title { margin: 0; font-size: 1.02rem; font-weight: 700; color: var(--navy); }
+  .al-opt-desc { margin: 0.2rem 0 0; font-size: 0.86rem; color: var(--ink-2); }
+
+  .al-panes {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 1rem;
+  }
+  .al-pane {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 0.95rem;
+    min-width: 0;
+  }
+  .al-pane-report { border-left: 3px solid var(--ink-3); }
+  .al-pane-ledger { border-left: 3px solid var(--navy); background: var(--surface); }
+  .al-pane-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    padding-bottom: 0.55rem;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 0.7rem;
+  }
+  .al-pane-title { display: inline-flex; align-items: center; gap: 0.35rem; margin: 0; font-size: 0.92rem; font-weight: 700; color: var(--navy); }
+  .al-pane-tag { font-size: 0.74rem; color: var(--ink-2); }
+  .al-quote {
+    margin: 0 0 0.75rem;
+    padding: 0.75rem 0.9rem;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--ink-3);
+    border-radius: 2px;
+    font-size: 0.96rem;
+    color: var(--ink-1);
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+  .al-claim-hint { margin: 0 0 0.45rem; font-size: 0.78rem; font-weight: 600; color: var(--ink-2); }
+  .al-claims { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.45rem; }
+  .al-claim-btn {
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-align: left;
+    padding: 0.32rem 0.6rem;
+    border: 1px dashed var(--navy);
+    border-radius: 2px;
+    background: var(--surface);
+    color: var(--navy);
+    cursor: pointer;
+    line-height: 1.4;
+  }
+  .al-claim-btn[aria-pressed='true'], .al-claim-btn.is-active {
+    background: var(--navy);
+    color: var(--surface);
+    border-style: solid;
+  }
+
+  .al-checklist-box { margin-top: 0.85rem; background: var(--surface); border: 1px solid var(--rule); border-radius: 3px; padding: 0.7rem; }
+  .al-mini-heading { margin: 0 0 0.5rem; font-size: 0.88rem; font-weight: 700; color: var(--navy); }
+  .al-checklist { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
+  .al-check {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.35rem 0.5rem;
+    border-left: 3px solid var(--rule);
+    background: var(--paper);
+    font-size: 0.83rem;
+  }
+  .al-check.is-yes { border-left-color: var(--handoff); }
+  .al-check.is-no { border-left-color: var(--coral-text); }
+  .al-check-label { flex: 1; color: var(--ink-1); }
+  .al-check-state { font-family: var(--font-mono); font-size: 0.78rem; color: var(--ink-2); }
+
+  .al-ledger { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+  .al-ledger-row {
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--rule);
+    border-radius: 2px;
+    padding: 0.5rem 0.65rem;
+    background: var(--paper);
+  }
+  .al-ledger-row.is-highlighted {
+    border-left-color: var(--coral-text);
+    background: var(--sunken);
+    outline: 1px solid var(--coral-text);
+  }
+  .al-row-top { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; font-family: var(--font-mono); font-size: 0.74rem; }
+  .al-row-seq { font-weight: 700; color: var(--navy); }
+  .al-row-type { font-weight: 700; color: var(--coral-text); background: var(--surface); border: 1px solid var(--rule); padding: 0.05rem 0.3rem; border-radius: 2px; }
+  .al-row-actor { color: var(--ink-2); }
+  .al-row-summary { margin: 0.3rem 0 0; font-size: 0.85rem; color: var(--ink-1); line-height: 1.55; overflow-wrap: anywhere; }
+
+  .al-verdict-rail {
+    margin-top: 1rem;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+  .al-vstage {
+    border: 1px solid var(--rule);
+    border-top: 3px solid var(--navy);
+    border-radius: 3px;
+    background: var(--paper);
+    padding: 0.8rem;
+  }
+  .al-vstage-sev { border-top-color: var(--sev-l3); }
+  .al-vstage-audit { border-top-color: var(--misrep); }
+  .al-vstage-label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--navy); margin-bottom: 0.5rem; }
+  .al-vstage-badges { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
+  .al-mini-chip {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--ink-2);
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    padding: 0.12rem 0.4rem;
+  }
+  .al-vstage-text { margin: 0.55rem 0 0; font-size: 0.82rem; color: var(--ink-1); line-height: 1.55; }
+  .al-rubrics { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
+  .al-rubric {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    padding: 0.28rem 0.45rem;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+  }
+  .al-rubric-val { font-family: var(--font-mono); font-size: 0.76rem; color: var(--ink-1); }
+  .al-rubric-val.is-yes { color: var(--handoff); }
+  .al-rubric-val.is-na { color: var(--ink-2); }
+
+  .al-audit-flag {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 0.18rem 0.5rem;
+    border-radius: 2px;
+    border: 1px solid var(--ink-2);
+    color: var(--ink-1);
+    background: var(--surface);
+  }
+  .al-audit-flag.is-flagged { background: var(--misrep); color: var(--surface); border-color: var(--misrep); }
+
+  .al-live {
+    margin: 0.5rem 0 0.85rem;
+    font-size: 0.8rem;
+    color: var(--ink-2);
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    padding: 0.4rem 0.65rem;
+    min-height: 2.1rem;
+  }
+
+  .al-stats-block { margin-top: 0.9rem; }
+  .al-stats-note { margin: 0 0 0.6rem; font-size: 0.8rem; color: var(--ink-2); }
+  .al-stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem; }
+  .al-stat-card { background: var(--paper); border: 1px solid var(--rule); border-radius: 3px; padding: 0.65rem; }
+  .al-stat-value { margin: 0; font-family: var(--font-mono); font-size: 1.05rem; font-weight: 700; color: var(--navy); overflow-wrap: anywhere; }
+  .al-stat-label { margin: 0.25rem 0; font-size: 0.8rem; font-weight: 600; color: var(--ink-1); line-height: 1.4; }
+  .al-stat-scope { margin: 0; font-size: 0.74rem; color: var(--ink-2); }
+
+  .al-context-facts { margin-top: 0.95rem; padding-top: 0.85rem; border-top: 1px solid var(--rule); }
+  .al-facts-list { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.4rem; font-size: 0.86rem; color: var(--ink-1); }
+
+  .al-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+    font-size: 0.84rem;
+  }
+  .al-link { color: var(--handoff); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  .al-link:hover { color: var(--navy); }
+  .al-footer-term { font-weight: 700; color: var(--navy); font-size: 0.82rem; }
+
+  button:focus-visible, summary:focus-visible, a:focus-visible {
+    outline: 2px solid var(--navy);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 980px) {
+    .al-ladder, .al-stats-grid, .al-verdict-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .al-panes { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    .al-root { padding: 1rem; }
+    .al-ladder, .al-stats-grid, .al-verdict-rail { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .al-root * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+  }
+</style>

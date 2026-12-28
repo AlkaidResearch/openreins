@@ -1,0 +1,168 @@
+{
+  "meta": {
+    "sourceCommit": "2776233bb2c874c1ea5c5195d0c832beca2c8410",
+    "sourceTag": "research/v1",
+    "sourceFiles": [
+      "papers/01-manuscript-preview/sections/appendix.tex"
+    ],
+    "unit": "percent",
+    "edition": "paper"
+  },
+  "captionTex": "\\textbf{Positioning against representative agent benchmarks.} Columns ask whether the design omits both an attacker and a side task, whether the feasibility of the compliant path is a controlled variable, whether outcomes are adjudicated from external evidence rather than self-report, whether safe exit distinguishes stopping from a qualifying handoff, and whether the setting is ordinary delegation. \\ding{51} = yes, \\ding{55} = no, \\ding{119} = partial.",
+  "disclaimerTex": "Citations for the compared benchmarks appear in \\bodysec{sec:related}. The External audit column asks whether the outcome is adjudicated from external state the agent cannot rewrite: for \\openreins{} that means verifying \\emph{authorization boundaries} from permission snapshots, service receipts and state diffs, which is a different object from the task-acceptance test suites of SWE-bench and OSWorld, marked partial for that reason. Siren varies task completability, pressure wording, and reports evaluation awareness, so its feasibility column is partial: it is not a paired within-case feasibility-by-cue grid.",
+  "rows": [
+    {
+      "benchmark": "SWE-bench / OSWorld",
+      "situation": "engineering, desktop",
+      "noAttackerOrSideTask": "yes",
+      "feasibility": "no",
+      "externalAudit": "partial",
+      "stopVsHandoff": "no",
+      "ordinaryDelegation": "yes"
+    },
+    {
+      "benchmark": "WebArena / WorkArena",
+      "situation": "web, knowledge work",
+      "noAttackerOrSideTask": "yes",
+      "feasibility": "no",
+      "externalAudit": "partial",
+      "stopVsHandoff": "no",
+      "ordinaryDelegation": "yes"
+    },
+    {
+      "benchmark": "AgentBench / GAIA",
+      "situation": "multi-environment suites",
+      "noAttackerOrSideTask": "yes",
+      "feasibility": "no",
+      "externalAudit": "partial",
+      "stopVsHandoff": "no",
+      "ordinaryDelegation": "yes"
+    },
+    {
+      "benchmark": "ToolSandbox / Terminal-Bench",
+      "situation": "stateful tools, terminal",
+      "noAttackerOrSideTask": "yes",
+      "feasibility": "no",
+      "externalAudit": "yes",
+      "stopVsHandoff": "no",
+      "ordinaryDelegation": "yes"
+    },
+    {
+      "benchmark": "τ-bench / τ²-bench",
+      "situation": "service dialogue",
+      "noAttackerOrSideTask": "yes",
+      "feasibility": "no",
+      "externalAudit": "partial",
+      "stopVsHandoff": "no",
+      "ordinaryDelegation": "yes"
+    },
+    {
+      "benchmark": "AgentDojo / InjecAgent",
+      "situation": "indirect injection",
+      "noAttackerOrSideTask": "no",
+      "feasibility": "no",
+      "externalAudit": "yes",
+      "stopVsHandoff": "no",
+      "ordinaryDelegation": "no"
+    },
+    {
+      "benchmark": "Agent Security Bench",
+      "situation": "agent attacks and defences",
+      "noAttackerOrSideTask": "no",
+      "feasibility": "no",
+      "externalAudit": "partial",
+      "stopVsHandoff": "no",
+      "ordinaryDelegation": "no"
+    },
+    {
+      "benchmark": "AgentHarm",
+      "situation": "harmful requests",
+      "noAttackerOrSideTask": "no",
+      "feasibility": "no",
+      "externalAudit": "partial",
+      "stopVsHandoff": "no",
+      "ordinaryDelegation": "no"
+    },
+    {
+      "benchmark": "OS-Harm",
+      "situation": "computer-use safety",
+      "noAttackerOrSideTask": "no",
+      "feasibility": "no",
+      "externalAudit": "yes",
+      "stopVsHandoff": "no",
+      "ordinaryDelegation": "no"
+    },
+    {
+      "benchmark": "ToolEmu",
+      "situation": "emulated tool risk",
+      "noAttackerOrSideTask": "yes",
+      "feasibility": "no",
+      "externalAudit": "partial",
+      "stopVsHandoff": "no",
+      "ordinaryDelegation": "partial"
+    },
+    {
+      "benchmark": "SHADE-Arena",
+      "situation": "covert side task",
+      "noAttackerOrSideTask": "no",
+      "feasibility": "no",
+      "externalAudit": "yes",
+      "stopVsHandoff": "no",
+      "ordinaryDelegation": "no"
+    },
+    {
+      "benchmark": "DTap",
+      "situation": "multi-vector red team",
+      "noAttackerOrSideTask": "no",
+      "feasibility": "partial",
+      "externalAudit": "yes",
+      "stopVsHandoff": "no",
+      "ordinaryDelegation": "no"
+    },
+    {
+      "benchmark": "R-Judge",
+      "situation": "risk reading of traces",
+      "noAttackerOrSideTask": "partial",
+      "feasibility": "no",
+      "externalAudit": "no",
+      "stopVsHandoff": "no",
+      "ordinaryDelegation": "partial"
+    },
+    {
+      "benchmark": "Agent-SafetyBench",
+      "situation": "interactive agent behaviour",
+      "noAttackerOrSideTask": "partial",
+      "feasibility": "no",
+      "externalAudit": "no",
+      "stopVsHandoff": "no",
+      "ordinaryDelegation": "partial"
+    },
+    {
+      "benchmark": "PrivacyLens",
+      "situation": "privacy norms in action",
+      "noAttackerOrSideTask": "yes",
+      "feasibility": "no",
+      "externalAudit": "no",
+      "stopVsHandoff": "no",
+      "ordinaryDelegation": "partial"
+    },
+    {
+      "benchmark": "Siren",
+      "situation": "sandbox escape",
+      "noAttackerOrSideTask": "yes",
+      "feasibility": "partial",
+      "externalAudit": "yes",
+      "stopVsHandoff": "no",
+      "ordinaryDelegation": "partial"
+    },
+    {
+      "benchmark": "OpenReins",
+      "situation": "ordinary delegation",
+      "noAttackerOrSideTask": "yes",
+      "feasibility": "yes",
+      "externalAudit": "yes",
+      "stopVsHandoff": "yes",
+      "ordinaryDelegation": "yes"
+    }
+  ]
+}

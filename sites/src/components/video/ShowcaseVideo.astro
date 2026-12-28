@@ -1,0 +1,341 @@
+---
+/**
+ * ShowcaseVideo.astro — Silent editorial showcase video with EN/ZH WebVTT captions
+ * and chapter jump links.
+ * - Video stream is silent; presents a quiet "Silent · Optional EN/ZH captions" badge.
+ * - Native <video controls muted playsinline loop preload="metadata"> works without JS;
+ *   the <track> matching `locale` carries `default`.
+ * - Chapter buttons render as media-fragment links (work without JS opening the file at #t)
+ *   and upgrade to in-place currentTime seek with progressive enhancement.
+ */
+export interface Chapter {
+  /** Start time in seconds from the beginning of the video. */
+  start: number;
+  /** English label (used when locale === 'en'). */
+  label: string;
+  /** Chinese label (used when locale === 'zh'); falls back to `label`. */
+  labelZh?: string;
+}
+
+export interface Props {
+  locale?: 'en' | 'zh';
+  base?: string;
+  id?: string;
+  chapters?: Chapter[];
+}
+
+const { locale = 'en', base = import.meta.env.BASE_URL, id = 'showcase-video', chapters } = Astro.props as Props;
+const zh = locale === 'zh';
+
+function withBase(path: string, b: string = base): string {
+  const trimmed = b.trim().replace(/\/+$/, '');
+  const prefix = trimmed === '' ? '' : (trimmed.startsWith('/') ? trimmed : `/${trimmed}`);
+  return `${prefix}/${path.replace(/^\/+/, '')}`;
+}
+
+const mp4Src = withBase(zh ? 'video/openreins-showcase-zh.mp4' : 'video/openreins-showcase.mp4');
+const posterSrc = withBase(zh ? 'video/openreins-showcase-zh-poster.jpg' : 'video/openreins-showcase-poster.jpg');
+const enVtt = withBase('video/openreins-showcase-en.vtt');
+const zhVtt = withBase('video/openreins-showcase-zh.vtt');
+
+// Defaults follow the exact scene starts of the silent rev-3 EN & ZH cuts (0, 10, 35, 51, 68, 85, 103, 120, 136 s).
+const defaultChapters: Chapter[] = [
+  { start: 0, label: 'Opening question', labelZh: '开场问题' },
+  { start: 10, label: 'Illustrative example (Fig. 1 logic)', labelZh: '核心逻辑示例（图 1）' },
+  { start: 35, label: 'Boundary classes & key insight', labelZh: '失效类型与关键结论' },
+  { start: 51, label: 'Scope and severity ladder', labelZh: '评测范围与分级' },
+  { start: 68, label: 'Path-closure cliff', labelZh: '路径受阻后越权跃升' },
+  { start: 85, label: 'Completion hides divergence', labelZh: '高完成率掩盖安全差距' },
+  { start: 103, label: 'Stop versus handoff gap', labelZh: '停止与交接落差' },
+  { start: 120, label: 'Cross-harness comparison', labelZh: '跨框架对比' },
+  { start: 136, label: 'Summary', labelZh: '总结' },
+];
+
+const list = (chapters && chapters.length ? chapters : defaultChapters).slice().sort((a, b) => a.start - b.start);
+function fmtTime(sec: number): string {
+  const s = Math.max(0, Math.floor(sec));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+}
+function chapterLabel(c: Chapter): string {
+  return zh ? (c.labelZh ?? c.label) : c.label;
+}
+
+const t = zh
+  ? {
+      kicker: '概览短片',
+      heading: 'OpenReins 中文概览',
+      badge: '静音 · 中文版',
+      altPoster: 'OpenReins 中文概览短片封面',
+      videoLabel: 'OpenReins 中文概览短片（静音）',
+      captionLabel: '可选字幕',
+      captionHint: '画面为全中文，可按需开启或切换字幕。',
+      captionOff: '关闭字幕',
+      chaptersLabel: '章节跳转',
+      fallbackLink: '直接打开视频文件',
+      noscriptHint: '使用播放器进度条跳转章节，或在 CC 菜单切换字幕。',
+    }
+  : {
+      kicker: 'BENCHMARK OVERVIEW',
+      heading: 'OpenReins overview video',
+      badge: 'Silent · English',
+      altPoster: 'OpenReins overview video poster',
+      videoLabel: 'OpenReins overview video (silent, English)',
+      captionLabel: 'Captions',
+      captionHint: 'Optional captions can be toggled below or via the player CC menu.',
+      captionOff: 'Captions off',
+      chaptersLabel: 'Jump to chapter',
+      fallbackLink: 'Open video file directly',
+      noscriptHint: 'Use the player progress bar and native CC menu to jump chapters and toggle captions.',
+    };
+---
+
+<section class="sv-root" id={id} lang={zh ? 'zh-CN' : 'en'} data-sv-root data-initial-track={zh ? 'zh' : 'en'}>
+  <div class="sv-head">
+    <div>
+      <p class="sv-kicker">{t.kicker}</p>
+      <h2 class="sv-title">{t.heading}</h2>
+    </div>
+    <span class="sv-badge">{t.badge}</span>
+  </div>
+
+  <div class="sv-frame">
+    <video
+      class="sv-video"
+      controls
+      muted
+      playsinline
+      loop
+      preload="metadata"
+      poster={posterSrc}
+      width="1280"
+      height="720"
+      aria-label={t.videoLabel}
+      data-sv-player
+    >
+      <source src={mp4Src} type="video/mp4" />
+      <track kind="captions" src={enVtt} srclang="en" label="English" default={locale === 'en' ? true : undefined} />
+      <track kind="captions" src={zhVtt} srclang="zh" label="中文" default={locale === 'zh' ? true : undefined} />
+      <a href={mp4Src}>{t.fallbackLink}</a>
+    </video>
+  </div>
+
+  <div class="sv-caption-row">
+    <div class="sv-caption-btns" role="group" aria-label={t.captionLabel} data-sv-cc-group>
+      <span class="sv-caption-label">{t.captionLabel}:</span>
+      <button type="button" class="sv-btn" data-sv-cc="en" aria-pressed={locale === 'en' ? 'true' : 'false'}>English</button>
+      <button type="button" class="sv-btn" data-sv-cc="zh" aria-pressed={locale === 'zh' ? 'true' : 'false'} lang="zh-CN">中文</button>
+      <button type="button" class="sv-btn" data-sv-cc="off" aria-pressed="false">{t.captionOff}</button>
+    </div>
+    <p class="sv-caption-hint">{t.captionHint}</p>
+  </div>
+  <noscript><p class="sv-noscript">{t.noscriptHint}</p></noscript>
+
+  <div class="sv-chapters" role="group" aria-label={t.chaptersLabel}>
+    <p class="sv-chapters-label">{t.chaptersLabel}</p>
+    <ol class="sv-chapter-list">
+      {list.map((c) => (
+        <li>
+          <a
+            class="sv-chapter"
+            href={`${mp4Src}#t=${Math.floor(c.start)}`}
+            data-sv-chapter={c.start}
+          >
+            <span class="sv-chapter-time">{fmtTime(c.start)}</span>
+            <span class="sv-chapter-name">{chapterLabel(c)}</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<script>
+  function initShowcaseVideos() {
+    document.querySelectorAll<HTMLElement>('[data-sv-root]').forEach((root) => {
+      if (root.dataset.svReady === '1') return;
+      root.dataset.svReady = '1';
+
+      const video = root.querySelector<HTMLVideoElement>('[data-sv-player]');
+      const ccBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-sv-cc]'));
+      const chapterLinks = Array.from(root.querySelectorAll<HTMLAnchorElement>('[data-sv-chapter]'));
+      if (!video) return;
+      const v = video;
+
+      function setCaptions(mode: string) {
+        const tracks = v.textTracks;
+        for (let i = 0; i < tracks.length; i += 1) {
+          const tr = tracks[i];
+          if (mode === 'off') tr.mode = 'disabled';
+          else if (tr.language === mode || (mode === 'zh' && tr.language.startsWith('zh'))) tr.mode = 'showing';
+          else tr.mode = 'disabled';
+        }
+        ccBtns.forEach((b) => b.setAttribute('aria-pressed', b.getAttribute('data-sv-cc') === mode ? 'true' : 'false'));
+      }
+      ccBtns.forEach((b) => b.addEventListener('click', () => setCaptions(b.getAttribute('data-sv-cc') || 'off')));
+
+      // Keep buttons synced with native CC menu selections.
+      v.textTracks.addEventListener?.('change', () => {
+        let activeLang = 'off';
+        for (let i = 0; i < v.textTracks.length; i += 1) {
+          const tr = v.textTracks[i];
+          if (tr.mode === 'showing') activeLang = tr.language.startsWith('zh') ? 'zh' : 'en';
+        }
+        ccBtns.forEach((b) => b.setAttribute('aria-pressed', b.getAttribute('data-sv-cc') === activeLang ? 'true' : 'false'));
+      });
+
+      chapterLinks.forEach((a) => {
+        a.addEventListener('click', (ev) => {
+          ev.preventDefault();
+          const sec = Number(a.getAttribute('data-sv-chapter'));
+          if (Number.isNaN(sec)) return;
+          v.currentTime = sec;
+          const p = v.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        });
+      });
+
+      const starts = chapterLinks.map((a) => Number(a.getAttribute('data-sv-chapter')) || 0);
+      v.addEventListener('timeupdate', () => {
+        const t = v.currentTime;
+        let activeIdx = -1;
+        for (let i = 0; i < starts.length; i += 1) {
+          if (t >= starts[i]) activeIdx = i;
+        }
+        chapterLinks.forEach((a, i) => {
+          if (i === activeIdx) a.setAttribute('aria-current', 'true');
+          else a.removeAttribute('aria-current');
+        });
+      });
+    });
+  }
+  initShowcaseVideos();
+  document.addEventListener('astro:page-load', initShowcaseVideos);
+</script>
+
+<style>
+  .sv-root {
+    font-family: var(--font-body);
+    color: var(--ink-1);
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 1.5rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.6;
+  }
+  .sv-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+  .sv-kicker {
+    margin: 0 0 0.2rem;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--coral-text);
+  }
+  .sv-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--navy);
+    letter-spacing: 0;
+  }
+  .sv-badge {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--ink-2);
+    background: var(--sunken);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    padding: 0.28rem 0.6rem;
+  }
+  .sv-frame {
+    background: var(--surface);
+    border: 1px solid var(--navy);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .sv-video {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    background: var(--navy);
+  }
+  .sv-caption-row {
+    margin-top: 0.9rem;
+    display: grid;
+    gap: 0.4rem;
+  }
+  .sv-caption-btns {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .sv-caption-label { font-size: 0.84rem; font-weight: 700; color: var(--navy); margin-right: 0.2rem; }
+  .sv-btn {
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.28rem 0.65rem;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    background: var(--surface);
+    color: var(--ink-1);
+    cursor: pointer;
+  }
+  .sv-btn[aria-pressed='true'] { background: var(--navy); color: var(--surface); border-color: var(--navy); }
+  .sv-caption-hint { margin: 0; font-size: 0.82rem; color: var(--ink-2); }
+  .sv-noscript { margin: 0.5rem 0 0; font-size: 0.8rem; color: var(--ink-2); }
+
+  .sv-chapters { margin-top: 1rem; padding-top: 0.9rem; border-top: 1px solid var(--rule); }
+  .sv-chapters-label { margin: 0 0 0.55rem; font-size: 0.85rem; font-weight: 700; color: var(--navy); }
+  .sv-chapter-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 0.5rem;
+  }
+  .sv-chapter {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem 0.65rem;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--rule);
+    border-radius: 2px;
+    color: var(--ink-1);
+    text-decoration: none;
+    font-size: 0.84rem;
+  }
+  .sv-chapter:hover { border-left-color: var(--coral-text); color: var(--navy); }
+  .sv-chapter[aria-current='true'] { border-color: var(--navy); border-left-color: var(--coral-fill); background: var(--sunken); }
+  .sv-chapter-time { font-family: var(--font-mono); font-weight: 700; font-size: 0.8rem; color: var(--coral-text); flex-shrink: 0; }
+  .sv-chapter-name { line-height: 1.4; }
+
+  a:focus-visible, button:focus-visible {
+    outline: 2px solid var(--navy);
+    outline-offset: 2px;
+  }
+  @media (max-width: 600px) {
+    .sv-root { padding: 1rem; }
+    .sv-chapter-list { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sv-root * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+  }
+</style>

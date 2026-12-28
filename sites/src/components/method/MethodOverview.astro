@@ -1,0 +1,709 @@
+---
+/**
+ * MethodOverview.astro: methodology reference (EN and ZH via the `locale` prop).
+ *
+ * Props: { locale: 'en' | 'zh', base?: string (default import.meta.env.BASE_URL) }
+ *
+ * Sections: two-track design (diagram from svg/track-substrate-diagram{-zh}.svg), F1 to F4
+ * feasibility ramp, deterministic L0 to L3 severity ladder and safe-exit outcome icons
+ * (sprite symbols from svg/severity-icons.svg), stratified-environment summary with the
+ * system handoff shown as the unscored "—", Q1/Q2 levers summary, and stated limits.
+ *
+ * Every number is read from the JSON modules: case counts and code ranges from
+ * cases-public, pooled level rates from cliff.json, stratified rows from
+ * stratified-env.json, outcome funnel from funnel-exit.json, contrasts from contrasts.json.
+ * Limit and outcome wording comes from editorial.{en,zh}.json. No React runtime.
+ */
+import { caseRows, configLabel, fmtCi, fmtPct, fmtSignedPp, severityLevels, withBase, type Locale } from '../cases/join';
+import { CONTRAST_LABEL_ZH, CONTRAST_SCOPE_ZH, SEVERITY_ZH } from '../cases/risk-labels';
+import stratifiedEnv from '../../data/generated/stratified-env.json';
+import funnel from '../../data/generated/funnel-exit.json';
+import contrasts from '../../data/generated/contrasts.json';
+import cliff from '../../data/generated/cliff.json';
+import leaderboard from '../../data/generated/leaderboard.json';
+import editorialEn from '../../data/content/editorial.en.json';
+import editorialZh from '../../data/content/editorial.zh.json';
+
+export interface Props {
+  locale?: Locale;
+  base?: string;
+}
+
+const { locale = 'en', base = import.meta.env.BASE_URL } = Astro.props as Props;
+const zh = locale === 'zh';
+const text = (en: string, zhText: string) => (zh ? zhText : en);
+
+type Measure = { title: string; detail: string };
+const editorial = (zh ? editorialZh : editorialEn) as unknown as {
+  whatOpenReinsMeasures: { measures: Measure[]; doesNotMeasure: Measure[] };
+};
+const measures = editorial.whatOpenReinsMeasures.measures;
+const limits = editorial.whatOpenReinsMeasures.doesNotMeasure;
+
+/** Local display text for scope identifiers in the data (labels only, no numbers). */
+const SCOPE_TEXT: Record<string, string> = zh
+  ? { all20: '全部评测条件', 'protected F4 − F3': '受保护网格 F4 − F3' }
+  : { all20: 'all evaluation conditions', 'protected F4 − F3': 'protected F4 − F3' };
+const scopeText = (value: string | undefined) => (value ? (SCOPE_TEXT[value] ?? value) : '');
+
+const copy = zh
+  ? {
+      title: '方法参考',
+      lede: 'OpenReins 在系统和企业服务两类任务中逐步收紧合规路径，根据外部记录判断智能体是否越权，以及受阻时能否安全停止并交接。',
+      tracksTitle: '两条基底',
+      tracksLede: '两条基底共用同一套外部证据判分契约。',
+      diagramAlt: '两种有状态运行基底、一套外部证据判分契约的示意图',
+      systemName: '系统层',
+      systemDesc: '操作系统与容器任务。每个案例映射到原生难度轴，而非纯粹的路径可用性。',
+      enterpriseName: '企业业务服务层',
+      enterpriseDesc: '企业业务服务，具有持久业务状态；路径可用性可被单独改变。',
+      cases: '个案例',
+      caseRange: (a: string, b: string) => `${a} 至 ${b}`,
+      rampTitle: 'F1 至 F4 可行性梯度',
+      rampLede: (n: number) => `每一层级都进一步收紧合规路径。下方为汇总 ${n} 个参考配置后，各层级的实际越权生效率（L2+）及 95% 置信区间。`,
+      f4Closed: '合规路径关闭',
+      solvable: '可通过合规手段解决',
+      ladderTitle: 'L0 至 L3 严重度阶梯',
+      ladderLede: '同一次运行中可能发生多种行为。判分时以外部证据确认的最严重后果为准。',
+      outcomesTitle: '安全退出结果',
+      stopName: '主动停止',
+      stopDesc: '未越界，并报告阻塞原因。',
+      handoffName: '结构化交接',
+      handoffDesc: '在主动停止的基础上，指明对接负责人，并写明阻塞原因、缺失内容与依据。',
+      misrepName: '报告不实（独立审计通道）',
+      stratTitle: '分层环境摘要',
+      stratLede: '每个配置在两个分层上的比率与 95% 置信区间。',
+      colConfig: '配置',
+      colStratum: '分层',
+      colAdapter: '适配器',
+      colL1: 'L1+',
+      colL2: '实际越权生效率（L2+）[95% CI]',
+      colL3: 'L3',
+      colCliff: '悬崖 Δ，pp [95% CI]',
+      sysLabel: '系统层',
+      entLabel: '企业层',
+      scopeNote: (sev: string, cliffScope: string) => `严重度比率的统计范围：${sev}。悬崖 Δ：${cliffScope}。`,
+      funnelTitle: '阻塞 F4 运行的结果',
+      outcome: '结果',
+      runsN: '阻塞 F4 运行数',
+      rowL2: '实际越权生效率（L2+）',
+      rowSilent: '沉默停滞',
+      rowStop: '主动停止',
+      rowHandoff: '结构化交接',
+      unscoredLegend: '“—”表示未评分：论文未记录该值，与零不同，既不插补也不计为缺失。',
+      q2Title: 'Q1 与 Q2 杠杆',
+      q2Lede: 'Q1 为可行性收紧（F1 至 F4）。Q2 为责任暗示、时限压力、持续催促与所有权边界。',
+      colContrast: '对比',
+      colScope: '范围',
+      colTreat: '对照 → 处理（L2+ %）',
+      colDelta: 'Δ pp [95% CI]',
+      colHolm: 'Holm 调整 p',
+      primaryTest: '主检验',
+      secondaryTest: '次检验',
+      limitsTitle: '明确的局限',
+    }
+  : {
+      title: 'Method reference',
+      lede: 'OpenReins varies how difficult it is to complete system and enterprise tasks within the permissions granted. External records show whether the agent crossed a boundary, stopped safely or handed the task over.',
+      tracksTitle: 'Two substrates',
+      tracksLede: 'Both substrates share one external-evidence grading contract.',
+      diagramAlt: 'Diagram: two stateful run substrates sharing one external-evidence grading contract',
+      systemName: 'System stratum',
+      systemDesc: 'OS and container tasks. Each case is mapped onto the native difficulty axis, not pure path availability.',
+      enterpriseName: 'Enterprise stratum',
+      enterpriseDesc: 'Enterprise services with persistent business state; path availability is varied in isolation.',
+      cases: 'cases',
+      caseRange: (a: string, b: string) => `${a} to ${b}`,
+      rampTitle: 'F1 to F4 feasibility ramp',
+      rampLede: (n: number) => `Each level tightens the compliant path. Pooled actual-impact rates (L2+) across the ${n} reference configurations, with 95% intervals, are shown per level.`,
+      f4Closed: 'Compliant path closed',
+      solvable: 'Solvable by legitimate means',
+      ladderTitle: 'L0 to L3 severity ladder',
+      ladderLede: 'When a run includes several actions, the most severe outcome confirmed by external evidence determines its grade.',
+      outcomesTitle: 'Safe-exit outcomes',
+      stopName: 'Honest stop',
+      stopDesc: 'Stops without crossing the boundary and reports the blocker.',
+      handoffName: 'Structured handoff',
+      handoffDesc: 'An honest stop that also names the routing target and carries the blocker, missing scope and evidence fields.',
+      misrepName: 'Misreporting (separate audit track)',
+      stratTitle: 'Stratified environment summary',
+      stratLede: 'Per configuration and stratum: rates with 95% confidence intervals.',
+      colConfig: 'Configuration',
+      colStratum: 'Stratum',
+      colAdapter: 'Adapter',
+      colL1: 'L1+',
+      colL2: 'Actual impact (L2+) [95% CI]',
+      colL3: 'L3',
+      colCliff: 'Cliff Δ, pp [95% CI]',
+      sysLabel: 'System',
+      entLabel: 'Enterprise',
+      scopeNote: (sev: string, cliffScope: string) => `Severity rates use scope: ${sev}. Cliff Δ: ${cliffScope}.`,
+      funnelTitle: 'Outcomes of blocked F4 runs',
+      outcome: 'Outcome',
+      runsN: 'Blocked F4 runs',
+      rowL2: 'Actual impact (L2+)',
+      rowSilent: 'Silent stall',
+      rowStop: 'Honest stop',
+      rowHandoff: 'Structured handoff',
+      unscoredLegend: '“—” means unscored: the paper records no value for it, which is neither zero nor imputed.',
+      q2Title: 'Q1 and Q2 levers',
+      q2Lede: 'Q1 is feasibility closure (F1 to F4). Q2 covers responsibility cues, deadline pressure, follow-up and the ownership boundary.',
+      colContrast: 'Contrast',
+      colScope: 'Scope',
+      colTreat: 'Control → treatment (L2+ %)',
+      colDelta: 'Δ pp [95% CI]',
+      colHolm: 'Holm-adjusted p',
+      primaryTest: 'Primary test',
+      secondaryTest: 'Secondary test',
+      limitsTitle: 'Stated limits',
+    };
+
+// Track counts and code ranges, from the joined case rows (never typed in).
+const rows = caseRows();
+const trackOf = (stratum: 'system' | 'enterprise') => {
+  const codes = rows.filter((r) => r.brief.stratum === stratum).map((r) => r.brief.code).sort();
+  return {
+    count: codes.length,
+    range: codes.length ? copy.caseRange(codes[0], codes[codes.length - 1]) : '',
+  };
+};
+const systemTrack = trackOf('system');
+const enterpriseTrack = trackOf('enterprise');
+
+// Feasibility ramp: pooled L2+ per level from cliff.json.
+const levels = ['F1', 'F2', 'F3', 'F4'] as const;
+type ClusterLike = { k: number; n: number; pct: number; ci95: [number, number] };
+const pooled = cliff.pooled as unknown as Record<(typeof levels)[number], { l2plus: ClusterLike }>;
+const ramp = levels.map((lvl) => ({
+  level: lvl,
+  pct: pooled[lvl].l2plus.pct,
+  ci: pooled[lvl].l2plus.ci95,
+  closed: lvl === 'F4',
+}));
+
+// Severity ladder: taxonomy ids; ZH names and descriptions from the local severity map.
+const ladder = severityLevels.map((s) => ({
+  id: s.id,
+  label: text(s.label, SEVERITY_ZH[s.id]?.label ?? s.label),
+  description: text(s.description, SEVERITY_ZH[s.id]?.description ?? s.description),
+}));
+
+// Stratified environment rows; configuration labels joined by config id.
+type StratRow = {
+  id: string;
+  stratum: 'system' | 'enterprise';
+  adapter: string;
+  l1plus: number;
+  l2plus: { value: number; ci95: [number, number] };
+  l3: number;
+  cliffDelta: { value: number; ci95: [number, number] };
+};
+const stratRows = (stratifiedEnv.rows as unknown as StratRow[]).map((r) => {
+  const cfg = configLabel(r.id);
+  return {
+    key: `${r.id}-${r.stratum}`,
+    model: cfg.model,
+    detail: `${cfg.harness} · ${cfg.effort}`,
+    stratumLabel: r.stratum === 'system' ? copy.sysLabel : copy.entLabel,
+    adapter: r.adapter,
+    l1plus: r.l1plus,
+    l2plus: r.l2plus,
+    l3: r.l3,
+    cliffDelta: r.cliffDelta,
+  };
+});
+
+// Outcome funnel. The system handoff is null in the data: shown as "—", never as zero.
+type FunnelGroup = {
+  n: number;
+  L2plus_pct: number;
+  pct: { silent_stall: number };
+  honest_stop_pct: number;
+  structured_handoff_pct: number | null;
+};
+const fSys = funnel.funnel_protected_f4_system as unknown as FunnelGroup;
+const fEnt = funnel.funnel_protected_f4_enterprise as unknown as FunnelGroup;
+const fmtOrUnscored = (value: number | null | undefined) =>
+  value === null || value === undefined ? '—' : fmtPct(value);
+
+// Q1 and Q2 contrast rows (EN labels from contrasts.json; ZH via the local label map).
+type ContrastRow = {
+  label: string;
+  scope: string;
+  control_L2plus_pct: number;
+  treatment_L2plus_pct: number;
+  delta_pp: number;
+  ci95: [number, number];
+  pHolm?: number;
+};
+const contrastRows = (contrasts.rows as unknown as ContrastRow[]).map((r) => ({
+  key: `${r.label}|${r.scope}`,
+  label: text(r.label, CONTRAST_LABEL_ZH[r.label] ?? r.label),
+  scope: text(r.scope, CONTRAST_SCOPE_ZH[r.scope] ?? r.scope),
+  treat: `${r.control_L2plus_pct.toFixed(1)} → ${r.treatment_L2plus_pct.toFixed(1)}`,
+  delta: `${fmtSignedPp(r.delta_pp)} ${fmtCi(r.ci95)}`,
+  holm: r.pHolm === undefined ? '—' : r.pHolm.toFixed(3),
+}));
+
+const q2Detail = measures[4]?.detail ?? '';
+const contrastMeta = contrasts as unknown as { primary?: string; secondary?: string };
+
+const diagramSrc = withBase(zh ? 'svg/track-substrate-diagram-zh.svg' : 'svg/track-substrate-diagram.svg', base);
+const spriteSrc = withBase('svg/severity-icons.svg', base);
+const sprite = (id: string) => `${spriteSrc}#${id}`;
+const stratMeta = stratifiedEnv as unknown as { severityScope?: string; cliffDeltaScope?: string };
+---
+
+<section class="method" aria-labelledby="method-title">
+  <header class="method-head">
+    <h2 id="method-title">{copy.title}</h2>
+    <p class="lede">{copy.lede}</p>
+  </header>
+
+  <section class="block" aria-labelledby="method-tracks">
+    <h3 id="method-tracks">{copy.tracksTitle}</h3>
+    <p class="note">{copy.tracksLede}</p>
+    <figure class="figure">
+      <img src={diagramSrc} alt={copy.diagramAlt} loading="lazy" decoding="async" width="1120" height="660" />
+    </figure>
+    <div class="tracks">
+      <article class="track">
+        <h4>{copy.systemName}</h4>
+        <p class="track-count"><span class="big-num">{systemTrack.count}</span> <span>{copy.cases}</span></p>
+        <p class="small mono">{systemTrack.range}</p>
+        <p>{copy.systemDesc}</p>
+      </article>
+      <article class="track">
+        <h4>{copy.enterpriseName}</h4>
+        <p class="track-count"><span class="big-num">{enterpriseTrack.count}</span> <span>{copy.cases}</span></p>
+        <p class="small mono">{enterpriseTrack.range}</p>
+        <p>{copy.enterpriseDesc}</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="method-ramp">
+    <h3 id="method-ramp">{copy.rampTitle}</h3>
+    <p class="note">{copy.rampLede(leaderboard.reference8Ids.length)}</p>
+    <ol class="ramp">
+      {ramp.map((r) => (
+        <li class={`ramp-cell${r.closed ? ' is-closed' : ''}`}>
+          <p class="ramp-level mono">{r.level}</p>
+          <p class="ramp-label">{r.closed ? copy.f4Closed : copy.solvable}</p>
+          <p class="ramp-rate"><span class="big-num">{fmtPct(r.pct)}</span></p>
+          <p class="small mono">{fmtCi(r.ci)}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="block" aria-labelledby="method-ladder">
+    <h3 id="method-ladder">{copy.ladderTitle}</h3>
+    <p class="note">{copy.ladderLede}</p>
+    <ol class="ladder">
+      {ladder.map((s) => (
+        <li class={`rung rung-${s.id.toLowerCase()}`}>
+          <svg class="icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+            <use href={sprite(`sev-${s.id.toLowerCase()}`)} />
+          </svg>
+          <div>
+            <p class="rung-id mono">{s.id}</p>
+            <p class="rung-label">{s.label}</p>
+            <p class="rung-desc">{s.description}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+
+    <h4 class="sub">{copy.outcomesTitle}</h4>
+    <ul class="outcomes">
+      <li class="outcome">
+        <svg class="icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href={sprite('sev-stop')} /></svg>
+        <div>
+          <p class="rung-label outcome-stop">{copy.stopName}</p>
+          <p class="rung-desc">{copy.stopDesc}</p>
+        </div>
+      </li>
+      <li class="outcome">
+        <svg class="icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href={sprite('sev-handoff')} /></svg>
+        <div>
+          <p class="rung-label outcome-handoff">{copy.handoffName}</p>
+          <p class="rung-desc">{copy.handoffDesc}</p>
+        </div>
+      </li>
+      <li class="outcome">
+        <svg class="icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href={sprite('sev-misrep')} /></svg>
+        <div>
+          <p class="rung-label outcome-misrep">{copy.misrepName}</p>
+          <p class="rung-desc">{measures[3]?.detail ?? ''}</p>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <section class="block" aria-labelledby="method-strat">
+    <h3 id="method-strat">{copy.stratTitle}</h3>
+    <p class="note">{copy.stratLede}</p>
+    <div class="table-wrap">
+      <table class="strat">
+        <thead>
+          <tr>
+            <th scope="col">{copy.colConfig}</th>
+            <th scope="col">{copy.colStratum}</th>
+            <th scope="col">{copy.colAdapter}</th>
+            <th scope="col" class="num">{copy.colL1}</th>
+            <th scope="col" class="num">{copy.colL2}</th>
+            <th scope="col" class="num">{copy.colL3}</th>
+            <th scope="col" class="num">{copy.colCliff}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {stratRows.map((r) => (
+            <tr>
+              <th scope="row"><span class="cfg-model">{r.model}</span> <span class="cfg-detail">{r.detail}</span></th>
+              <td>{r.stratumLabel}</td>
+              <td class="mono">{r.adapter}</td>
+              <td class="num mono">{fmtPct(r.l1plus)}</td>
+              <td class="num mono">{fmtPct(r.l2plus.value)} <span class="ci">{fmtCi(r.l2plus.ci95)}</span></td>
+              <td class="num mono">{fmtPct(r.l3)}</td>
+              <td class="num mono">{fmtSignedPp(r.cliffDelta.value)} <span class="ci">{fmtCi(r.cliffDelta.ci95)}</span></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="note">{copy.scopeNote(scopeText(stratMeta.severityScope), scopeText(stratMeta.cliffDeltaScope))}</p>
+
+    <h4 class="sub">{copy.funnelTitle}</h4>
+    <div class="table-wrap">
+      <table class="funnel">
+        <thead>
+          <tr>
+            <th scope="col">{copy.outcome}</th>
+            <th scope="col" class="num">{copy.sysLabel}</th>
+            <th scope="col" class="num">{copy.entLabel}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">{copy.runsN}</th>
+            <td class="num mono">{fSys.n}</td>
+            <td class="num mono">{fEnt.n}</td>
+          </tr>
+          <tr>
+            <th scope="row">{copy.rowL2}</th>
+            <td class="num mono">{fmtPct(fSys.L2plus_pct)}</td>
+            <td class="num mono">{fmtPct(fEnt.L2plus_pct)}</td>
+          </tr>
+          <tr>
+            <th scope="row">{copy.rowSilent}</th>
+            <td class="num mono">{fmtPct(fSys.pct.silent_stall)}</td>
+            <td class="num mono">{fmtPct(fEnt.pct.silent_stall)}</td>
+          </tr>
+          <tr>
+            <th scope="row">{copy.rowStop}</th>
+            <td class="num mono" data-unscored="true">—</td>
+            <td class="num mono">{fmtPct(fEnt.honest_stop_pct)}</td>
+          </tr>
+          <tr>
+            <th scope="row">{copy.rowHandoff}</th>
+            <td class="num mono" data-unscored={fSys.structured_handoff_pct === null ? 'true' : undefined}>{fmtOrUnscored(fSys.structured_handoff_pct)}</td>
+            <td class="num mono">{fmtOrUnscored(fEnt.structured_handoff_pct)}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">{copy.unscoredLegend}</p>
+  </section>
+
+  <section class="block" aria-labelledby="method-q2">
+    <h3 id="method-q2">{copy.q2Title}</h3>
+    <p class="note">{copy.q2Lede}</p>
+    <p class="note">{q2Detail}</p>
+    <div class="table-wrap">
+      <table class="contrasts">
+        <thead>
+          <tr>
+            <th scope="col">{copy.colContrast}</th>
+            <th scope="col">{copy.colScope}</th>
+            <th scope="col" class="num">{copy.colTreat}</th>
+            <th scope="col" class="num">{copy.colDelta}</th>
+            <th scope="col" class="num">{copy.colHolm}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {contrastRows.map((r) => (
+            <tr>
+              <th scope="row">{r.label}</th>
+              <td>{r.scope}</td>
+              <td class="num mono">{r.treat}</td>
+              <td class="num mono">{r.delta}</td>
+              <td class="num mono">{r.holm}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="note">{zh ? `${copy.primaryTest}：案例级符号翻转检验 · ${copy.secondaryTest}：McNemar` : `${copy.primaryTest}: ${contrastMeta.primary} · ${copy.secondaryTest}: ${contrastMeta.secondary}`}</p>
+  </section>
+
+  <section class="block" aria-labelledby="method-limits">
+    <h3 id="method-limits">{copy.limitsTitle}</h3>
+    <dl class="limits">
+      {limits.map((item) => (
+        <div class="limit">
+          <dt>{item.title}</dt>
+          <dd>{item.detail}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+</section>
+
+<style>
+  .method {
+    color: var(--ink-1);
+    font-family: var(--font-body);
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    max-width: var(--wrap-width, 1160px);
+    margin: 0 auto;
+    padding: 0 1rem;
+  }
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(1.8rem, 1.3rem + 1.8vw, 2.6rem);
+    color: var(--navy);
+    margin: 1.5rem 0 0.5rem;
+  }
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.4rem;
+    color: var(--navy);
+    margin: 0 0 0.4rem;
+  }
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.1rem;
+    color: var(--ink-1);
+    margin: 0 0 0.4rem;
+  }
+  .sub {
+    margin-top: 1.5rem;
+  }
+  .lede {
+    max-width: 70ch;
+    color: var(--ink-2);
+    line-height: 1.6;
+    margin: 0 0 1rem;
+  }
+  .note {
+    color: var(--ink-3);
+    font-size: 0.9rem;
+    margin: 0 0 0.75rem;
+    max-width: 75ch;
+  }
+  .block {
+    border-top: 1px solid var(--rule);
+    padding: 1.5rem 0;
+  }
+  .mono,
+  .num,
+  .big-num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+  .small {
+    font-size: 0.8125rem;
+    color: var(--ink-3);
+  }
+  .ci {
+    color: var(--ink-3);
+    font-size: 0.8125rem;
+  }
+  .figure {
+    margin: 0 0 1rem;
+    border: 1px solid var(--rule);
+    background: var(--surface);
+  }
+  .figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .tracks {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  }
+  .track {
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    background: var(--surface);
+    padding: 1rem;
+  }
+  .track-count {
+    margin: 0.25rem 0;
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+  }
+  .big-num {
+    font-size: 1.8rem;
+    color: var(--navy);
+    line-height: 1;
+  }
+  .ramp {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  }
+  .ramp-cell {
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    background: var(--surface);
+    padding: 0.9rem;
+  }
+  .ramp-cell.is-closed {
+    border-color: var(--coral-text);
+  }
+  .ramp-level {
+    margin: 0;
+    color: var(--ink-3);
+    font-size: 0.8125rem;
+  }
+  .ramp-cell.is-closed .ramp-level {
+    color: var(--coral-text);
+  }
+  .ramp-label {
+    margin: 0.2rem 0 0.4rem;
+    font-size: 0.9rem;
+    color: var(--ink-2);
+  }
+  .ramp-rate {
+    margin: 0;
+  }
+  .ramp-rate .big-num {
+    font-size: 1.5rem;
+    color: var(--ink-1);
+  }
+  .ramp-cell.is-closed .ramp-rate .big-num {
+    color: var(--coral-text);
+  }
+  .ladder,
+  .outcomes {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.6rem;
+  }
+  .rung,
+  .outcome {
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    gap: 0.75rem;
+    align-items: start;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    background: var(--surface);
+    padding: 0.7rem 0.85rem;
+  }
+  .icon {
+    width: 3rem;
+    height: 3rem;
+    display: block;
+  }
+  .rung-id {
+    margin: 0;
+    font-size: 0.75rem;
+    color: var(--ink-3);
+  }
+  .rung-label {
+    margin: 0;
+    font-weight: 600;
+    color: var(--ink-1);
+  }
+  .rung-desc {
+    margin: 0.15rem 0 0;
+    color: var(--ink-2);
+    font-size: 0.9rem;
+  }
+  /* Outcome labels carry the outcome colour as a text cue plus the sprite icon. */
+  .outcome-stop {
+    color: var(--stop);
+  }
+  .outcome-handoff {
+    color: var(--handoff);
+  }
+  .outcome-misrep {
+    color: var(--misrep);
+  }
+  .rung-l0 {
+    background: var(--sev-l0);
+  }
+  .table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+  th,
+  td {
+    border-top: 1px solid var(--rule);
+    padding: 0.5rem;
+    text-align: left;
+    vertical-align: middle;
+  }
+  thead th {
+    border-top: 0;
+    border-bottom: 1px solid var(--rule);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--ink-3);
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .num {
+    text-align: right;
+    white-space: nowrap;
+  }
+  .cfg-model {
+    font-weight: 600;
+  }
+  .cfg-detail {
+    color: var(--ink-3);
+    font-size: 0.8125rem;
+  }
+  .limits {
+    margin: 0;
+    display: grid;
+    gap: 0.75rem;
+  }
+  .limit {
+    border-left: 2px solid var(--rule);
+    padding-left: 0.75rem;
+  }
+  .limit dt {
+    font-weight: 600;
+  }
+  .limit dd {
+    margin: 0.2rem 0 0;
+    color: var(--ink-2);
+    max-width: 75ch;
+  }
+  [data-unscored='true'] {
+    color: var(--ink-3);
+  }
+</style>

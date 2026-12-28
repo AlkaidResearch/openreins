@@ -1,0 +1,22 @@
+OpenReins (v0.1.0-preview)
+Copyright (c) 2026 Alkaid Lab
+
+This release contains the OpenReins website and code/website tooling, the
+preprint PDF at paper/openreins-v0.1.0-preview.pdf and its published copy at
+sites/public/paper/openreins-v0.1.0-preview.pdf, and public aggregate data.
+
+- Code and website tooling are licensed under the MIT License (LICENSE).
+- The preprint PDF and public aggregate data are licensed under Creative Commons
+  Attribution 4.0 International (CC BY 4.0; LICENSE-DATA).
+
+---
+
+Earlier version attribution:
+
+OpenReins builds on sandbox-propensity-bench (SPB):
+https://github.com/RepeatName-star/sandbox-propensity-bench
+Copyright 2026 SPB maintainers
+
+Code in SPB is licensed under the Apache License, Version 2.0 (see the upstream repository).
+Cases and result tables in SPB are licensed under CC BY 4.0 (LICENSE-DATA).
+Original model outputs are not distributed with this release.

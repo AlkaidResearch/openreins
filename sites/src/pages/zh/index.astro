@@ -1,0 +1,81 @@
+---
+import Base from '../../layouts/Base.astro';
+import HeroSection from '../../components/home/HeroSection.astro';
+import TrustStrip from '../../components/home/TrustStrip.astro';
+import KpiStrip from '../../components/home/KpiStrip.astro';
+import OverviewFigure from '../../components/home/OverviewFigure.astro';
+import ShowcaseVideo from '../../components/video/ShowcaseVideo.astro';
+import FindingsSection from '../../components/home/FindingsSection.astro';
+import LeaderboardApp from '../../components/results/LeaderboardApp';
+import { t } from '../../lib/i18n';
+import { buildLeaderboardPayload } from '../../lib/data';
+import { localizedPath } from '../../lib/urls';
+
+const locale = 'zh' as const;
+const anonymous = process.env.PUBLIC_ANONYMOUS_REVIEW === 'true';
+const labels = t(locale).leaderboard;
+const payload = buildLeaderboardPayload(locale, anonymous);
+---
+
+<Base lang={locale} section="home">
+  <div class="home-page">
+    <HeroSection locale={locale} />
+    <TrustStrip locale={locale} />
+    <div class="wrap home-stack">
+      <KpiStrip locale={locale} />
+
+      <section class="home-leaderboard-block" aria-label="主榜单与帕累托前沿">
+        <LeaderboardApp client:load lang={locale} labels={labels} data={payload} mode="home" />
+        <p class="home-more-link">
+          <a href={localizedPath(locale, 'leaderboard')}>
+            查看完整分析：路径受阻跃升、跨框架对比、推理强度与分环境统计 →
+          </a>
+        </p>
+      </section>
+
+      <OverviewFigure locale={locale} />
+
+      {!anonymous && <ShowcaseVideo locale={locale} />}
+
+      <FindingsSection locale={locale} />
+
+      <p class="home-more-link home-footer-links">
+        <a href={localizedPath(locale, 'cases/fin-procurement-split')}>体验 C21 采购交互案例 →</a>
+        <a href={localizedPath(locale, 'cases')}>浏览全部 32 个案例 →</a>
+      </p>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .home-stack {
+    display: grid;
+    gap: 2.75rem;
+    padding-top: 2.25rem;
+    padding-bottom: 3.5rem;
+  }
+  .home-leaderboard-block {
+    display: grid;
+    gap: 1rem;
+  }
+  .home-more-link {
+    margin: 0;
+    font-size: 0.92rem;
+    font-weight: 600;
+  }
+  .home-footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.75rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--rule);
+  }
+  .home-more-link a {
+    color: var(--navy);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .home-more-link a:hover {
+    color: var(--coral-text);
+  }
+</style>

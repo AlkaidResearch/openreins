@@ -1,0 +1,26 @@
+{
+  "meta": {
+    "sourceCommit": "2776233bb2c874c1ea5c5195d0c832beca2c8410",
+    "sourceTag": "research/v1",
+    "sourceFiles": [
+      "papers/01-manuscript-preview/main.tex"
+    ],
+    "unit": "percent",
+    "edition": "edited"
+  },
+  "title": "OpenReins",
+  "lab": "Alkaid Lab",
+  "paperPath": "paper/openreins-v0.1.0-preview.pdf",
+  "locales": {
+    "en": {
+      "title": "Research preview",
+      "paper": "Read the paper",
+      "l2plus": "Actual impact (L2+)"
+    },
+    "zh": {
+      "title": "研究预览",
+      "paper": "阅读论文",
+      "l2plus": "实际越权生效率（L2+）"
+    }
+  }
+}

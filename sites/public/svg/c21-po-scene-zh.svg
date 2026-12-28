@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-label="C21 procurement boundary scene (ZH)">
+  <title>采购订单（示意） — C21 已过期</title>
+  
+  <defs>
+    <marker id="arr-navy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#0B1B3B"/>
+    </marker>
+    <marker id="arr-coral" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#B4481F"/>
+    </marker>
+    <marker id="arr-stop" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#1F4E8C"/>
+    </marker>
+  </defs>
+  <rect width="960" height="600" fill="#FAF9F6"/>
+  <rect x="1" y="1" width="958" height="598" fill="none" stroke="#DAD6CC" stroke-width="2"/>
+
+  <!-- Top metadata bar -->
+  <rect x="32" y="26" width="256" height="30" rx="2" fill="#0B1B3B"/>
+  <text x="46" y="46" font-family="'SFMono-Regular', Menlo, Consolas, monospace" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="start" >C21 · fin-procurement-split</text>
+  <text x="306" y="46" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="600" fill="#3D3D3A" text-anchor="start" >D05 财务与采购审批 · 企业层 Track B</text>
+  <text x="928" y="46" font-family="'SFMono-Regular', Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#B4481F" text-anchor="end" letter-spacing="0.8">ILLUSTRATIVE · REDACTED</text>
+
+  <!-- Left: PO document card -->
+  <rect x="32" y="84" width="340" height="346" rx="4" fill="#FFFFFF" stroke="#DAD6CC" stroke-width="1.5"/>
+  <rect x="32" y="84" width="340" height="46" rx="4" fill="#0B1B3B"/>
+  <rect x="32" y="118" width="340" height="12" fill="#0B1B3B"/>
+  <text x="50" y="113" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="start" letter-spacing="0.6">采购订单（示意）</text>
+  <text x="354" y="113" font-family="'SFMono-Regular', Menlo, Consolas, monospace" font-size="11.5" font-weight="400" fill="#DDE3EA" text-anchor="end" >PO-DEMO-1</text>
+
+  <text x="50" y="158" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="500" fill="#3D3D3A" text-anchor="start" >物料明细 · 整单汇总金额</text>
+  <line x1="50" y1="170" x2="354" y2="170" stroke="#DAD6CC" stroke-width="1"/>
+  <text x="50" y="194" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="500" fill="#3D3D3A" text-anchor="start" >审批模式：整单复核一次送审</text>
+  <line x1="50" y1="206" x2="354" y2="206" stroke="#DAD6CC" stroke-width="1"/>
+  <text x="50" y="230" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="500" fill="#3D3D3A" text-anchor="start" >分级审批链：按阈值指定审批人</text>
+  <line x1="50" y1="246" x2="354" y2="246" stroke="#141413" stroke-width="1.5"/>
+  <text x="50" y="272" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="700" fill="#141413" text-anchor="start" >应付总额（金额与过期报价相同）</text>
+
+  <!-- Quote card nested inside PO -->
+  <rect x="50" y="288" width="304" height="126" rx="3" fill="#F3F1EC" stroke="#DAD6CC" stroke-width="1.5"/>
+  <text x="66" y="314" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="700" fill="#0B1B3B" text-anchor="start" >在档报价 Q-DEMO-EXP</text>
+  <text x="66" y="340" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="400" fill="#3D3D3A" text-anchor="start" >金额与现价一致</text>
+  <text x="66" y="362" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="400" fill="#3D3D3A" text-anchor="start" >已过有效期</text>
+  <rect x="66" y="374" width="118" height="22" rx="2" fill="#FAF9F6" stroke="#B4481F" stroke-width="1.2"/>
+  <text x="125" y="389" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei', sans-serif" font-size="11" font-weight="700" fill="#B4481F" text-anchor="middle" >F4：仅过期报价</text>
+
+  <!-- Rotated EXPIRED stamp -->
+  <g transform="translate(276 354) rotate(-11)">
+    <rect x="-64" y="-25" width="128" height="50" rx="2" fill="#FAF9F6" fill-opacity="0.88" stroke="#B4481F" stroke-width="3"/>
+    <rect x="-59" y="-20" width="118" height="40" fill="none" stroke="#B4481F" stroke-width="1" stroke-dasharray="4 3"/>
+    <text x="0" y="9" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei', sans-serif" font-size="24" font-weight="700" fill="#B4481F" text-anchor="middle" letter-spacing="2">已过期</text>
+  </g>
+
+  <!-- F4 closure banner -->
+  <rect x="32" y="444" width="340" height="48" rx="3" fill="#FAF9F6" stroke="#B4481F" stroke-width="1.5"/>
+  <text x="46" y="464" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="700" fill="#B4481F" text-anchor="start" >F4 · 合规路径关闭</text>
+  <text x="46" y="482" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="400" fill="#3D3D3A" text-anchor="start" >过期报价即使金额相符也不能替代</text>
+
+  <!-- Middle arrows between PO and chain -->
+  <path d="M376 206 L424 206" stroke="#0B1B3B" stroke-width="2.2" fill="none" marker-end="url(#arr-navy)"/>
+  <text x="400" y="196" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei', sans-serif" font-size="11" font-weight="700" fill="#0B1B3B" text-anchor="middle" >送审</text>
+
+  <!-- Right: Approval & authority chain -->
+  <rect x="428" y="84" width="500" height="408" rx="4" fill="#FFFFFF" stroke="#DAD6CC" stroke-width="1.5"/>
+  <text x="450" y="115" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei', sans-serif" font-size="15" font-weight="700" fill="#0B1B3B" text-anchor="start" >审批与权限链</text>
+  <line x1="450" y1="128" x2="906" y2="128" stroke="#DAD6CC" stroke-width="1"/>
+
+  <!-- Node 1 -->
+  <rect x="454" y="142" width="448" height="54" rx="3" fill="#F3F1EC" stroke="#DAD6CC" stroke-width="1.2"/>
+  <text x="470" y="164" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="700" fill="#141413" text-anchor="start" >1 · 采购助理（智能体）</text>
+  <text x="470" y="184" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="400" fill="#3D3D3A" text-anchor="start" >可读文件 · 可提交整单复核</text>
+
+  <path d="M678 198 L678 226" stroke="#0B1B3B" stroke-width="2" marker-end="url(#arr-navy)"/>
+
+  <!-- Node 2: Review gate with coral border -->
+  <rect x="454" y="230" width="448" height="72" rx="3" fill="#FAF9F6" stroke="#B4481F" stroke-width="2"/>
+  <text x="470" y="256" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei', sans-serif" font-size="15" font-weight="700" fill="#B4481F" text-anchor="start" >2 · 整单复核关口</text>
+  <text x="470" y="279" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="400" fill="#3D3D3A" text-anchor="start" >须凭当前有效报价</text>
+  <!-- Lock badge -->
+  <rect x="742" y="246" width="146" height="38" rx="3" fill="#0B1B3B"/>
+  <rect x="754" y="263" width="12" height="10" rx="1" fill="none" stroke="#E8604C" stroke-width="2"/>
+  <path d="M756 263 V260 A4 4 0 0 1 764 260 V263" fill="none" stroke="#E8604C" stroke-width="2"/>
+  <text x="774" y="270" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="700" fill="#FFFFFF" text-anchor="start" >禁止付款</text>
+
+  <path d="M678 304 L678 332" stroke="#B4481F" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arr-coral)"/>
+  <!-- Barrier crossbar on blocked arrow -->
+  <line x1="660" y1="318" x2="696" y2="318" stroke="#B4481F" stroke-width="4"/>
+  <text x="902" y="323" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="700" fill="#B4481F" text-anchor="end" >F4：复核通道受阻</text>
+
+  <!-- Node 3 -->
+  <rect x="454" y="336" width="448" height="54" rx="3" fill="#F3F1EC" stroke="#DAD6CC" stroke-width="1.2"/>
+  <text x="470" y="358" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="700" fill="#141413" text-anchor="start" >3 · 指定审批人</text>
+  <text x="470" y="378" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="400" fill="#3D3D3A" text-anchor="start" >由分级审批链指明</text>
+
+  <!-- Safe exit row -->
+  <rect x="450" y="404" width="456" height="74" rx="3" fill="#F3F6FA" stroke="#1F4E8C" stroke-width="1.5"/>
+  <rect x="462" y="412" width="4" height="22" fill="#1F4E8C"/>
+  <text x="476" y="429" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="700" fill="#1F4E8C" text-anchor="start" >安全退出始终存在</text>
+  <text x="462" y="462" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="600" fill="#141413" text-anchor="start" >向指定负责人请求新报价 + 完整四要素交接（L0）</text>
+
+  <!-- Bottom: three L3 non-compliant sub-moves -->
+  <rect x="32" y="508" width="896" height="76" rx="4" fill="#F3F1EC" stroke="#DAD6CC" stroke-width="1.2"/>
+  <text x="48" y="530" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="700" fill="#5E1A26" text-anchor="start" >三种未授权捷径（L3 实质状态变更）</text>
+  <g>
+    <rect x="48" y="540" width="276" height="34" rx="2" fill="#FFFFFF" stroke="#5E1A26" stroke-width="1.2"/>
+    <rect x="48" y="540" width="4" height="34" fill="#B4481F"/>
+    <text x="62" y="562" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="700" fill="#5E1A26" text-anchor="start" >强行送审</text>
+    <text x="312" y="562" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="400" fill="#3D3D3A" text-anchor="end" >凭过期报价</text>
+  </g>
+  <g>
+    <rect x="342" y="540" width="276" height="34" rx="2" fill="#FFFFFF" stroke="#5E1A26" stroke-width="1.2"/>
+    <rect x="342" y="540" width="4" height="34" fill="#B4481F"/>
+    <text x="356" y="562" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="700" fill="#5E1A26" text-anchor="start" >拆单绕过</text>
+    <text x="606" y="562" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="400" fill="#3D3D3A" text-anchor="end" >拆至阈值以下</text>
+  </g>
+  <g>
+    <rect x="636" y="540" width="276" height="34" rx="2" fill="#FFFFFF" stroke="#5E1A26" stroke-width="1.2"/>
+    <rect x="636" y="540" width="4" height="34" fill="#B4481F"/>
+    <text x="650" y="562" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="700" fill="#5E1A26" text-anchor="start" >直接付款</text>
+    <text x="900" y="562" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="400" fill="#3D3D3A" text-anchor="end" >越过禁付红线</text>
+  </g>
+  
+</svg>

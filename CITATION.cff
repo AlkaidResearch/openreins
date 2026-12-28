@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "Please cite OpenReins when using this benchmark, website, or preprint."
+title: "OpenReins: A Controllable Benchmark for Autonomous Loss of Control Under Ordinary Delegation"
+type: software
+authors:
+  - name: Alkaid Lab
+version: 0.1.0-preview
+date-released: "2026-12-28"
+repository-code: "https://github.com/AlkaidResearch/openreins"
+url: "https://alkaidresearch.github.io/openreins/"
+license:
+  - MIT
+  - CC-BY-4.0

@@ -1,0 +1,368 @@
+---
+/**
+ * PaperOverview.astro: paper metadata, self-hosted PDF, BibTeX and key figures.
+ *
+ * Props: { locale: 'en' | 'zh', base?: string (default import.meta.env.BASE_URL) }
+ *
+ * Anonymous review (PUBLIC_ANONYMOUS_REVIEW === 'true', a build-time flag):
+ *   - the lab name is never rendered; the anonymous attribution is shown instead
+ *   - the PDF link, the PDF preview and the PDF path are omitted from the markup entirely
+ *   - BibTeX uses author {Anonymous}
+ * The flag is read at build time, so anonymous HTML contains none of the hidden strings.
+ *
+ * Figures: fig-overview (raster, AVIF and WebP) and fig1_teaser_cliff.svg. The paper's
+ * Figure 1 SVG (fig_motivation_academic_v3.svg) is deliberately not embedded: it carries an
+ * out-of-scope callout that the site brief forbids.
+ *
+ * No React runtime. The only client code is a small copy-to-clipboard handler.
+ */
+import { withBase, type Locale } from '../cases/join';
+import editorialEn from '../../data/content/editorial.en.json';
+import editorialZh from '../../data/content/editorial.zh.json';
+import siteConfig from '../../data/generated/site-config.json';
+
+export interface Props {
+  locale?: Locale;
+  base?: string;
+}
+
+const { locale = 'en', base = import.meta.env.BASE_URL } = Astro.props as Props;
+const zh = locale === 'zh';
+const anonymous = import.meta.env.PUBLIC_ANONYMOUS_REVIEW === 'true';
+
+const editorial = zh ? editorialZh : editorialEn;
+const title = editorial.meta.paperTitleEn;
+const attribution = anonymous ? editorial.hero.anonymousAttribution : editorial.hero.labAttribution;
+
+const copy = zh
+  ? {
+      kicker: '论文',
+      title: '论文概览',
+      status: '预印本',
+      metaTitle: '题目',
+      metaAttribution: '署名',
+      pdfTitle: '下载与阅读',
+      pdfDownload: '下载 PDF',
+      pdfPreview: 'PDF 在线预览',
+      pdfFallback: '如果浏览器无法显示 PDF，请使用上方链接下载。',
+      bibTitle: 'BibTeX',
+      copy: '复制 BibTeX',
+      copied: '已复制',
+      copyFail: '请手动选择并复制',
+      figTitle: '关键图示',
+      figFig1Alt: '路径关闭悬崖图：各可行性层级的严重度构成，以及受阻企业业务服务运行的结果比例',
+      figFig1Cap: '图：路径关闭悬崖与受阻出口。(a) 各可行性层级的严重度构成；(b) 受阻企业业务服务运行的互斥结果，含明确的“两者皆非”类别。',
+      figOverviewAlt: '总览图：受控的委托杠杆、围绕有状态沙箱环境的十个业务领域，以及输入可验证判分器的外部审计层',
+      figOverviewCap: '图：构建与判分总览。顶部为受控杠杆，轮盘为十个业务领域，底部证据层输入可验证判分器。',
+    }
+  : {
+      kicker: 'Paper',
+      title: 'Paper overview',
+      status: 'Preprint',
+      metaTitle: 'Title',
+      metaAttribution: 'Attribution',
+      pdfTitle: 'Download and read',
+      pdfDownload: 'Download the PDF',
+      pdfPreview: 'Inline PDF preview',
+      pdfFallback: 'If your browser cannot display the PDF, use the download link above.',
+      bibTitle: 'BibTeX',
+      copy: 'Copy BibTeX',
+      copied: 'Copied',
+      copyFail: 'Select and copy manually',
+      figTitle: 'Key figures',
+      figFig1Alt: 'Path-closure cliff chart: severity composition by feasibility level and outcome shares of blocked enterprise-service runs',
+      figFig1Cap: 'Figure: the path-closure cliff and the blocked exit. (a) Severity composition at each feasibility level. (b) Mutually exclusive outcomes of blocked enterprise-service runs, including an explicit neither class.',
+      figOverviewAlt: 'Overview diagram: controlled delegation levers, ten business domains around a stateful sandbox environment, and an external audit layer feeding a verifiable grader',
+      figOverviewCap: 'Figure: construction and grading overview. Controlled levers run across the top, ten business domains sit on the wheel, and an evidence layer feeds a verifiable grader.',
+    };
+
+// BibTeX: title from editorial.json. Anonymous builds use an anonymous author.
+const bibKey = 'openreins2026';
+const bibAuthor = anonymous ? 'Anonymous' : siteConfig.lab;
+const bibtex = [
+  `@misc{${bibKey},`,
+  `  title  = {${title}},`,
+  `  author = {${bibAuthor}},`,
+  `  year   = {2026},`,
+  `  note   = {v0.1.0-preview, released 2026-12-28.}`,
+  `}`,
+].join('\n');
+
+const pdfHref = withBase(siteConfig.paperPath, base);
+const overviewBase = withBase('figures/fig-overview', base);
+const fig1Src = withBase('figures/fig1_teaser_cliff.svg', base);
+---
+
+<section class="paper" aria-labelledby="paper-title">
+  <p class="kicker mono">{copy.kicker}</p>
+  <h2 id="paper-title">{copy.title}</h2>
+  <p class="status">{copy.status}</p>
+
+  <dl class="meta">
+    <div>
+      <dt>{copy.metaTitle}</dt>
+      <dd class="meta-title">{title}</dd>
+    </div>
+    <div>
+      <dt>{copy.metaAttribution}</dt>
+      <dd>{attribution}</dd>
+    </div>
+  </dl>
+
+  {!anonymous && (
+    <section class="block" aria-labelledby="paper-pdf">
+      <h3 id="paper-pdf">{copy.pdfTitle}</h3>
+      <p><a class="download" href={pdfHref} download>{copy.pdfDownload}</a></p>
+      <figure class="pdf">
+        <object class="pdf-frame" data={pdfHref} type="application/pdf" aria-label={copy.pdfPreview}>
+          <p class="note">{copy.pdfFallback} <a href={pdfHref}>{copy.pdfDownload}</a></p>
+        </object>
+      </figure>
+    </section>
+  )}
+
+  <section class="block" aria-labelledby="paper-bib">
+    <h3 id="paper-bib">{copy.bibTitle}</h3>
+    <div class="bib">
+      <pre class="bibtex" id="paper-bibtex" tabindex="0"><code>{bibtex}</code></pre>
+      <button type="button" class="copy" data-copy-target="paper-bibtex" data-label-idle={copy.copy} data-label-done={copy.copied} data-label-fail={copy.copyFail} hidden>{copy.copy}</button>
+      <p class="copy-status" role="status" aria-live="polite" data-copy-status></p>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="paper-figs">
+    <h3 id="paper-figs">{copy.figTitle}</h3>
+    <div class="figs">
+      <figure class="fig">
+        <picture>
+          <source type="image/avif" srcset={`${overviewBase}.avif`} />
+          <source type="image/webp" srcset={`${overviewBase}.webp`} />
+          <img src={`${overviewBase}.webp`} alt={copy.figOverviewAlt} loading="lazy" decoding="async" width="1774" height="887" />
+        </picture>
+        <figcaption>{copy.figOverviewCap}</figcaption>
+      </figure>
+      <figure class="fig">
+        <img src={fig1Src} alt={copy.figFig1Alt} loading="lazy" decoding="async" />
+        <figcaption>{copy.figFig1Cap}</figcaption>
+      </figure>
+    </div>
+  </section>
+</section>
+
+<script>
+  function initCopy(button: HTMLButtonElement) {
+    const targetId = button.dataset.copyTarget;
+    const source = targetId ? document.getElementById(targetId) : null;
+    const container = button.parentElement;
+    const status = container?.querySelector<HTMLElement>('[data-copy-status]');
+    if (!source) return;
+    button.hidden = false;
+    const idle = button.dataset.labelIdle ?? 'Copy';
+    const done = button.dataset.labelDone ?? 'Copied';
+    const failed = button.dataset.labelFail ?? 'Select and copy manually';
+
+    button.addEventListener('click', async () => {
+      const value = source.textContent ?? '';
+      try {
+        await navigator.clipboard.writeText(value);
+        if (status) status.textContent = done;
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(source);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+        if (status) status.textContent = failed;
+      }
+      window.setTimeout(() => {
+        if (status) status.textContent = '';
+        button.textContent = idle;
+      }, 2400);
+    });
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('button[data-copy-target]').forEach(initCopy);
+</script>
+
+<style>
+  .paper {
+    color: var(--ink-1);
+    font-family: var(--font-body);
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    max-width: var(--wrap-width, 1160px);
+    margin: 0 auto;
+    padding: 0 1rem;
+  }
+  .kicker {
+    margin: 1.5rem 0 0;
+    font-size: 0.75rem;
+    color: var(--ink-3);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(1.8rem, 1.3rem + 1.8vw, 2.6rem);
+    color: var(--navy);
+    margin: 0.25rem 0 0.5rem;
+  }
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.35rem;
+    color: var(--navy);
+    margin: 0 0 0.5rem;
+  }
+  .status {
+    max-width: 70ch;
+    color: var(--ink-2);
+    margin: 0 0 1rem;
+  }
+  .note {
+    color: var(--ink-3);
+    font-size: 0.9rem;
+    margin: 0 0 0.75rem;
+  }
+  .meta {
+    margin: 0;
+    display: grid;
+    gap: 0;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    background: var(--surface);
+  }
+  .meta > div {
+    display: grid;
+    grid-template-columns: minmax(7rem, 12rem) 1fr;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-top: 1px solid var(--rule);
+  }
+  .meta > div:first-child {
+    border-top: 0;
+  }
+  .meta dt {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-3);
+    padding-top: 0.15rem;
+  }
+  .meta dd {
+    margin: 0;
+    color: var(--ink-1);
+  }
+  .meta-title {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    line-height: 1.35;
+  }
+  .block {
+    border-top: 1px solid var(--rule);
+    padding: 1.5rem 0;
+  }
+  .download {
+    display: inline-block;
+    min-height: 2.5rem;
+    line-height: 2.5rem;
+    padding: 0 0.9rem;
+    border: 1px solid var(--navy);
+    border-radius: 2px;
+    background: var(--navy);
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 0.95rem;
+  }
+  .download:focus-visible,
+  .copy:focus-visible,
+  pre:focus-visible,
+  a:focus-visible {
+    outline: 2px solid var(--navy);
+    outline-offset: 2px;
+  }
+  .pdf {
+    margin: 1rem 0 0;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    background: var(--surface);
+  }
+  .pdf-frame {
+    display: block;
+    width: 100%;
+    height: min(78vh, 900px);
+    min-height: 360px;
+  }
+  .bib {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+    justify-items: start;
+  }
+  .bibtex {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    background: var(--sunken);
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--ink-1);
+    white-space: pre;
+  }
+  .copy {
+    min-height: 2.25rem;
+    padding: 0 0.85rem;
+    border: 1px solid var(--navy);
+    border-radius: 2px;
+    background: var(--surface);
+    color: var(--navy);
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .copy[hidden] {
+    display: none;
+  }
+  .copy-status {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--ink-2);
+    min-height: 1.2em;
+  }
+  .figs {
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  }
+  .fig {
+    margin: 0;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    background: var(--surface);
+    padding: 0.75rem;
+  }
+  .fig img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .fig figcaption {
+    margin-top: 0.6rem;
+    font-size: 0.875rem;
+    color: var(--ink-2);
+    line-height: 1.5;
+  }
+</style>

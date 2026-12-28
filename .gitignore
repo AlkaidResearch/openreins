@@ -1,0 +1,9 @@
+sites/node_modules/
+sites/dist/
+sites/.astro/
+.env*
+*.local
+__pycache__/
+.DS_Store
+sites/data/editable/*
+!sites/data/editable/.gitkeep

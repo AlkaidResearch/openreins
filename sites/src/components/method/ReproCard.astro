@@ -1,0 +1,213 @@
+---
+/**
+ * ReproCard.astro: local, zero-code data update and verification card.
+ *
+ * Props: { locale: 'en' | 'zh', base?: string }
+ *
+ * Documents only commands that exist in package.json, and the workflow in DATA_UPDATE.md:
+ *   npm run sync:data && npm run build
+ *   npm run verify:data -- --self-contained
+ *   npm run verify:leak
+ * No repository URL is shown: none is confirmed for this release.
+ * Static content only: no numbers, no client script.
+ */
+import type { Locale } from '../cases/join';
+
+export interface Props {
+  locale?: Locale;
+  base?: string;
+}
+
+const { locale = 'en' } = Astro.props as Props;
+const zh = locale === 'zh';
+
+const copy = zh
+  ? {
+      kicker: '本地复现',
+      title: '本地更新并校验数据，无需改代码',
+      lede: '前端直接读取 src/data/generated 中的生成文件。替换汇总数据后，只需同步、构建与校验，组件无须修改。',
+      stepsTitle: '步骤',
+      steps: [
+        '把要修改的汇总文件放入 data/editable/。文件名、行定位列与可改字段见 DATA_UPDATE.md。只写变更项即可。',
+        '同步并重新构建。',
+        '运行自包含一致性校验（架构、来源、输出哈希、PDF 与比率分母）。',
+        '运行防泄漏检查。',
+      ],
+      syncLabel: '同步并构建',
+      verifyLabel: '自包含校验',
+      leakLabel: '防泄漏检查',
+      notesTitle: '提交与局限',
+      notes: [
+        '提交生成的 JSON 与清单（manifest.json）。data/editable/ 默认被忽略，不要提交原始运行、私有字段或源 CSV。',
+        '编辑过的数据集在清单中标记为 edition: edited；原始来源哈希仅表示基线。',
+        '独立校验只能确认结构、来源、哈希与分母，不能独立验证新数值的科学准确性。',
+        '--from-git 只用于与论文发布版本完全一致的数据。',
+      ],
+      failTitle: '失败时',
+      fail: '同步失败时原文件保持不变。回退请恢复上一版生成文件与清单。',
+    }
+  : {
+      kicker: 'Local reproduction',
+      title: 'Update and verify the data locally, with no code changes',
+      lede: 'The front end reads the generated files in src/data/generated directly. To replace aggregate data, sync, build and verify. No component changes are needed.',
+      stepsTitle: 'Steps',
+      steps: [
+        'Place the aggregate files you are changing in data/editable/. File names, key columns and editable fields are listed in DATA_UPDATE.md. Write only the changed items.',
+        'Sync and rebuild.',
+        'Run the self-contained consistency check (schema, provenance, output hashes, PDF and rate denominators).',
+        'Run the anti-leakage check.',
+      ],
+      syncLabel: 'Sync and build',
+      verifyLabel: 'Self-contained check',
+      leakLabel: 'Anti-leakage check',
+      notesTitle: 'Committing and limits',
+      notes: [
+        'Commit the generated JSON and the manifest (manifest.json). data/editable/ is ignored by default; never commit raw runs, private fields or source CSVs.',
+        'Edited datasets are marked edition: edited in the manifest; the source hashes record only the baseline.',
+        'Standalone checks confirm structure, provenance, hashes and denominators. They cannot independently verify the scientific accuracy of new values.',
+        '--from-git is only for data that matches an exact paper release.',
+      ],
+      failTitle: 'If a sync fails',
+      fail: 'A failed sync keeps the original files. To roll back, restore the previous generated files and manifest.',
+    };
+---
+
+<section class="repro" aria-labelledby="repro-title">
+  <p class="kicker mono">{copy.kicker}</p>
+  <h2 id="repro-title">{copy.title}</h2>
+  <p class="lede">{copy.lede}</p>
+
+  <h3>{copy.stepsTitle}</h3>
+  <ol class="steps">
+    <li>
+      <p>{copy.steps[0]}</p>
+    </li>
+    <li>
+      <p>{copy.steps[1]}</p>
+      <p class="cmd-label">{copy.syncLabel}</p>
+      <pre class="cmd" tabindex="0"><code>npm run sync:data &amp;&amp; npm run build</code></pre>
+    </li>
+    <li>
+      <p>{copy.steps[2]}</p>
+      <p class="cmd-label">{copy.verifyLabel}</p>
+      <pre class="cmd" tabindex="0"><code>npm run verify:data -- --self-contained</code></pre>
+    </li>
+    <li>
+      <p>{copy.steps[3]}</p>
+      <p class="cmd-label">{copy.leakLabel}</p>
+      <pre class="cmd" tabindex="0"><code>npm run verify:leak</code></pre>
+    </li>
+  </ol>
+
+  <h3>{copy.notesTitle}</h3>
+  <ul class="notes">
+    {copy.notes.map((n) => (<li>{n}</li>))}
+  </ul>
+  <p class="fail"><span class="label">{copy.failTitle}</span> {copy.fail}</p>
+</section>
+
+<style>
+  .repro {
+    color: var(--ink-1);
+    font-family: var(--font-body);
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    max-width: var(--wrap-width, 1160px);
+    margin: 0 auto;
+    padding: 1.5rem 1rem;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    background: var(--surface);
+  }
+  .kicker {
+    margin: 0;
+    font-size: 0.75rem;
+    color: var(--ink-3);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .mono {
+    font-family: var(--font-mono);
+  }
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+    color: var(--navy);
+    margin: 0.25rem 0 0.5rem;
+  }
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.2rem;
+    color: var(--navy);
+    margin: 1.5rem 0 0.5rem;
+  }
+  .lede {
+    max-width: 70ch;
+    color: var(--ink-2);
+    line-height: 1.6;
+    margin: 0;
+  }
+  .steps {
+    margin: 0;
+    padding-left: 1.5rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    color: var(--ink-2);
+  }
+  .steps > li {
+    min-width: 0;
+  }
+  .steps p {
+    margin: 0;
+  }
+  .cmd-label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--ink-3);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-top: 0.4rem !important;
+  }
+  .cmd {
+    max-width: 100%;
+    margin: 0.25rem 0 0;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    background: var(--sunken);
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    color: var(--ink-1);
+    font-variant-numeric: tabular-nums;
+  }
+  .cmd:focus-visible {
+    outline: 2px solid var(--navy);
+    outline-offset: 2px;
+  }
+  .notes {
+    margin: 0;
+    padding-left: 1.25rem;
+    display: grid;
+    gap: 0.4rem;
+    color: var(--ink-2);
+    font-size: 0.95rem;
+  }
+  .fail {
+    margin: 1rem 0 0;
+    color: var(--ink-2);
+    font-size: 0.95rem;
+  }
+  .label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-3);
+    margin-right: 0.35rem;
+  }
+</style>

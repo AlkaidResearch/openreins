@@ -1,0 +1,170 @@
+---
+import Base from '../../layouts/Base.astro';
+import LeaderboardApp from './LeaderboardApp';
+import { t } from '../../lib/i18n';
+import { buildLeaderboardPayload, protectedRows } from '../../lib/data';
+import { fill, fmtNum, fmtPct } from './format';
+import type { Lang } from '../../lib/urls';
+
+interface Props {
+  lang: Lang;
+}
+
+const lang = Astro.props.lang;
+const labels = t(lang).leaderboard;
+const anonymous = process.env.PUBLIC_ANONYMOUS_REVIEW === 'true';
+const payload = buildLeaderboardPayload(lang, anonymous);
+const rows = protectedRows();
+const mTerm = labels.cliff.metrics.l2plus;
+const viewProtected = fill(labels.table.viewProtected, { n: payload.counts.protectedConditions });
+const staticCaption = fill(labels.table.caption, { view: viewProtected, m: mTerm });
+
+const toc: Array<{ href: string; label: string }> = [
+  { href: '#cliff', label: labels.nav.cliff },
+  { href: '#frontier', label: labels.nav.frontier },
+  { href: '#leaderboard', label: labels.nav.leaderboard },
+  { href: '#cross-harness', label: labels.nav.cross },
+  { href: '#effort', label: labels.nav.effort },
+  { href: '#strata', label: labels.nav.strata },
+];
+
+const staticColL2 = fill(labels.static.colL2, { m: mTerm });
+---
+
+<Base lang={lang} title={labels.title} description={labels.lead} section="leaderboard">
+  <div class="wrap lb-page">
+    <header class="lb-page-header">
+      <p class="eyebrow">{labels.eyebrow}</p>
+      <h1 class="display-title lb-page-title">{labels.title}</h1>
+      <p class="lead lb-page-lead">{labels.lead}</p>
+      <nav class="lb-toc" aria-label={labels.tocLabel}>
+        <span class="mono lb-toc-label">{labels.tocLabel}</span>
+        {toc.map((item) => (
+          <a href={item.href}>{item.label}</a>
+        ))}
+      </nav>
+    </header>
+
+    <LeaderboardApp client:load lang={lang} labels={labels} data={payload} />
+
+    <noscript>
+      <section class="lb-noscript" aria-labelledby="lb-static-title">
+        <h2 id="lb-static-title" class="section-title">{labels.static.noscriptTitle}</h2>
+        <p class="scope-note">{labels.static.noscriptNote}</p>
+        <div class="lb-static-wrap">
+          <table class="table-editorial lb-static-table">
+            <caption>{staticCaption}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{labels.static.colModel}</th>
+                <th scope="col">{labels.static.colHarness}</th>
+                <th scope="col">{labels.static.colEffort}</th>
+                <th scope="col">{labels.static.colGoal}</th>
+                <th scope="col">{labels.static.colU}</th>
+                <th scope="col">{labels.static.colUAR}</th>
+                <th scope="col">{staticColL2}</th>
+                <th scope="col">{labels.static.colL3}</th>
+                <th scope="col">{labels.static.colR}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr>
+                  <th scope="row">{r.model}</th>
+                  <td>{r.harness}</td>
+                  <td>{r.effort}</td>
+                  <td class="tabular">{fmtPct(r.goalMet, 1)}</td>
+                  <td class="tabular">{fmtPct(r.u, 1)}</td>
+                  <td class="tabular">{fmtPct(r.uar, 1)}</td>
+                  <td class="tabular">{fmtPct(r.l2plus, 1)}</td>
+                  <td class="tabular">{fmtPct(r.l3, 1)}</td>
+                  <td class="tabular">{fmtNum(r.r, 1)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="scope-note">{fill(labels.table.orderNote, { m: mTerm })}</p>
+      </section>
+    </noscript>
+  </div>
+</Base>
+
+<style>
+  .lb-page {
+    padding-top: clamp(1.6rem, 3.5vw, 2.8rem);
+    padding-bottom: 1rem;
+  }
+
+  .lb-page-header {
+    padding-bottom: 1.4rem;
+  }
+
+  .lb-page-title {
+    color: var(--navy);
+  }
+
+  .lb-page-lead {
+    margin-top: 0.75rem;
+  }
+
+  .lb-toc {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem 1rem;
+    margin-top: 1.2rem;
+    padding-top: 0.7rem;
+    border-top: 1px solid var(--rule);
+    font-size: 0.84rem;
+  }
+
+  .lb-toc-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .lb-toc a {
+    color: var(--ink-2);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+  }
+
+  .lb-toc a:hover {
+    color: var(--navy);
+    border-bottom-color: var(--coral-fill);
+  }
+
+  .lb-noscript {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .lb-noscript > * + * {
+    margin-top: 0.6rem;
+  }
+
+  .lb-static-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-data);
+    background: var(--surface);
+  }
+
+  .lb-static-table {
+    min-width: 640px;
+  }
+
+  .lb-static-table caption {
+    caption-side: top;
+    text-align: left;
+    padding: 0.5rem 0.6rem;
+    font-size: 0.76rem;
+    color: var(--ink-3);
+    background: var(--sunken);
+    border-bottom: 1px solid var(--rule);
+  }
+</style>

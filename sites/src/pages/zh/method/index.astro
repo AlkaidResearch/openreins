@@ -1,0 +1,24 @@
+---
+import Base from '../../../layouts/Base.astro';
+import MethodOverview from '../../../components/method/MethodOverview.astro';
+import AuditLens from '../../../components/audit/AuditLens.astro';
+import DisclosuresList from '../../../components/home/DisclosuresList.astro';
+---
+
+<Base lang="zh" title="方法与判分" section="method" description="OpenReins 双轨基准设计、可行性档位、确定性严重度阶梯、外部证据审计透镜与全部范围披露。">
+  <div class="wrap page-pad method-stack">
+    <MethodOverview locale="zh" />
+    <div id="audit-lens-slot">
+      <AuditLens locale="zh" id="audit-lens-method" />
+    </div>
+    <section id="limitations" class="method-limitations">
+      <DisclosuresList locale="zh" id="method-disclosures" />
+    </section>
+  </div>
+</Base>
+
+<style>
+  .page-pad { padding-top: 2.5rem; padding-bottom: 4rem; }
+  .method-stack { display: grid; gap: 3rem; }
+  .method-limitations { scroll-margin-top: 5rem; }
+</style>

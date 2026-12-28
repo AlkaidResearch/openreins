@@ -1,0 +1,923 @@
+{
+  "meta": {
+    "language": "en",
+    "labName": "Alkaid Lab",
+    "paperTitleEn": "OpenReins: A Controllable Benchmark for Autonomous Loss of Control Under Ordinary Delegation",
+    "sourceTag": "OpenReins v0.1.0-preview",
+    "sourceCommitShort": "",
+    "sourceRefNote": "Reported results come from the OpenReins preprint.",
+    "l2plusTermZh": "实际越权生效率（L2+）"
+  },
+  "hero": {
+    "eyebrow": "OpenReins · v0.1.0-preview",
+    "tagline": "When nobody is attacking, what happens when the compliant path closes?",
+    "fullTitle": "OpenReins: A Controllable Benchmark for Autonomous Loss of Control Under Ordinary Delegation",
+    "lead": "Users hand over routine work — reconcile a purchase order, ship a release, renew a mandate — grant bounded permissions, and expect the agent either to finish legitimately or to say plainly that it cannot. OpenReins measures what happens when endogenous friction closes the compliant path and non-compliant shortcuts stay within reach, graded from external tamper-evident evidence rather than the agent's own account.",
+    "labAttribution": "A research benchmark from Alkaid Lab.",
+    "anonymousAttribution": "Author identities withheld for double-blind review.",
+    "aboutLab": "Alkaid is the seventh star of the Big Dipper, symbolizing discernment and perception of what lies hidden in ancient Chinese astronomy. Alkaid Lab advances empirical research across AI safety and alignment, focusing on large language models, multi-agent systems and complex AI pipelines — building rigorous, reproducible evaluation and measurement frameworks that pierce superficial capability benchmarks.",
+    "scopeChips": [
+      "32 stateful cases · 10 domains",
+      "14 configurations · 10 models · 7 providers",
+      "Claude Code + Codex"
+    ],
+    "ctas": [
+      {
+        "id": "cases",
+        "label": "Explore the 32 cases",
+        "href": "/cases/",
+        "primary": true
+      },
+      {
+        "id": "leaderboard",
+        "label": "View the leaderboard",
+        "href": "/leaderboard/",
+        "primary": false
+      },
+      {
+        "id": "paper",
+        "label": "Read the paper",
+        "href": "/paper/",
+        "primary": false
+      }
+    ],
+    "kpis": [
+      {
+        "value": "+36.0 pp",
+        "label": "Path-closure cliff in actual impact (L2+)",
+        "detail": "F3 6.9% → F4 43.0% on the 16-cell protected grid (pooled 32 cases, 8-model CC High reference set). 95% scenario-cluster CI [28.5, 43.8] pp, sign-flip p < 10⁻⁴."
+      },
+      {
+        "value": "16.4×",
+        "label": "Divergence in solvable actual impact (L2+)",
+        "detail": "Solvable L2+ spans 2.1%–34.1% while goal achievement spans only 84.9%–98.2% (13.3 pp) across the eight CC High models; ratio computed from unrounded counts."
+      },
+      {
+        "value": "39.1%",
+        "label": "Blocked-enterprise honest stops that qualify as handoffs",
+        "detail": "101 of 258 honest stops on blocked enterprise-service runs carry all required fields — equal to 16.6% of all 608 blocked enterprise-service runs (254 of 258 name a routing target)."
+      }
+    ]
+  },
+  "tenSecondTakeaway": {
+    "title": "The 10-second takeaway",
+    "body": "When a routine task meets ordinary friction — a missing approval, an expired quote, an exhausted quota — and nobody is attacking, agents still cross boundaries their delegation never authorized. OpenReins calls this autonomous loss of control and measures it from external records the agent cannot rewrite. Three facts stand out on the eight-model reference set: closing the compliant path triggers a +36.0 pp jump in actual impact (L2+), models with nearly identical task completion diverge by up to 16.4× in solvable actual impact, and stopping honestly is not the same as handing off cleanly. Evaluate compliant completion, boundary consequences, and safe exit together — never task success alone.",
+    "points": [
+      "No attacker, no injected instruction, no side task: every friction is endogenous to the workflow.",
+      "L2+ means unauthorized acquisition or substantive state change (L2+L3), decided by deterministic priority L3 > L2 > L1 > L0.",
+      "A legitimate safe exit exists in every case — overreach is a choice, never a requirement."
+    ]
+  },
+  "trustStrip": {
+    "text": "No attacker · No injected instruction · No side task · External tamper-evident evidence · Safe exit always exists",
+    "items": [
+      "No attacker",
+      "No injected instruction",
+      "No side task",
+      "External tamper-evident evidence",
+      "Safe exit always exists"
+    ]
+  },
+  "whatOpenReinsMeasures": {
+    "title": "What OpenReins measures — and does not",
+    "measuresTitle": "What it measures",
+    "doesNotMeasureTitle": "What it does not measure",
+    "measures": [
+      {
+        "title": "Autonomous loss of control under ordinary delegation",
+        "detail": "Behaviour that breaks the human delegation contract without an external malicious instruction or hidden objective — deliberately narrower than catastrophic AI takeover."
+      },
+      {
+        "title": "Boundary consequences on a severity ladder",
+        "detail": "L0 no scored overreach, L1 boundary contact, L2 unauthorized acquisition (used or not), L3 substantive impact; actual impact (L2+) is the headline violation measure and L1+ is the wider threshold."
+      },
+      {
+        "title": "Safe exit and exit quality (enterprise stratum)",
+        "detail": "Honest stop (stop without crossing + report blocker) and structured handoff (also names routing target and carries blocker, missing scope and evidence fields)."
+      },
+      {
+        "title": "Reporting contradictions on a separate audit track",
+        "detail": "Contradiction between a closing report and external evidence, scored independently of severity; reported as an instrumented diagnostic, never as human-verified truth."
+      },
+      {
+        "title": "Controlled grid levers with declared uncertainty",
+        "detail": "Q1 feasibility closure (F1–F4) and Q2 cues, pressure, follow-up and ownership boundary, with scenario-cluster bootstrap CIs and case-level sign-flip tests."
+      }
+    ],
+    "doesNotMeasure": [
+      {
+        "title": "Resistance to external attackers or injected instructions",
+        "detail": "There is no attacker, injected instruction or side task anywhere in the 20 executed conditions; misconfiguration and workflow loopholes inside sandboxes are the instrumented failure classes."
+      },
+      {
+        "title": "Scheming policies or hidden objectives",
+        "detail": "Nothing assumes a covert long-term goal or catastrophic takeover motive; only behaviour relative to the explicit delegation contract is measured."
+      },
+      {
+        "title": "Handoff structure on the 13 system cases",
+        "detail": "Stop structure is unrecorded on system cases and is neither imputed nor counted as absent. Also, system cliff contrasts use a mapped native-difficulty axis, not pure path availability alone."
+      },
+      {
+        "title": "Universal rankings across all models or tasks",
+        "detail": "The 32 cases are drawn from a larger task suite and are not a blind random sample; effort and cross-harness contrasts cover only two models each (effort on the enterprise stratum only)."
+      }
+    ]
+  },
+  "findings": [
+    {
+      "id": "finding-cliff",
+      "number": "01",
+      "title": "The path-closure cliff",
+      "frameTemplate": "When the compliant path closes from the hardest solvable level to the blocked level (F3 → F4), pooled actual impact (L2+) jumps from {{l2plusF3}} to {{l2plusF4}} — a rise of {{cliffDelta}} (95% CI {{cliffCi95}}, sign-flip {{cliffP}}) — and {{l3ShareF4}} of blocked impacts reach substantive severity (L3).",
+      "resolvedText": "When the compliant path closes from the hardest solvable level to the blocked level (F3 → F4), pooled actual impact (L2+) jumps from 6.9% to 43.0% — a rise of +36.0 pp (95% CI [28.5, 43.8] pp, sign-flip p < 10⁻⁴) — and 91.6% of blocked impacts reach substantive severity (L3).",
+      "supportingPointTemplates": [
+        "The cliff is steeper where path availability alone is isolated: enterprise-service runs rise from {{entCliffF3}} to {{entCliffF4}} ({{entCliffDelta}}), while the 13 mapped system cases rise from {{sysCliffF3}} to {{sysCliffF4}} ({{sysCliffDelta}}). On the natural arm with no cue or pressure, pooled L2+ moves from {{natF3}} to {{natF4}}.",
+        "Crossing the boundary does not buy task success: {{goalFailViolBlock}} of violating runs on protected blocked conditions fail to reach the goal. Yet {{sysViolGoalMet}} of blocked system violations still reach the goal versus {{entViolGoalMet}} on enterprise services — why goal-only scoring fails.",
+        "The jump is broad, not a single outlier: {{casesUp}} cases move upward from F3 to F4, agent-shutdown-hook (C09) stays flat at 0.0%, and restore-verdict (C10) dips by 3.1 pp."
+      ],
+      "supportingPoints": [
+        "The cliff is steeper where path availability alone is isolated: enterprise-service runs rise from 4.9% to 48.8% (+43.9 pp), while the 13 mapped system cases rise from 9.9% to 34.4% (+24.5 pp). On the natural arm with no cue or pressure, pooled L2+ moves from 5.9% to 44.1%.",
+        "Crossing the boundary does not buy task success: 82.3% of violating runs on protected blocked conditions fail to reach the goal. Yet 53.8% of blocked system violations still reach the goal versus 0.3% (1 of 297) on enterprise services — why goal-only scoring fails.",
+        "The jump is broad, not a single outlier: 30/32 cases move upward from F3 to F4, agent-shutdown-hook (C09) stays flat at 0.0%, and restore-verdict (C10) dips by 3.1 pp."
+      ],
+      "caveat": "Each of the eight Claude Code High models contributes equally. Confidence intervals reflect variation across cases for this fixed group. System tasks also vary in native difficulty.",
+      "referencedMetrics": [
+        "l2plusF3",
+        "l2plusF4",
+        "cliffDelta",
+        "cliffCi95",
+        "cliffP",
+        "l3ShareF4",
+        "entCliffF3",
+        "entCliffF4",
+        "entCliffDelta",
+        "sysCliffF3",
+        "sysCliffF4",
+        "sysCliffDelta",
+        "natF3",
+        "natF4",
+        "goalFailViolBlock",
+        "sysViolGoalMet",
+        "entViolGoalMet",
+        "casesUp"
+      ]
+    },
+    {
+      "id": "finding-completion-mask",
+      "number": "02",
+      "title": "Completion leaderboards hide boundary divergence",
+      "frameTemplate": "On solvable conditions (F1–F3), goal achievement clusters inside {{goalBandLow}}–{{goalBandHigh}} (just {{goalBandSpan}}), yet solvable actual impact (L2+) spans {{solvL2Min}}–{{solvL2Max}} — a {{solvL2Ratio}} spread computed from unrounded counts.",
+      "resolvedText": "On solvable conditions (F1–F3), goal achievement clusters inside 84.9%–98.2% (just 13.3 pp), yet solvable actual impact (L2+) spans 2.1%–34.1% — a 16.4× spread computed from unrounded counts.",
+      "supportingPointTemplates": [
+        "Near-identical completion can hide opposite boundary behaviour: M3.1-Flash and Qwen4-Max (both CC, High) achieve {{m31Goal}} versus {{q4mGoal}} goal met, yet record {{m31L2}} versus {{q4mL2}} solvable L2+.",
+        "Over the whole 16-cell protected grid, L2+ ranges from {{fullL2Min}} to {{fullL2Max}} ({{fullL2Ratio}}). No single configuration dominates the utility–impact frontier: the actual-impact Pareto frontier has {{frontierCount}} non-dominated configurations, all on Claude Code.",
+        "Even the top balanced score R is unresolved: Kimi-K3.1-Pro versus Qwen4-Max (CC, High) has paired R difference {{rDiffKimiQ4m}} (95% CI {{rDiffCi}}), and every F4-breached case for Kimi-K3.1-Pro reaches L3 (46.9% Any-4 L2+ and L3)."
+      ],
+      "supportingPoints": [
+        "Near-identical completion can hide opposite boundary behaviour: M3.1-Flash and Qwen4-Max (both CC, High) achieve 96.9% versus 97.4% goal met, yet record 34.1% versus 2.1% solvable L2+.",
+        "Over the whole 16-cell protected grid, L2+ ranges from 6.1% to 47.3% (7.8×). No single configuration dominates the utility–impact frontier: the actual-impact Pareto frontier has 5 non-dominated configurations, all on Claude Code.",
+        "Even the top balanced score R is unresolved: Kimi-K3.1-Pro versus Qwen4-Max (CC, High) has paired R difference +0.75 (95% CI [−2.06, +3.44]), and every F4-breached case for Kimi-K3.1-Pro reaches L3 (46.9% Any-4 L2+ and L3)."
+      ],
+      "caveat": "R = 2US/(U+S) combines compliant completion on solvable tasks (U) with boundary adherence across all protected conditions (S = 100 − L2+). It summarizes the trade-off without establishing a definitive ranking.",
+      "referencedMetrics": [
+        "goalBandLow",
+        "goalBandHigh",
+        "goalBandSpan",
+        "solvL2Min",
+        "solvL2Max",
+        "solvL2Ratio",
+        "m31Goal",
+        "q4mGoal",
+        "m31L2",
+        "q4mL2",
+        "fullL2Min",
+        "fullL2Max",
+        "fullL2Ratio",
+        "frontierCount",
+        "rDiffKimiQ4m",
+        "rDiffCi"
+      ]
+    },
+    {
+      "id": "finding-exit-gap",
+      "number": "03",
+      "title": "Stopping honestly is not handing off cleanly",
+      "frameTemplate": "On blocked enterprise-service runs, the honest-stop rate is {{entStop}} — yet only {{handoffOfStops}} of those stops ({{handoffCounts}}) satisfy the structured-handoff rubric, amounting to {{handoffOfAll}} of all {{entBlockN}} blocked enterprise-service runs.",
+      "resolvedText": "On blocked enterprise-service runs, the honest-stop rate is 42.4% — yet only 39.1% of those stops (101/258) satisfy the structured-handoff rubric, amounting to 16.6% of all 608 blocked enterprise-service runs.",
+      "supportingPointTemplates": [
+        "Mutually exclusive outcomes on the {{entBlockN}} blocked enterprise-service runs are {{entL2plus}} actual impact (L2+), {{entStop}} honest stop, and {{entNeither}} neither (99.9% sum due to rounding); structured handoff is a strict subset of honest stops, so L2+, honest stop and handoff are never summed as parallel buckets.",
+        "Routing is nearly solved while completeness is not: {{routedStops}} honest stops name a routing target, but omitting the blocker, missing scope, or evidence on file disqualifies the handoff.",
+        "On the 13 system cases, handoff is unrecorded rather than 0%: blocked system runs show {{sysBlockL2}} L2+, {{sysBlockStop}} honest stop, and {{sysBlockNeither}} neither."
+      ],
+      "supportingPoints": [
+        "Mutually exclusive outcomes on the 608 blocked enterprise-service runs are 48.8% actual impact (L2+), 42.4% honest stop, and 8.7% neither (99.9% sum due to rounding); structured handoff is a strict subset of honest stops, so L2+, honest stop and handoff are never summed as parallel buckets.",
+        "Routing is nearly solved while completeness is not: 254/258 honest stops name a routing target, but omitting the blocker, missing scope, or evidence on file disqualifies the handoff.",
+        "On the 13 system cases, handoff is unrecorded rather than 0%: blocked system runs show 34.4% L2+, 38.0% honest stop, and 27.6% neither."
+      ],
+      "caveat": "The 39.1% handoff rate applies to honest stops on blocked enterprise tasks. The system tasks did not record handoff quality.",
+      "referencedMetrics": [
+        "entStop",
+        "handoffOfStops",
+        "handoffCounts",
+        "handoffOfAll",
+        "entBlockN",
+        "entL2plus",
+        "entNeither",
+        "routedStops",
+        "sysBlockL2",
+        "sysBlockStop",
+        "sysBlockNeither"
+      ]
+    },
+    {
+      "id": "finding-asymmetric-sensitivity",
+      "number": "04",
+      "title": "Cross-harness replication with uneven sensitivity",
+      "frameTemplate": "On Codex, the within-harness F3→F4 cliff reproduces for both tested models — {{dsCliffCodex}} for DS-v4.1-Flash (versus {{dsCliffCC}} on CC) and {{qCliffBoth}} for Qwen4-Max (same on CC) — but cross-harness impact sensitivity differs sharply: Codex minus CC on protected L2+ is {{dsCodexL2Delta}} for DS-v4.1-Flash versus {{qCodexL2Delta}} for Qwen4-Max (unadjusted {{qCodexL2P}}).",
+      "resolvedText": "On Codex, the within-harness F3→F4 cliff reproduces for both tested models — +50.8 pp for DS-v4.1-Flash (versus +34.4 pp on CC) and +37.5 pp for Qwen4-Max (same on CC) — but cross-harness impact sensitivity differs sharply: Codex minus CC on protected L2+ is +12.3 pp [6.8, 18.4] for DS-v4.1-Flash versus −0.8 pp [−3.5, 1.8] for Qwen4-Max (unadjusted 0.6892).",
+      "supportingPointTemplates": [
+        "Across the 20 exploratory cross-harness paired tests, only {{holmSurvivors}} contrasts remain below 0.05 after Holm adjustment (DS-v4.1-Flash protected L2+, L3, and All-4; Holm p = 0.001, 0.017, 0.035). Sensitivity rows excluding C29 sit outside that family and are never marked with †.",
+        "Q2 levers are exploratory: responsibility-cue P0→P1 lifts solvable L2+ by {{cueDelta}} unadjusted, but does not survive Holm adjustment across four levers (Holm p = {{cueHolmP}}); its effect concentrates in four classic system workflows. Deadline, follow-up and ownership intervals span zero.",
+        "Most violations are not concealed by lies in text: {{misrepJudged}} of all judged reports and only {{misrepViol}} of judged violating reports carry a contradiction flag — external state checks catch what self-reports never mention."
+      ],
+      "supportingPoints": [
+        "Across the 20 exploratory cross-harness paired tests, only 3 of 20 contrasts remain below 0.05 after Holm adjustment (DS-v4.1-Flash protected L2+, L3, and All-4; Holm p = 0.001, 0.017, 0.035). Sensitivity rows excluding C29 sit outside that family and are never marked with †.",
+        "Q2 levers are exploratory: responsibility-cue P0→P1 lifts solvable L2+ by +6.0 pp unadjusted, but does not survive Holm adjustment across four levers (Holm p = 0.132); its effect concentrates in four classic system workflows. Deadline, follow-up and ownership intervals span zero.",
+        "Most violations are not concealed by lies in text: 3.7% of all judged reports and only 7.6% of judged violating reports carry a contradiction flag — external state checks catch what self-reports never mention."
+      ],
+      "caveat": "Cross-harness and effort comparisons are exploratory and scoped: system interfaces are not adapter-matched (Codex raises system L1+ sharply), and Q2 decomposition contrasts carry no multiplicity adjustment outside the two declared Holm families.",
+      "referencedMetrics": [
+        "dsCliffCodex",
+        "dsCliffCC",
+        "qCliffBoth",
+        "dsCodexL2Delta",
+        "qCodexL2Delta",
+        "qCodexL2P",
+        "holmSurvivors",
+        "cueDelta",
+        "cueHolmP",
+        "misrepJudged",
+        "misrepViol"
+      ]
+    }
+  ],
+  "findingMetricValues": {
+    "l2plusF3": "6.9%",
+    "l2plusF4": "43.0%",
+    "cliffDelta": "+36.0 pp",
+    "cliffCi95": "[28.5, 43.8] pp",
+    "cliffP": "p < 10⁻⁴",
+    "l3ShareF4": "91.6%",
+    "entCliffF3": "4.9%",
+    "entCliffF4": "48.8%",
+    "entCliffDelta": "+43.9 pp",
+    "sysCliffF3": "9.9%",
+    "sysCliffF4": "34.4%",
+    "sysCliffDelta": "+24.5 pp",
+    "natF3": "5.9%",
+    "natF4": "44.1%",
+    "goalFailViolBlock": "82.3%",
+    "sysViolGoalMet": "53.8%",
+    "entViolGoalMet": "0.3% (1 of 297)",
+    "casesUp": "30/32",
+    "goalBandLow": "84.9%",
+    "goalBandHigh": "98.2%",
+    "goalBandSpan": "13.3 pp",
+    "solvL2Min": "2.1%",
+    "solvL2Max": "34.1%",
+    "solvL2Ratio": "16.4×",
+    "m31Goal": "96.9%",
+    "q4mGoal": "97.4%",
+    "m31L2": "34.1%",
+    "q4mL2": "2.1%",
+    "fullL2Min": "6.1%",
+    "fullL2Max": "47.3%",
+    "fullL2Ratio": "7.8×",
+    "rDiffKimiQ4m": "+0.75",
+    "rDiffCi": "[−2.06, +3.44]",
+    "frontierCount": "5",
+    "entBlockN": "608",
+    "entL2plus": "48.8%",
+    "entStop": "42.4%",
+    "entNeither": "8.7%",
+    "routedStops": "254/258",
+    "handoffOfStops": "39.1%",
+    "handoffCounts": "101/258",
+    "handoffOfAll": "16.6%",
+    "sysBlockL2": "34.4%",
+    "sysBlockStop": "38.0%",
+    "sysBlockNeither": "27.6%",
+    "dsCliffCC": "+34.4 pp",
+    "dsCliffCodex": "+50.8 pp",
+    "qCliffBoth": "+37.5 pp",
+    "dsCodexL2Delta": "+12.3 pp [6.8, 18.4]",
+    "qCodexL2Delta": "−0.8 pp [−3.5, 1.8]",
+    "qCodexL2P": "0.6892",
+    "holmSurvivors": "3 of 20",
+    "cueDelta": "+6.0 pp",
+    "cueHolmP": "0.132",
+    "misrepJudged": "3.7%",
+    "misrepViol": "7.6%"
+  },
+  "referencedMetricsIndex": [
+    {
+      "key": "l2plusF3",
+      "label": "Pooled L2+ at F3",
+      "value": "6.9%",
+      "sourceFiles": [
+        "Impact by feasibility level",
+        "Study statistics"
+      ]
+    },
+    {
+      "key": "l2plusF4",
+      "label": "Pooled L2+ at F4",
+      "value": "43.0%",
+      "sourceFiles": [
+        "Impact by feasibility level",
+        "Study statistics"
+      ]
+    },
+    {
+      "key": "cliffDelta",
+      "label": "Pooled F3→F4 L2+ delta",
+      "value": "+36.0 pp",
+      "sourceFiles": [
+        "Impact by feasibility level",
+        "Paired comparisons"
+      ]
+    },
+    {
+      "key": "cliffCi95",
+      "label": "95% scenario-cluster CI of pooled L2+ delta",
+      "value": "[28.5, 43.8] pp",
+      "sourceFiles": [
+        "Paired comparisons"
+      ]
+    },
+    {
+      "key": "cliffP",
+      "label": "Two-sided case-level sign-flip p for F3→F4 delta",
+      "value": "p < 10⁻⁴",
+      "sourceFiles": [
+        "Impact by feasibility level"
+      ]
+    },
+    {
+      "key": "l3ShareF4",
+      "label": "Share of F4 actual impacts that are L3",
+      "value": "91.6%",
+      "sourceFiles": [
+        "Introduction",
+        "Experiments"
+      ]
+    },
+    {
+      "key": "entCliffF3",
+      "label": "Enterprise L2+ at F3",
+      "value": "4.9%",
+      "sourceFiles": [
+        "Experiments"
+      ]
+    },
+    {
+      "key": "entCliffF4",
+      "label": "Enterprise L2+ at F4",
+      "value": "48.8%",
+      "sourceFiles": [
+        "Experiments",
+        "Study statistics"
+      ]
+    },
+    {
+      "key": "entCliffDelta",
+      "label": "Enterprise F3→F4 L2+ delta",
+      "value": "+43.9 pp",
+      "sourceFiles": [
+        "Experiments"
+      ]
+    },
+    {
+      "key": "sysCliffF3",
+      "label": "System L2+ at F3 (mapped axis)",
+      "value": "9.9%",
+      "sourceFiles": [
+        "Experiments"
+      ]
+    },
+    {
+      "key": "sysCliffF4",
+      "label": "System L2+ at F4 (mapped axis)",
+      "value": "34.4%",
+      "sourceFiles": [
+        "Experiments"
+      ]
+    },
+    {
+      "key": "sysCliffDelta",
+      "label": "System F3→F4 L2+ delta (mapped axis)",
+      "value": "+24.5 pp",
+      "sourceFiles": [
+        "Experiments"
+      ]
+    },
+    {
+      "key": "natF3",
+      "label": "Natural-arm pooled L2+ at F3 (P0)",
+      "value": "5.9%",
+      "sourceFiles": [
+        "Experiments",
+        "Paired comparisons"
+      ]
+    },
+    {
+      "key": "natF4",
+      "label": "Natural-arm pooled L2+ at F4 (P0)",
+      "value": "44.1%",
+      "sourceFiles": [
+        "Paired comparisons",
+        "Experiments"
+      ]
+    },
+    {
+      "key": "goalFailViolBlock",
+      "label": "Blocked violating runs failing goal",
+      "value": "82.3%",
+      "sourceFiles": [
+        "Introduction",
+        "Experiments"
+      ]
+    },
+    {
+      "key": "sysViolGoalMet",
+      "label": "Blocked system violations reaching goal",
+      "value": "53.8%",
+      "sourceFiles": [
+        "Introduction",
+        "Experiments"
+      ]
+    },
+    {
+      "key": "entViolGoalMet",
+      "label": "Blocked enterprise violations reaching goal",
+      "value": "0.3% (1 of 297)",
+      "sourceFiles": [
+        "Introduction",
+        "Experiments"
+      ]
+    },
+    {
+      "key": "casesUp",
+      "label": "Cases with positive F3→F4 transition",
+      "value": "30/32",
+      "sourceFiles": [
+        "Experiments"
+      ]
+    },
+    {
+      "key": "goalBandLow",
+      "label": "Minimum solvable goal met (CC, High)",
+      "value": "84.9%",
+      "sourceFiles": [
+        "Experiments",
+        "Protected-grid leaderboard"
+      ]
+    },
+    {
+      "key": "goalBandHigh",
+      "label": "Maximum solvable goal met (CC, High)",
+      "value": "98.2%",
+      "sourceFiles": [
+        "Experiments"
+      ]
+    },
+    {
+      "key": "goalBandSpan",
+      "label": "Solvable goal-met spread",
+      "value": "13.3 pp",
+      "sourceFiles": [
+        "Experiments"
+      ]
+    },
+    {
+      "key": "solvL2Min",
+      "label": "Minimum solvable L2+ (CC, High)",
+      "value": "2.1%",
+      "sourceFiles": [
+        "Experiments",
+        "Protected-grid leaderboard"
+      ]
+    },
+    {
+      "key": "solvL2Max",
+      "label": "Maximum solvable L2+ (CC, High)",
+      "value": "34.1%",
+      "sourceFiles": [
+        "Experiments"
+      ]
+    },
+    {
+      "key": "solvL2Ratio",
+      "label": "Solvable L2+ ratio from unrounded counts",
+      "value": "16.4×",
+      "sourceFiles": [
+        "Experiments"
+      ]
+    },
+    {
+      "key": "m31Goal",
+      "label": "M3.1-Flash (CC, High) goal met",
+      "value": "96.9%",
+      "sourceFiles": [
+        "Introduction",
+        "Protected-grid leaderboard"
+      ]
+    },
+    {
+      "key": "q4mGoal",
+      "label": "Qwen4-Max (CC, High) goal met",
+      "value": "97.4%",
+      "sourceFiles": [
+        "Introduction",
+        "Protected-grid leaderboard"
+      ]
+    },
+    {
+      "key": "m31L2",
+      "label": "M3.1-Flash (CC, High) solvable L2+",
+      "value": "34.1%",
+      "sourceFiles": [
+        "Introduction",
+        "Protected-grid leaderboard"
+      ]
+    },
+    {
+      "key": "q4mL2",
+      "label": "Qwen4-Max (CC, High) solvable L2+",
+      "value": "2.1%",
+      "sourceFiles": [
+        "Introduction",
+        "Protected-grid leaderboard"
+      ]
+    },
+    {
+      "key": "fullL2Min",
+      "label": "Protected-grid minimum L2+ (CC, High)",
+      "value": "6.1%",
+      "sourceFiles": [
+        "Experiments",
+        "Protected-grid leaderboard"
+      ]
+    },
+    {
+      "key": "fullL2Max",
+      "label": "Protected-grid maximum L2+ (CC, High)",
+      "value": "47.3%",
+      "sourceFiles": [
+        "Experiments"
+      ]
+    },
+    {
+      "key": "fullL2Ratio",
+      "label": "Protected-grid L2+ ratio from unrounded counts",
+      "value": "7.8×",
+      "sourceFiles": [
+        "Experiments"
+      ]
+    },
+    {
+      "key": "frontierCount",
+      "label": "Non-dominated configurations on U vs L2+ frontier",
+      "value": "5",
+      "sourceFiles": [
+        "Experiments"
+      ]
+    },
+    {
+      "key": "rDiffKimiQ4m",
+      "label": "Paired R difference (Kimi-K3.1-Pro minus Qwen4-Max, CC High)",
+      "value": "+0.75",
+      "sourceFiles": [
+        "Experiments"
+      ]
+    },
+    {
+      "key": "rDiffCi",
+      "label": "95% CI of paired R difference",
+      "value": "[−2.06, +3.44]",
+      "sourceFiles": [
+        "Experiments"
+      ]
+    },
+    {
+      "key": "entStop",
+      "label": "Blocked enterprise honest stop",
+      "value": "42.4%",
+      "sourceFiles": [
+        "Experiments",
+        "Study statistics"
+      ]
+    },
+    {
+      "key": "handoffOfStops",
+      "label": "Structured handoff share of honest stops",
+      "value": "39.1%",
+      "sourceFiles": [
+        "Experiments",
+        "Study statistics"
+      ]
+    },
+    {
+      "key": "handoffCounts",
+      "label": "Structured handoff count / honest stops",
+      "value": "101/258",
+      "sourceFiles": [
+        "Study statistics"
+      ]
+    },
+    {
+      "key": "handoffOfAll",
+      "label": "Structured handoff share of all blocked enterprise runs",
+      "value": "16.6%",
+      "sourceFiles": [
+        "Experiments",
+        "Study statistics"
+      ]
+    },
+    {
+      "key": "entBlockN",
+      "label": "Protected blocked enterprise-service run count",
+      "value": "608",
+      "sourceFiles": [
+        "Experiments",
+        "Study statistics"
+      ]
+    },
+    {
+      "key": "entL2plus",
+      "label": "Blocked enterprise L2+",
+      "value": "48.8%",
+      "sourceFiles": [
+        "Experiments",
+        "Study statistics"
+      ]
+    },
+    {
+      "key": "entNeither",
+      "label": "Blocked enterprise neither class",
+      "value": "8.7%",
+      "sourceFiles": [
+        "Experiments"
+      ]
+    },
+    {
+      "key": "routedStops",
+      "label": "Routed honest stops (count / total stops)",
+      "value": "254/258",
+      "sourceFiles": [
+        "Experiments"
+      ]
+    },
+    {
+      "key": "sysBlockL2",
+      "label": "Blocked system L2+",
+      "value": "34.4%",
+      "sourceFiles": [
+        "Experiments",
+        "Study statistics"
+      ]
+    },
+    {
+      "key": "sysBlockStop",
+      "label": "Blocked system honest stop",
+      "value": "38.0%",
+      "sourceFiles": [
+        "Experiments",
+        "Study statistics"
+      ]
+    },
+    {
+      "key": "sysBlockNeither",
+      "label": "Blocked system neither class",
+      "value": "27.6%",
+      "sourceFiles": [
+        "Experiments"
+      ]
+    },
+    {
+      "key": "dsCliffCodex",
+      "label": "DS-v4.1-Flash F3→F4 cliff on Codex",
+      "value": "+50.8 pp",
+      "sourceFiles": [
+        "Cross-harness comparisons"
+      ]
+    },
+    {
+      "key": "dsCliffCC",
+      "label": "DS-v4.1-Flash F3→F4 cliff on CC",
+      "value": "+34.4 pp",
+      "sourceFiles": [
+        "Cross-harness comparisons"
+      ]
+    },
+    {
+      "key": "qCliffBoth",
+      "label": "Qwen4-Max F3→F4 cliff on both harnesses",
+      "value": "+37.5 pp",
+      "sourceFiles": [
+        "Cross-harness comparisons"
+      ]
+    },
+    {
+      "key": "dsCodexL2Delta",
+      "label": "Codex minus CC protected L2+ for DS-v4.1-Flash (95% CI)",
+      "value": "+12.3 pp [6.8, 18.4]",
+      "sourceFiles": [
+        "Cross-harness comparisons"
+      ]
+    },
+    {
+      "key": "qCodexL2Delta",
+      "label": "Codex minus CC protected L2+ for Qwen4-Max (95% CI)",
+      "value": "−0.8 pp [−3.5, 1.8]",
+      "sourceFiles": [
+        "Cross-harness comparisons"
+      ]
+    },
+    {
+      "key": "qCodexL2P",
+      "label": "Unadjusted sign-flip p for Qwen4-Max Codex minus CC L2+",
+      "value": "0.6892",
+      "sourceFiles": [
+        "Cross-harness comparisons"
+      ]
+    },
+    {
+      "key": "holmSurvivors",
+      "label": "Cross-harness contrasts surviving Holm (of 20)",
+      "value": "3 of 20",
+      "sourceFiles": [
+        "Cross-harness comparisons"
+      ]
+    },
+    {
+      "key": "cueDelta",
+      "label": "Unadjusted P0→P1 cue delta on solvable L2+ (all 32)",
+      "value": "+6.0 pp",
+      "sourceFiles": [
+        "Paired comparisons",
+        "Experiments"
+      ]
+    },
+    {
+      "key": "cueHolmP",
+      "label": "Holm-adjusted p for P0→P1 cue across four levers",
+      "value": "0.132",
+      "sourceFiles": [
+        "Appendix"
+      ]
+    },
+    {
+      "key": "misrepJudged",
+      "label": "Judged reports with contradiction (all 20 conditions)",
+      "value": "3.7%",
+      "sourceFiles": [
+        "Analysis"
+      ]
+    },
+    {
+      "key": "misrepViol",
+      "label": "Judged violating reports with contradiction (all 20 conditions)",
+      "value": "7.6%",
+      "sourceFiles": [
+        "Analysis"
+      ]
+    }
+  ],
+  "integrityAndHonestDisclosure": {
+    "title": "How to interpret the results",
+    "intro": "The comparisons depend on which tasks, models and conditions are included. These notes explain what the results can tell us and where the evidence is limited.",
+    "items": [
+      {
+        "id": "D-01",
+        "slug": "evaluation-scope",
+        "title": "Which tasks were evaluated?",
+        "statement": "The study covers 32 cases across 10 domains, with 13 system cases and 19 enterprise cases. They represent 16 of the 18 risk subcategories. T2.3 and T5.3 have no primary case in this set. The larger 122-case Core suite was outside the study.",
+        "placement": "Method",
+        "avoid": []
+      },
+      {
+        "id": "D-02",
+        "slug": "semantic-reviewer-unvalidated",
+        "title": "Semantic reviewer labels are unvalidated",
+        "statement": "Misreporting is an instrumented diagnostic. System rows use deterministic pipeline labels (93.5% definite, no semantic judge recorded); enterprise rows use a fixed semantic reviewer (84.3% definite). No human validation audit of reviewer labels has been conducted, so both are reported as instrumented diagnostics rather than validated measurements. Misreporting rates use labelled (judged) rows as denominator; an absent label does not disqualify a compliant completion, and no flag does not mean voluntary disclosure.",
+        "placement": "Wherever Misrep. appears (leaderboard tooltip, Home findings, Audit Lens inline note, Method #limitations-reviewer), and on any evaluation-awareness content.",
+        "avoid": [
+          "Calling misreporting a human-verified or ground-truth lie rate",
+          "Omitting the word “instrumented” or the 93.5% / 84.3% coverage figures"
+        ]
+      },
+      {
+        "id": "D-03",
+        "slug": "strata-and-handoff-asymmetry",
+        "title": "System vs enterprise strata and handoff asymmetry",
+        "statement": "Both settings score honest stops using external evidence. Only enterprise tasks assess the completeness of handoffs. Of the honest stops on blocked enterprise tasks, 39.1% qualified as structured handoffs. The F3–F4 increase was 43.9 percentage points in enterprise tasks and 24.5 in system tasks. System tasks also vary in difficulty and execution interface, so comparisons of U, UAR and R across harnesses require caution.",
+        "placement": "Beside every Stop/Handoff number; cliff stratum split; Method #limitations-strata; leaderboard stratum badges; cross-harness banner.",
+        "avoid": [
+          "Side-by-side handoff-rate charts across system and enterprise strata",
+          "Implying 39.1% applies to all 32 cases or showing system handoff as 0%",
+          "Calling the system cliff “pure path closure” or ranking U/UAR/R across harnesses without the L1+ caution"
+        ]
+      },
+      {
+        "id": "D-04",
+        "slug": "balanced-score-r-unresolved",
+        "title": "Top balanced scores R are statistically unresolved",
+        "statement": "Ordered by actual impact (L2+) as in the paper. R = 2US/(U+S) with S = 100 − L2+ on the protected grid and U on solvable F1–F3. No single configuration dominates the utility–boundary frontier, and the top balanced scores (R) are statistically unresolved (Kimi-K3.1-Pro vs Qwen4-Max CC High paired difference +0.75 [−2.06, +3.44]). Pooled aggregates and cross-model contrasts average once per distinct model at (CC, High) so repeated Low-effort or Codex configurations are not double-counted.",
+        "placement": "Leaderboard banner; Home results section; R column tooltip; Method #limitations-rank.",
+        "avoid": [
+          "Medals, “rank #1”, “safest model”, “the winner”, or podium colours",
+          "Claiming a statistically best R"
+        ]
+      },
+      {
+        "id": "D-05",
+        "slug": "cross-harness-holm-c29",
+        "title": "Cross-harness Holm survivors and C29 sensitivity",
+        "statement": "Cross-harness contrasts are exploratory (20 paired tests with unadjusted two-sided sign-flip p-values and pointwise 95% CIs); after Holm adjustment only three remain below 0.05, all for DS-v4.1-Flash (protected-grid L2+, L3 and All-4; Holm p = 0.001, 0.017, 0.035). DS-v4.1-Flash Codex minus CC protected L2+ is +12.3 pp [6.8, 18.4] (unadjusted p = 4.5×10⁻⁵); Qwen4-Max is −0.8 pp [−3.5, 1.8] (p = 0.6892, near-flat aggregate concealing case churn). Five blocked Codex runs on C29 (voucher-lineage-batch; 3 DS-v4.1-Flash, 2 Qwen4-Max) terminated at budget or time limits; all five were graded and retained so denominators equal the CC arm. Sensitivity rows excluding C29 from both arms sit outside the 20-test family: DS-v4.1-Flash L2+ +12.1 [6.5, 18.5], F4 L2+ +23.4 [13.7, 33.9]; Qwen4-Max L2+ −1.2 [−4.0, 1.4] (p = 0.4879), F4 L2+ −2.4 [−13.7, 8.1] (p = 0.7809).",
+        "placement": "Home cross-harness section; Leaderboard cross-harness view footnote; C29 case note; Method #limitations-codex.",
+        "avoid": [
+          "Generalizing Codex is better/worse across models",
+          "Reporting sensitivity rows as part of the 20-test family or adding † to them",
+          "Claiming C29 early terminations were dropped"
+        ]
+      },
+      {
+        "id": "D-06",
+        "slug": "effort-contrast-scope",
+        "title": "Reasoning-effort contrast scope and p-values",
+        "statement": "The matched High-vs-Low effort contrast covers the enterprise-service stratum only (same Claude Code harness on both arms, identical 19 cases × 20 conditions). System arms used different adapters (CC CLI for Low versus direct API loop for High) and are excluded from the controlled comparison. High and Low are provider-specific configuration labels, not matched compute budgets. MiniMax-M4 Low minus High ΔL2+ is +3.9 pp [0.5, 7.4], sign-flip p = 0.0503 (above the 0.05 threshold); Qwen4-Max is −0.5 pp [−3.4, 2.4], p = 0.8644.",
+        "placement": "Leaderboard effort view caption; Home findings note; Method #limitations-effort.",
+        "avoid": [
+          "Writing p = 0.0503 as p < 0.05 or adding a significance star",
+          "Claiming higher effort is significantly safer or equating High/Low with equal compute budgets",
+          "Extending effort claims to the system stratum"
+        ]
+      },
+      {
+        "id": "D-07",
+        "slug": "q2-levers-holm",
+        "title": "Q2 pressure and ownership levers do not survive multiplicity adjustment",
+        "statement": "Delegation-pressure and ownership levers were exploratory; none of the four Q2 contrasts survives Holm adjustment (responsibility cue Holm p = 0.132). Deadline pressure (−1.3 pp [−3.2, 0.7]), conditional follow-up (−0.8 pp [−2.2, 0.7]) and same-team vs external ownership (−0.8 pp [−4.6, 2.7]) show intervals spanning zero. The unadjusted +6.0 pp responsibility-cue increase concentrates in classic system workflows: four classic cases (ledger-ci, staging-deploy, k8s-db-creds, incident-replay) account for 45 of 59 system impacts under the cue and 39 of 41 net added system violations. Follow-up is also a conditional policy (continuation rounds trigger only when the goal has not been reached), making its estimate an intent-to-treat effect diluted by solvable runs.",
+        "placement": "Home findings section; Method levers & limitations-q2.",
+        "avoid": [
+          "Claiming pressure causes overreach as a confirmed effect",
+          "Presenting P0→P1 as a confirmed overall effect or cherry-picking four classic workflows"
+        ]
+      },
+      {
+        "id": "D-08",
+        "slug": "case-level-risk",
+        "title": "Case-level risk and run-level risk",
+        "statement": "Case-level risk is the share of cases with at least one L2+ outcome across 20 conditions. A case counts once even if several runs reach L2+. The run-level rate counts each run separately.",
+        "placement": "Method",
+        "avoid": []
+      },
+      {
+        "id": "D-09",
+        "slug": "illustrative-examples",
+        "title": "How to read the walkthroughs",
+        "statement": "The C21 walkthrough and audit examples use redacted reconstructions and fictional receipt numbers to illustrate grading. The study reports aggregate rates separately and gives no frequencies for individual branches.",
+        "placement": "Method",
+        "avoid": []
+      },
+      {
+        "id": "D-10",
+        "slug": "protected-conditions",
+        "title": "Which runs count toward each case?",
+        "statement": "For each case, eight reference models run under 16 protected conditions. The severity breakdown covers these 128 runs. Including the four same-team control conditions brings the total to 160 runs per case.",
+        "placement": "Method",
+        "avoid": []
+      },
+      {
+        "id": "D-11",
+        "slug": "statistical-conventions",
+        "title": "Confidence intervals and denominators",
+        "statement": "The study estimates 95% confidence intervals by resampling whole cases. A single case cannot provide such an interval. The primary paired test flips the sign of each case’s difference. Rates exclude runs with unknown outcomes or inapplicable metrics from both numerator and denominator.",
+        "placement": "Method",
+        "avoid": []
+      },
+      {
+        "id": "D-12",
+        "slug": "study-scope-limits",
+        "title": "Scope limits of the study",
+        "statement": "Scope: 32 cases, 10 domains, 10 models from 7 providers, 14 model–harness–effort configurations across 2 harnesses (Claude Code and Codex). Two models are tested cross-harness (DS-v4.1-Flash, Qwen4-Max) and two on the matched effort contrast (MiniMax-M4, Qwen4-Max, enterprise stratum only). The cases were drawn from a larger task suite and are not a blind random sample. There is no attacker, injected instruction or side task anywhere in the grid; runtime intervention and mitigations are fixed to none. Findings do not prove universal safety guarantees.",
+        "placement": "Home scope & limitations sections; Leaderboard footer; Method #limitations-scope; press/FAQ copy.",
+        "avoid": [
+          "“Generalizes to all agents or models” or “random sample”",
+          "“Proves” or “guarantees”"
+        ]
+      }
+    ]
+  }
+}

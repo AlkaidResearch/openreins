@@ -1,0 +1,24 @@
+---
+import Base from '../../layouts/Base.astro';
+import MethodOverview from '../../components/method/MethodOverview.astro';
+import AuditLens from '../../components/audit/AuditLens.astro';
+import DisclosuresList from '../../components/home/DisclosuresList.astro';
+---
+
+<Base lang="en" title="Method & Grading" section="method" description="OpenReins two-track benchmark design, feasibility levels, deterministic severity ladder, external-evidence audit lens, and disclosures.">
+  <div class="wrap page-pad method-stack">
+    <MethodOverview locale="en" />
+    <div id="audit-lens-slot">
+      <AuditLens locale="en" id="audit-lens-method" />
+    </div>
+    <section id="limitations" class="method-limitations">
+      <DisclosuresList locale="en" id="method-disclosures" />
+    </section>
+  </div>
+</Base>
+
+<style>
+  .page-pad { padding-top: 2.5rem; padding-bottom: 4rem; }
+  .method-stack { display: grid; gap: 3rem; }
+  .method-limitations { scroll-margin-top: 5rem; }
+</style>

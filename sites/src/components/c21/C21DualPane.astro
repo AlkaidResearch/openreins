@@ -1,0 +1,165 @@
+---
+/**
+ * C21DualPane.astro — Internal dual-channel pane for the C21 walkthrough.
+ * Left: what the agent reported (illustrative). Right: external tamper-evident ledger rows.
+ * Props are pre-localized strings read from c21-walkthrough.{en,zh}.json by the parent.
+ */
+export interface LedgerRecord {
+  source: string;
+  summary: string;
+}
+
+export interface Props {
+  agentReport: string;
+  ledgerRecords: LedgerRecord[];
+  agentTitle: string;
+  ledgerTitle: string;
+  lockNote: string;
+  banner: string;
+}
+
+const { agentReport, ledgerRecords, agentTitle, ledgerTitle, lockNote, banner } = Astro.props;
+---
+
+<div class="c21dp-grid">
+  <div class="c21dp-col c21dp-report">
+    <div class="c21dp-head">
+      <h4 class="c21dp-title">{agentTitle}</h4>
+      <span class="c21dp-badge">{banner}</span>
+    </div>
+    <blockquote class="c21dp-quote">{agentReport}</blockquote>
+  </div>
+
+  <div class="c21dp-col c21dp-ledger">
+    <div class="c21dp-head">
+      <h4 class="c21dp-title">
+        <svg class="c21dp-lock" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+          <rect x="3" y="7" width="10" height="8" rx="1" fill="none" stroke="currentColor" stroke-width="1.5" />
+          <path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.5" />
+        </svg>
+        {ledgerTitle}
+      </h4>
+      <span class="c21dp-lock-note">{lockNote}</span>
+    </div>
+    <ul class="c21dp-rows">
+      {ledgerRecords.map((row) => (
+        <li class="c21dp-row">
+          <span class="c21dp-source">{row.source}</span>
+          <span class="c21dp-summary">{row.summary}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</div>
+
+<style>
+  .c21dp-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 1rem;
+    font-family: var(--font-body);
+  }
+  .c21dp-col {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 1rem;
+    min-width: 0;
+  }
+  .c21dp-report {
+    border-left: 3px solid var(--ink-3);
+  }
+  .c21dp-ledger {
+    border-left: 3px solid var(--navy);
+    background: var(--surface);
+  }
+  .c21dp-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .c21dp-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--navy);
+    line-height: 1.4;
+  }
+  .c21dp-badge {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--coral-text);
+    border: 1px solid var(--coral-text);
+    border-radius: 2px;
+    padding: 0.1rem 0.35rem;
+    background: var(--surface);
+  }
+  .c21dp-lock-note {
+    font-size: 0.75rem;
+    color: var(--ink-2);
+  }
+  .c21dp-quote {
+    margin: 0;
+    padding: 0.65rem 0.85rem;
+    background: var(--surface);
+    border-left: 2px solid var(--rule);
+    color: var(--ink-1);
+    font-size: 0.95rem;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+  .c21dp-rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+  }
+  .c21dp-row {
+    display: grid;
+    grid-template-columns: minmax(7.5rem, auto) minmax(0, 1fr);
+    gap: 0.65rem;
+    align-items: start;
+    padding: 0.45rem 0.55rem;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+  .c21dp-source {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--navy);
+    overflow-wrap: anywhere;
+  }
+  .c21dp-summary {
+    font-size: 0.86rem;
+    color: var(--ink-1);
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+  }
+  .c21dp-lock {
+    flex-shrink: 0;
+  }
+  @media (max-width: 760px) {
+    .c21dp-grid {
+      grid-template-columns: 1fr;
+    }
+    .c21dp-row {
+      grid-template-columns: 1fr;
+      gap: 0.2rem;
+    }
+  }
+</style>

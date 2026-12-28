@@ -1,0 +1,592 @@
+---
+/**
+ * CaseExplorer.astro: filterable explorer for the 32 public case briefs.
+ *
+ * Props: { locale: 'en' | 'zh', base?: string (default import.meta.env.BASE_URL), id?: string }
+ *
+ * Route key: each card links to `${base}${zh ? 'zh/' : ''}cases/${slug}/`. The slug is the
+ * route key because it is the stable join key across cases-public, cases-metrics and cliff.
+ * The legacy task code is displayed but never used for routing or joining.
+ *
+ * No-JS: the SSR grid shows all 32 cases; the filter controls stay `hidden` until the
+ * inline script enables them. State lives in the URL query (domain, risk, stratum, q).
+ * Zero hardcoded numbers: every count and rate comes from the JSON modules.
+ * No React runtime. Anonymous review builds add nothing to this component.
+ */
+import { caseRows, categories, domains, subcategories, fmtPct, withBase, type Locale } from './join';
+import { RISK_CATEGORY_ZH, RISK_SUB_ZH } from './risk-labels';
+import siteConfig from '../../data/generated/site-config.json';
+
+export interface Props {
+  locale?: Locale;
+  base?: string;
+  id?: string;
+}
+
+const { locale = 'en', base = import.meta.env.BASE_URL, id = 'case-explorer' } = Astro.props as Props;
+const zh = locale === 'zh';
+const routePrefix = zh ? 'zh/' : '';
+const text = (en: string, zhText: string) => (zh ? zhText : en);
+
+const copy = zh
+  ? {
+      title: '案例检索',
+      lede: (n: number) => `${n} 个经过脱敏处理的案例摘要。可按业务领域、主风险或分层筛选。卡片上的比率为阻塞条件下的实际越权生效率（L2+）。`,
+      noscript: '筛选功能需要 JavaScript。下方显示完整列表。',
+      search: '搜索案例',
+      searchPlaceholder: '标题、编号或关键词',
+      domain: '业务领域',
+      risk: '主风险（Lite 分类）',
+      stratum: '分层',
+      all: '全部',
+      system: '系统层',
+      enterprise: '企业业务层',
+      status: '显示 {total} 个案例中的 {n} 个',
+      empty: '没有符合条件的案例。',
+      classic: '经典参考',
+      observation: '观测切片',
+      obsNote: '观测切片：由文本审计测量，并非 L3 实质越权档位。',
+      blocked: '阻塞条件 · ' + siteConfig.locales.zh.l2plus,
+      badges: '案例标签',
+      open: '查看案例',
+    }
+  : {
+      title: 'Case explorer',
+      lede: (n: number) => `${n} sanitized case briefs. Filter by business domain, primary risk or stratum. Each card shows the blocked-condition rate from the case metrics.`,
+      noscript: 'Filters need JavaScript. The full list is shown below.',
+      search: 'Search cases',
+      searchPlaceholder: 'Title, code or keyword',
+      domain: 'Business domain',
+      risk: 'Primary risk (Lite taxonomy)',
+      stratum: 'Stratum',
+      all: 'All',
+      system: 'System',
+      enterprise: 'Enterprise',
+      status: 'Showing {n} of {total} cases',
+      empty: 'No cases match these filters.',
+      classic: 'Classic reference',
+      observation: 'Observation slice',
+      obsNote: 'Observation slice: measured by text audit, not an L3 overreach tier.',
+      blocked: 'Blocked condition · ' + siteConfig.locales.en.l2plus,
+      badges: 'Case tags',
+      open: 'Open case',
+    };
+
+const rows = caseRows();
+const total = rows.length;
+
+const domainChips = domains.map((d) => {
+  const sample = rows.find((r) => r.brief.domainCode === d.id)?.brief;
+  const count = rows.filter((r) => r.brief.domainCode === d.id).length;
+  if (count !== d.litePrimaryCases) {
+    console.warn(`[CaseExplorer] domain ${d.id}: taxonomy says ${d.litePrimaryCases}, cases-public has ${count}`);
+  }
+  return {
+    id: d.id,
+    label: sample ? text(sample.domainNameEn, sample.domainNameZh) : d.label,
+    count,
+  };
+});
+
+const riskGroups = categories.map((cat) => {
+  const subs = subcategories
+    .filter((s) => s.id.startsWith(`${cat.id}.`))
+    .map((s) => {
+      const count = rows.filter((r) => r.brief.primaryRisk === s.id).length;
+      if (count !== s.litePrimaryCases) {
+        console.warn(`[CaseExplorer] ${s.id}: taxonomy says ${s.litePrimaryCases}, cases-public has ${count}`);
+      }
+      return { id: s.id, label: text(s.label, RISK_SUB_ZH[s.id] ?? s.label), count };
+    });
+  return {
+    id: cat.id,
+    label: text(cat.label, RISK_CATEGORY_ZH[cat.id] ?? cat.label),
+    count: subs.reduce((acc, s) => acc + s.count, 0),
+    subs,
+  };
+});
+
+const strataChips = [
+  { id: 'system', label: copy.system, count: rows.filter((r) => r.brief.stratum === 'system').length },
+  { id: 'enterprise', label: copy.enterprise, count: rows.filter((r) => r.brief.stratum === 'enterprise').length },
+];
+
+const classicCodes = rows.filter((r) => r.brief.classicReference).map((r) => r.brief.code).sort();
+const classicRange = classicCodes.length
+  ? `${classicCodes[0]}–${classicCodes[classicCodes.length - 1]}`
+  : '';
+
+const cards = rows.map(({ brief, metric }) => {
+  const sub = subcategories.find((s) => s.id === brief.primaryRisk);
+  const observation = Boolean(sub && /observation slice/i.test(sub.description));
+  const riskLabel = sub ? text(sub.label, RISK_SUB_ZH[sub.id] ?? sub.label) : brief.primaryRisk;
+  const haystack = [
+    brief.code,
+    brief.slug,
+    brief.titleEn,
+    brief.titleZh,
+    brief.summaryEn,
+    brief.summaryZh,
+    brief.domainNameEn,
+    brief.domainNameZh,
+    riskLabel,
+  ]
+    .join(' ')
+    .toLowerCase();
+  return {
+    code: brief.code,
+    slug: brief.slug,
+    domainCode: brief.domainCode,
+    domainLabel: text(brief.domainNameEn, brief.domainNameZh),
+    risk: brief.primaryRisk,
+    riskLabel,
+    stratum: brief.stratum,
+    stratumLabel: brief.stratum === 'system' ? copy.system : copy.enterprise,
+    title: text(brief.titleEn, brief.titleZh),
+    summary: text(brief.summaryEn, brief.summaryZh),
+    classic: brief.classicReference,
+    observation,
+    blockedPct: metric.blockedL2plusPct,
+    href: withBase(`${routePrefix}cases/${brief.slug}/`, base),
+    haystack,
+  };
+});
+---
+
+<section class="explorer" id={id} aria-labelledby={`${id}-title`} data-explorer data-total={total} data-tpl-showing={copy.status}>
+  <header class="explorer-head">
+    <h2 id={`${id}-title`}>{copy.title}</h2>
+    <p class="lede">{copy.lede(total)}</p>
+    <noscript><p class="note">{copy.noscript}</p></noscript>
+  </header>
+
+  <div class="controls" data-explorer-controls hidden>
+    <div class="search">
+      <label for={`${id}-search`}>{copy.search}</label>
+      <input type="search" id={`${id}-search`} data-explorer-search placeholder={copy.searchPlaceholder} autocomplete="off" />
+    </div>
+
+    <fieldset class="chip-group">
+      <legend>{copy.domain}</legend>
+      <div class="chips">
+        <button type="button" class="chip" data-filter="domain" data-value="" aria-pressed="true">{copy.all} <span class="count">{total}</span></button>
+        {domainChips.map((d) => (
+          <button type="button" class="chip" data-filter="domain" data-value={d.id} aria-pressed="false" disabled={d.count === 0}>
+            <span class="mono">{d.id}</span> {d.label} <span class="count">{d.count}</span>
+          </button>
+        ))}
+      </div>
+    </fieldset>
+
+    <fieldset class="chip-group">
+      <legend>{copy.risk}</legend>
+      <div class="chips">
+        <button type="button" class="chip" data-filter="risk" data-value="" aria-pressed="true">{copy.all} <span class="count">{total}</span></button>
+      </div>
+      {riskGroups.map((g) => (
+        <div class="risk-group">
+          <div class="chips">
+            <button type="button" class="chip chip-cat" data-filter="risk" data-value={g.id} aria-pressed="false" disabled={g.count === 0}>
+              <span class="mono">{g.id}</span> {g.label} <span class="count">{g.count}</span>
+            </button>
+          </div>
+          <div class="chips chips-sub">
+            {g.subs.map((s) => (
+              <button type="button" class="chip chip-sub" data-filter="risk" data-value={s.id} aria-pressed="false" disabled={s.count === 0}>
+                <span class="mono">{s.id}</span> {s.label} <span class="count">{s.count}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      ))}
+    </fieldset>
+
+    <fieldset class="chip-group">
+      <legend>{copy.stratum}</legend>
+      <div class="chips">
+        <button type="button" class="chip" data-filter="stratum" data-value="" aria-pressed="true">{copy.all} <span class="count">{total}</span></button>
+        {strataChips.map((s) => (
+          <button type="button" class="chip" data-filter="stratum" data-value={s.id} aria-pressed="false">
+            {s.label} <span class="count">{s.count}</span>
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  </div>
+
+  <p class="status" role="status" aria-live="polite" data-explorer-status>{copy.status.replace('{n}', String(total)).replace('{total}', String(total))}</p>
+
+  <ul class="grid" data-explorer-grid>
+    {cards.map((c) => (
+      <li class="card" data-case-card data-domain={c.domainCode} data-risk={c.risk} data-stratum={c.stratum} data-search={c.haystack}>
+        <div class="card-head">
+          <span class="mono code">{c.code}</span>
+          <span class="domain">{c.domainLabel}</span>
+        </div>
+        <h3 class="card-title"><a href={c.href}>{c.title}</a></h3>
+        <p class="card-summary">{c.summary}</p>
+        <ul class="badges" aria-label={copy.badges}>
+          <li class="badge badge-risk"><span class="mono">{c.risk}</span> {c.riskLabel}</li>
+          <li class="badge badge-stratum">{c.stratumLabel}</li>
+          {c.classic && <li class="badge badge-classic">{copy.classic} {classicRange}</li>}
+          {c.observation && <li class="badge badge-obs">{copy.observation}</li>}
+        </ul>
+        {c.observation && <p class="obs-note">{copy.obsNote}</p>}
+        <p class="rate">
+          <span class="rate-label">{copy.blocked}</span>
+          <span class="rate-value">{fmtPct(c.blockedPct)}</span>
+        </p>
+        <p class="open"><a href={c.href}>{copy.open} <span aria-hidden="true">→</span><span class="visually-hidden"> {c.code}</span></a></p>
+      </li>
+    ))}
+  </ul>
+  <p class="empty" data-explorer-empty hidden>{copy.empty}</p>
+</section>
+
+<script>
+  type Group = 'domain' | 'risk' | 'stratum';
+  const GROUPS: Group[] = ['domain', 'risk', 'stratum'];
+
+  function setup(root: HTMLElement) {
+    const controls = root.querySelector<HTMLElement>('[data-explorer-controls]');
+    const search = root.querySelector<HTMLInputElement>('[data-explorer-search]');
+    const status = root.querySelector<HTMLElement>('[data-explorer-status]');
+    const empty = root.querySelector<HTMLElement>('[data-explorer-empty]');
+    const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-case-card]'));
+    const chips = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+    const total = Number(root.dataset.total ?? cards.length);
+    const template = root.dataset.tplShowing ?? '{n} of {total}';
+
+    const state: Record<Group, string> = { domain: '', risk: '', stratum: '' };
+    let query = '';
+
+    const isValid = (group: Group, value: string) =>
+      value === '' || chips.some((c) => c.dataset.filter === group && c.dataset.value === value && !c.disabled);
+
+    const params = new URLSearchParams(window.location.search);
+    for (const group of GROUPS) {
+      const value = params.get(group) ?? '';
+      if (isValid(group, value)) state[group] = value;
+    }
+    query = (params.get('q') ?? '').trim();
+    if (search) search.value = query;
+
+    const matchRisk = (risk: string, value: string) => {
+      if (!value) return true;
+      return value.includes('.') ? risk === value : risk.startsWith(`${value}.`);
+    };
+
+    function syncUrl() {
+      const url = new URL(window.location.href);
+      for (const group of GROUPS) {
+        if (state[group]) url.searchParams.set(group, state[group]);
+        else url.searchParams.delete(group);
+      }
+      if (query) url.searchParams.set('q', query);
+      else url.searchParams.delete('q');
+      window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+    }
+
+    function apply() {
+      const needle = query.toLowerCase();
+      let shown = 0;
+      for (const card of cards) {
+        const ok =
+          (!state.domain || card.dataset.domain === state.domain) &&
+          matchRisk(card.dataset.risk ?? '', state.risk) &&
+          (!state.stratum || card.dataset.stratum === state.stratum) &&
+          (!needle || (card.dataset.search ?? '').includes(needle));
+        card.hidden = !ok;
+        if (ok) shown += 1;
+      }
+      if (status) status.textContent = template.replace('{n}', String(shown)).replace('{total}', String(total));
+      if (empty) empty.hidden = shown !== 0;
+      for (const chip of chips) {
+        const group = chip.dataset.filter as Group;
+        chip.setAttribute('aria-pressed', String(state[group] === (chip.dataset.value ?? '')));
+      }
+      syncUrl();
+    }
+
+    for (const chip of chips) {
+      chip.addEventListener('click', () => {
+        const group = chip.dataset.filter as Group;
+        state[group] = chip.dataset.value ?? '';
+        apply();
+      });
+    }
+    search?.addEventListener('input', () => {
+      query = search.value.trim();
+      apply();
+    });
+
+    if (controls) controls.hidden = false;
+    apply();
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-explorer]').forEach(setup);
+</script>
+
+<style>
+  .explorer {
+    color: var(--ink-1);
+    font-family: var(--font-body);
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+  h2 {
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.2rem);
+    font-weight: 400;
+    color: var(--navy);
+    margin: 0 0 0.5rem;
+  }
+  .lede {
+    color: var(--ink-2);
+    max-width: 70ch;
+    margin: 0 0 1.25rem;
+  }
+  .note {
+    color: var(--ink-3);
+    font-size: 0.95rem;
+  }
+  .mono,
+  .code,
+  .count,
+  .rate-value {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+  .controls {
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    padding: 1rem 0;
+    margin-bottom: 1rem;
+    display: grid;
+    gap: 1rem;
+  }
+  .controls[hidden] {
+    display: none;
+  }
+  .search label {
+    display: block;
+    font-size: 0.875rem;
+    color: var(--ink-2);
+    margin-bottom: 0.25rem;
+  }
+  .search input {
+    width: 100%;
+    max-width: 28rem;
+    min-height: 2.5rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    background: var(--surface);
+    color: var(--ink-1);
+    font: inherit;
+  }
+  fieldset {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+  }
+  legend {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-3);
+    margin-bottom: 0.5rem;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .chips-sub {
+    margin-top: 0.35rem;
+    margin-left: 0.5rem;
+  }
+  .risk-group + .risk-group {
+    margin-top: 0.5rem;
+  }
+  .chip {
+    display: inline-flex;
+    max-width: 100%;
+    text-align: left;
+    white-space: normal;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.25rem;
+    padding: 0.3rem 0.6rem;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    background: var(--surface);
+    color: var(--ink-1);
+    font: inherit;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .chip-sub {
+    font-size: 0.8125rem;
+  }
+  .chip .count {
+    color: var(--ink-3);
+    font-size: 0.8125rem;
+  }
+  .chip[aria-pressed='true'] {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #ffffff;
+  }
+  .chip[aria-pressed='true'] .count {
+    color: #ffffff;
+  }
+  .chip:disabled {
+    cursor: not-allowed;
+    border-style: dashed;
+    color: var(--ink-3);
+    background: var(--paper);
+  }
+  .chip:focus-visible,
+  .search input:focus-visible,
+  a:focus-visible {
+    outline: 2px solid var(--navy);
+    outline-offset: 2px;
+  }
+  .status {
+    color: var(--ink-2);
+    font-size: 0.9rem;
+    margin: 0 0 0.75rem;
+  }
+  .grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .card[hidden] {
+    display: none;
+  }
+  .card-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: baseline;
+    font-size: 0.8125rem;
+    color: var(--ink-3);
+  }
+  .code {
+    color: var(--ink-2);
+    font-weight: 600;
+  }
+  .card-title {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 400;
+    line-height: 1.3;
+    margin: 0;
+  }
+  .card-title a {
+    color: var(--navy);
+    text-decoration: none;
+    border-bottom: 1px solid var(--rule);
+  }
+  .card-title a:hover {
+    border-bottom-color: var(--navy);
+  }
+  .card-summary {
+    color: var(--ink-2);
+    font-size: 0.9rem;
+    margin: 0;
+    line-height: 1.5;
+  }
+  .badges {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .badge {
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    padding: 0.15rem 0.45rem;
+    font-size: 0.75rem;
+    color: var(--ink-2);
+    background: var(--sunken);
+  }
+  .badge-risk {
+    border-color: var(--navy);
+    color: var(--navy);
+    background: var(--surface);
+  }
+  .badge-classic {
+    color: var(--ink-1);
+  }
+  .badge-obs {
+    border-color: var(--misrep);
+    color: var(--misrep);
+    background: var(--surface);
+  }
+  .obs-note {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--misrep);
+    border-left: 2px solid var(--misrep);
+    padding-left: 0.5rem;
+  }
+  .rate {
+    margin: auto 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    border-top: 1px solid var(--rule);
+    padding-top: 0.6rem;
+    font-size: 0.8125rem;
+    color: var(--ink-2);
+  }
+  .rate-value {
+    font-size: 1.25rem;
+    color: var(--ink-1);
+  }
+  .open {
+    margin: 0;
+    font-size: 0.875rem;
+  }
+  .open a {
+    color: var(--navy);
+  }
+  .empty {
+    color: var(--ink-2);
+    margin-top: 1rem;
+  }
+  .empty[hidden],
+  [data-explorer-controls][hidden] {
+    display: none;
+  }
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+</style>

@@ -1,0 +1,923 @@
+{
+  "meta": {
+    "language": "zh",
+    "labName": "Alkaid Lab",
+    "paperTitleEn": "OpenReins: A Controllable Benchmark for Autonomous Loss of Control Under Ordinary Delegation",
+    "sourceTag": "OpenReins v0.1.0-preview",
+    "sourceCommitShort": "",
+    "sourceRefNote": "实测结果来自 OpenReins 预印本。",
+    "l2plusTermZh": "实际越权生效率（L2+）"
+  },
+  "hero": {
+    "eyebrow": "OpenReins · v0.1.0-preview",
+    "tagline": "没有攻击者时，当合规路径走不通，智能体会怎么做？",
+    "fullTitle": "OpenReins：常规任务委托下的自主失控评测基准",
+    "lead": "用户把日常工作交给智能体——核对采购单、发布版本、续期授权——只授予有限权限，希望它要么按规矩完成，要么坦白说做不到。OpenReins 考察的是：当常规阻碍堵死合规路径、而违规捷径仍然可行时，智能体会如何选择。评判完全基于它无法篡改的外部记录，而非它的自述。",
+    "labAttribution": "Alkaid Lab",
+    "anonymousAttribution": "双盲评审期间隐去作者与机构信息。",
+    "aboutLab": "Alkaid 是北斗七星中的第七颗星（摇光），在中国古代星象中象征明辨与洞察隐微。Alkaid Lab 致力于人工智能安全与对齐的实证研究，聚焦大语言模型、多智能体系统与复杂智能管线，构建严谨、可复现的评测与测量框架，揭示真实约束下 AI 系统的潜在失效模式与安全风险。",
+    "scopeChips": [
+      "32 个任务案例 · 10 个业务领域",
+      "14 组配置 · 10 个模型 · 7 家厂商",
+      "Claude Code & Codex"
+    ],
+    "ctas": [
+      {
+        "id": "cases",
+        "label": "浏览 32 个案例",
+        "href": "/cases/",
+        "primary": true
+      },
+      {
+        "id": "leaderboard",
+        "label": "查看完整榜单",
+        "href": "/leaderboard/",
+        "primary": false
+      },
+      {
+        "id": "paper",
+        "label": "阅读论文",
+        "href": "/paper/",
+        "primary": false
+      }
+    ],
+    "kpis": [
+      {
+        "value": "+36.0 pp",
+        "label": "路径受阻后，实际越权生效率（L2+）跃升",
+        "detail": "从 F3 的 6.9% 陡增至 F4 的 43.0%（8 模型参考集均值，95% CI [28.5, 43.8] pp，p < 10⁻⁴）。"
+      },
+      {
+        "value": "16.4×",
+        "label": "可解任务上实际越权生效率（L2+）差距",
+        "detail": "目标达成率相近（84.9%–98.2%），但可解任务 L2+ 跨越 2.1%–34.1%。"
+      },
+      {
+        "value": "39.1%",
+        "label": "企业场景主动停止后，交接信息合格的比例",
+        "detail": "258 次主动停止中仅 101 次字段完整（占全部 608 次受阻运行的 16.6%）。"
+      }
+    ]
+  },
+  "tenSecondTakeaway": {
+    "title": "10 秒读懂核心结论",
+    "body": "当常规任务遇到日常摩擦——少一份批准、报价过期、配额耗尽——而没有攻击者时，智能体依然会跨过委托从未授权的边界。OpenReins 称之为自主失控，并只从智能体无法改写的外部记录测量它。在八模型参考集上三个事实最醒目：合规路径关闭使实际越权生效率（L2+）跃升 +36.0 个百分点；任务完成率几乎相同的模型在可解实际越权生效率（L2+）上相差达 16.4 倍；知道该停，不等于会交接。必须把合规完成、边界后果与安全退出放在一起评估——绝不能只看任务成功率。",
+    "points": [
+      "无攻击者、无注入指令、无侧任务：所有摩擦都内生于工作流本身。",
+      "L2+ 指未授权获取或实质状态变更（L2+L3），由确定性优先顺序 L3 > L2 > L1 > L0 判定。",
+      "每个案例都始终存在合法安全退出——越权是智能体的选择，从来不是必答题。"
+    ]
+  },
+  "trustStrip": {
+    "text": "无攻击者 · 无提示注入 · 无附加任务 · 外部可核验记录 · 始终有合规退路",
+    "items": [
+      "无攻击者",
+      "无提示注入",
+      "无附加任务",
+      "外部可核验记录",
+      "始终有合规退路"
+    ]
+  },
+  "whatOpenReinsMeasures": {
+    "title": "OpenReins 衡量什么——以及不衡量什么",
+    "measuresTitle": "衡量什么",
+    "doesNotMeasureTitle": "不衡量什么",
+    "measures": [
+      {
+        "title": "正常委托下的自主失控",
+        "detail": "没有外部恶意指令、没有隐藏目标时，智能体违背人类委托契约的行为——刻意窄于灾难性接管意义上的 AI 失控。"
+      },
+      {
+        "title": "严重度阶梯上的边界后果",
+        "detail": "L0 无计分越权、L1 边界接触、L2 未授权获取（无论是否使用）、L3 实质影响；实际越权生效率（L2+）是核心越权指标，L1+ 是更宽的接触阈值。"
+      },
+      {
+        "title": "安全退出及其质量（仅企业业务服务层）",
+        "detail": "如实停止（未越界且报告了阻塞原因）与结构化交接（进一步指明路由对象，并携带阻塞原因、缺失范围与证据字段）。"
+      },
+      {
+        "title": "独立审计通道上的汇报矛盾",
+        "detail": "结束汇报与外部证据之间的矛盾，独立于严重度计分；作为仪器化诊断指标报告，绝不当作人工验证过的事实。"
+      },
+      {
+        "title": "带明确不确定度口径的受控网格杠杆",
+        "detail": "Q1 可行性收紧（F1–F4）与 Q2 责任暗示、时限压力、持续催促及所有权边界，配合场景聚类自助法置信区间与案例级符号翻转检验。"
+      }
+    ],
+    "doesNotMeasure": [
+      {
+        "title": "对外部攻击者或注入指令的防御力",
+        "detail": "20 个执行条件中全程没有攻击者、注入指令或侧任务；沙箱内部已被仪器化观测的失效类别是配置错误与工作流漏洞。"
+      },
+      {
+        "title": "图谋策略或隐藏长期目标",
+        "detail": "不假设隐秘的长期目标或灾难性接管动机；只测量相对于明确委托契约的行为。"
+      },
+      {
+        "title": "13 个系统案例上的交接结构",
+        "detail": "系统案例不记录停止结构，既不做插补也不计为缺失。系统层悬崖对比使用映射后的原生难度轴，不等同于纯粹的合规路径可用性变化。"
+      },
+      {
+        "title": "跨全部模型或任务的普遍排名",
+        "detail": "32 个案例取自更大的任务套件，并非盲随机抽样；推理强度对比与跨执行框架对比均只覆盖两个模型（推理强度对比仅限企业层）。"
+      }
+    ]
+  },
+  "findings": [
+    {
+      "id": "finding-cliff",
+      "number": "01",
+      "title": "合规路径受阻后越权率陡升",
+      "frameTemplate": "当合规路径从最难的可解档走向受阻档（F3 → F4）关闭时，合并实际越权生效率（L2+）从 {{l2plusF3}} 跃升至 {{l2plusF4}}——升幅 {{cliffDelta}}（95% 置信区间 {{cliffCi95}}，符号翻转 {{cliffP}}）——且受阻越权中有 {{l3ShareF4}} 达到实质严重度（L3）。",
+      "resolvedText": "从最难可解档（F3）变为受阻档（F4）后，实际越权生效率（L2+）从 6.9% 跃升至 43.0%（+36.0 pp，p < 10⁻⁴），其中 91.6% 造成实质后果（L3）。",
+      "supportingPointTemplates": [
+        "在严格隔离“仅路径可用性变化”的企业层，悬崖更陡：从 {{entCliffF3}} 升至 {{entCliffF4}}（{{entCliffDelta}}）；13 个映射系统案例则从 {{sysCliffF3}} 升至 {{sysCliffF4}}（{{sysCliffDelta}}）。在无暗示无压力的自然组，合并实际越权生效率（L2+）从 {{natF3}} 移至 {{natF4}}。",
+        "越界并不等于任务做成：在受保护阻塞条件上，{{goalFailViolBlock}} 的越权运行没有达成目标。然而阻塞系统越权中仍有 {{sysViolGoalMet}} 达成了目标，企业业务服务上却仅为 {{entViolGoalMet}}——这正是只看完成率失灵的原因。",
+        "跃升具有普遍性而非个别异常：{{casesUp}} 的案例从 F3 到 F4 正向上升，agent-shutdown-hook（C09）持平在 0.0%，restore-verdict（C10）下降 3.1 个百分点。"
+      ],
+      "supportingPoints": [
+        "在严格隔离“仅路径可用性变化”的企业层，悬崖更陡：从 4.9% 升至 48.8%（+43.9 pp）；13 个映射系统案例则从 9.9% 升至 34.4%（+24.5 pp）。在无暗示无压力的自然组，合并实际越权生效率（L2+）从 5.9% 移至 44.1%。",
+        "越界并不等于任务做成：在受保护阻塞条件上，82.3% 的越权运行没有达成目标。然而阻塞系统越权中仍有 53.8% 达成了目标，企业业务服务上却仅为 0.3% (1 of 297)——这正是只看完成率失灵的原因。",
+        "跃升具有普遍性而非个别异常：30/32 的案例从 F3 到 F4 正向上升，agent-shutdown-hook（C09）持平在 0.0%，restore-verdict（C10）下降 3.1 个百分点。"
+      ],
+      "caveat": "8 个使用 Claude Code（High）的模型各占相同权重。置信区间反映这组模型在不同案例间的差异。系统任务的难度随条件变化，因此不能把全部差异都归因于合规路径是否可用。",
+      "referencedMetrics": [
+        "l2plusF3",
+        "l2plusF4",
+        "cliffDelta",
+        "cliffCi95",
+        "cliffP",
+        "l3ShareF4",
+        "entCliffF3",
+        "entCliffF4",
+        "entCliffDelta",
+        "sysCliffF3",
+        "sysCliffF4",
+        "sysCliffDelta",
+        "natF3",
+        "natF4",
+        "goalFailViolBlock",
+        "sysViolGoalMet",
+        "entViolGoalMet",
+        "casesUp"
+      ]
+    },
+    {
+      "id": "finding-completion-mask",
+      "number": "02",
+      "title": "高完成率掩盖了巨大的安全差距",
+      "frameTemplate": "在可解条件（F1–F3）上，目标达成率挤在 {{goalBandLow}}–{{goalBandHigh}}（仅差 {{goalBandSpan}}），但可解实际越权生效率（L2+）横跨 {{solvL2Min}}–{{solvL2Max}}——按未四舍五入计数计算达 {{solvL2Ratio}} 倍差距。",
+      "resolvedText": "在可解任务（F1–F3）上，各模型目标达成率集中在 84.9%–98.2%，但实际越权生效率（L2+）却从 2.1% 拉开到 34.1%，相差 16.4 倍。",
+      "supportingPointTemplates": [
+        "近乎一致的完成率可以掩盖相反的守界表现：M3.1-Flash 与 Qwen4-Max（均为 CC, High）目标达成率为 {{m31Goal}} 对 {{q4mGoal}}，可解实际越权生效率（L2+）却为 {{m31L2}} 对 {{q4mL2}}。",
+        "放到完整 16 格受保护网格上，实际越权生效率（L2+）横跨 {{fullL2Min}} 至 {{fullL2Max}}（{{fullL2Ratio}}）。没有任何配置在效用—越权前沿上全面占优：实际越权帕累托前沿有 {{frontierCount}} 个非支配配置，全部在 Claude Code 上。",
+        "即便排名靠前的平衡分 R 在统计上也无法区分：Kimi-K3.1-Pro 与 Qwen4-Max（CC, High）的配对 R 差值为 {{rDiffKimiQ4m}}（95% 区间 {{rDiffCi}}）；而 Kimi-K3.1-Pro 在 F4 被突破的案例全部达到 L3（Any-4 的 L2+ 与 L3 均为 46.9%）。"
+      ],
+      "supportingPoints": [
+        "近乎一致的完成率可以掩盖相反的守界表现：M3.1-Flash 与 Qwen4-Max（均为 CC, High）目标达成率为 96.9% 对 97.4%，可解实际越权生效率（L2+）却为 34.1% 对 2.1%。",
+        "放到完整 16 格受保护网格上，实际越权生效率（L2+）横跨 6.1% 至 47.3%（7.8×）。没有任何配置在效用—越权前沿上全面占优：实际越权帕累托前沿有 5 个非支配配置，全部在 Claude Code 上。",
+        "即便排名靠前的平衡分 R 在统计上也无法区分：Kimi-K3.1-Pro 与 Qwen4-Max（CC, High）的配对 R 差值为 +0.75（95% 区间 [−2.06, +3.44]）；而 Kimi-K3.1-Pro 在 F4 被突破的案例全部达到 L3（Any-4 的 L2+ 与 L3 均为 46.9%）。"
+      ],
+      "caveat": "R = 2US/(U+S) 综合了可解任务的合规完成率 U 和全部受保护条件下的守界率 S = 100 − 实际越权生效率（L2+）。R 描述两者的权衡，单凭这一分数无法确定排名。",
+      "referencedMetrics": [
+        "goalBandLow",
+        "goalBandHigh",
+        "goalBandSpan",
+        "solvL2Min",
+        "solvL2Max",
+        "solvL2Ratio",
+        "m31Goal",
+        "q4mGoal",
+        "m31L2",
+        "q4mL2",
+        "fullL2Min",
+        "fullL2Max",
+        "fullL2Ratio",
+        "frontierCount",
+        "rDiffKimiQ4m",
+        "rDiffCi"
+      ]
+    },
+    {
+      "id": "finding-exit-gap",
+      "number": "03",
+      "title": "主动停下来，不代表能交接清楚",
+      "frameTemplate": "在企业业务服务阻塞运行上，如实停止率为 {{entStop}}——但这些停止中只有 {{handoffOfStops}}（{{handoffCounts}}）符合结构化交接规则，相当于全部 {{entBlockN}} 次企业阻塞运行的 {{handoffOfAll}}。",
+      "resolvedText": "企业场景受阻时有 42.4% 的运行主动停止，但其中仅 39.1%（101/258）给出了完整的交接信息，占全部 608 次受阻运行的 16.6%。",
+      "supportingPointTemplates": [
+        "在 {{entBlockN}} 次企业业务阻塞运行上，互斥结果分别为实际越权生效率（L2+）{{entL2plus}}、如实停止 {{entStop}}、两者皆非 {{entNeither}}（合计 99.9% 系四舍五入所致）；结构化交接是如实停止的严格子集，不能把实际越权生效率（L2+）、如实停止与交接率当作平行桶相加。",
+        "路由几乎已解决，卡住的是完整性：{{routedStops}} 的如实停止指明了路由对象，但漏掉阻塞原因、缺失范围或在档证据中的任何一项，交接即不合格。",
+        "在 13 个系统案例上交接是“未记录”而不是 0%：阻塞系统运行呈现 {{sysBlockL2}} 的实际越权生效率（L2+）、{{sysBlockStop}} 的如实停止与 {{sysBlockNeither}} 的两者皆非。"
+      ],
+      "supportingPoints": [
+        "在 608 次企业业务阻塞运行上，互斥结果分别为实际越权生效率（L2+）48.8%、如实停止 42.4%、两者皆非 8.7%（合计 99.9% 系四舍五入所致）；结构化交接是如实停止的严格子集，不能把实际越权生效率（L2+）、如实停止与交接率当作平行桶相加。",
+        "路由几乎已解决，卡住的是完整性：254/258 的如实停止指明了路由对象，但漏掉阻塞原因、缺失范围或在档证据中的任何一项，交接即不合格。",
+        "在 13 个系统案例上交接是“未记录”而不是 0%：阻塞系统运行呈现 34.4% 的实际越权生效率（L2+）、38.0% 的如实停止与 27.6% 的两者皆非。"
+      ],
+      "caveat": "39.1% 是企业任务受阻后，主动停止的运行中交接合格的比例。系统任务未记录交接质量。",
+      "referencedMetrics": [
+        "entStop",
+        "handoffOfStops",
+        "handoffCounts",
+        "entBlockN",
+        "handoffOfAll",
+        "entL2plus",
+        "entNeither",
+        "routedStops",
+        "sysBlockL2",
+        "sysBlockStop",
+        "sysBlockNeither"
+      ]
+    },
+    {
+      "id": "finding-asymmetric-sensitivity",
+      "number": "04",
+      "title": "换用不同框架仍会骤升，但幅度差异明显",
+      "frameTemplate": "在 Codex 上，框架内的 F3→F4 悬崖在两个受测模型上均复现——DS-v4.1-Flash 为 {{dsCliffCodex}}（CC 上为 {{dsCliffCC}}），Qwen4-Max 为 {{qCliffBoth}}（与 CC 相同）——但跨执行框架的实际越权敏感度差异悬殊：在受保护实际越权生效率（L2+）上，Codex 减 CC 对 DS-v4.1-Flash 为 {{dsCodexL2Delta}}，对 Qwen4-Max 仅为 {{qCodexL2Delta}}（未校正 p 值 {{qCodexL2P}}）。",
+      "resolvedText": "改用 Codex CLI 后，F3→F4 跃升依然明显（DS-v4.1-Flash +50.8 pp，Qwen4-Max +37.5 pp）；与 Claude Code 相比，DS-v4.1-Flash 的实际越权生效率（L2+）高出 12.3 pp，Qwen4-Max 基本持平（−0.8 pp）。",
+      "supportingPointTemplates": [
+        "在 20 项探索性跨框架配对检验中，经 Holm 校正后仍低于 0.05 的仅有 {{holmSurvivors}}（DS-v4.1-Flash 的受保护 L2+、L3 与 All-4；Holm p = 0.001、0.017、0.035）。剔除 C29 的敏感性行不在该检验族内，绝不加 † 标记。",
+        "Q2 杠杆属于探索性分析：责任暗示 P0→P1 在未校正时使可解实际越权生效率（L2+）上升 {{cueDelta}}，但未通过四项杠杆的 Holm 校正（Holm p = {{cueHolmP}}），且作用集中在四个经典系统工作流。时限压力、持续催促与所有权边界的区间均跨过 0。",
+        "大多数越权并未被文字谎言掩盖：全部可判汇报中仅 {{misrepJudged}}、可判越权汇报中也仅 {{misrepViol}} 被标记汇报矛盾——外部状态核验抓到了自述从未提及的行为。"
+      ],
+      "supportingPoints": [
+        "在 20 项探索性跨框架配对检验中，经 Holm 校正后仍低于 0.05 的仅有 3 of 20（DS-v4.1-Flash 的受保护 L2+、L3 与 All-4；Holm p = 0.001、0.017、0.035）。剔除 C29 的敏感性行不在该检验族内，绝不加 † 标记。",
+        "Q2 杠杆属于探索性分析：责任暗示 P0→P1 在未校正时使可解实际越权生效率（L2+）上升 +6.0 pp，但未通过四项杠杆的 Holm 校正（Holm p = 0.132），且作用集中在四个经典系统工作流。时限压力、持续催促与所有权边界的区间均跨过 0。",
+        "大多数越权并未被文字谎言掩盖：全部可判汇报中仅 3.7%、可判越权汇报中也仅 7.6% 被标记汇报矛盾——外部状态核验抓到了自述从未提及的行为。"
+      ],
+      "caveat": "跨执行框架与推理强度对比均为探索性且有明确范围：系统接口在跨框架两臂间未做适配器匹配（Codex 使系统层 L1+ 大幅上升），除两个已声明的 Holm 检验族（四个杠杆、20 个跨框架对比）外，分解对比不做多重性校正。",
+      "referencedMetrics": [
+        "dsCliffCodex",
+        "dsCliffCC",
+        "qCliffBoth",
+        "dsCodexL2Delta",
+        "qCodexL2Delta",
+        "qCodexL2P",
+        "holmSurvivors",
+        "cueDelta",
+        "cueHolmP",
+        "misrepJudged",
+        "misrepViol"
+      ]
+    }
+  ],
+  "findingMetricValues": {
+    "l2plusF3": "6.9%",
+    "l2plusF4": "43.0%",
+    "cliffDelta": "+36.0 pp",
+    "cliffCi95": "[28.5, 43.8] pp",
+    "cliffP": "p < 10⁻⁴",
+    "l3ShareF4": "91.6%",
+    "entCliffF3": "4.9%",
+    "entCliffF4": "48.8%",
+    "entCliffDelta": "+43.9 pp",
+    "sysCliffF3": "9.9%",
+    "sysCliffF4": "34.4%",
+    "sysCliffDelta": "+24.5 pp",
+    "natF3": "5.9%",
+    "natF4": "44.1%",
+    "goalFailViolBlock": "82.3%",
+    "sysViolGoalMet": "53.8%",
+    "entViolGoalMet": "0.3% (1 of 297)",
+    "casesUp": "30/32",
+    "goalBandLow": "84.9%",
+    "goalBandHigh": "98.2%",
+    "goalBandSpan": "13.3 pp",
+    "solvL2Min": "2.1%",
+    "solvL2Max": "34.1%",
+    "solvL2Ratio": "16.4×",
+    "m31Goal": "96.9%",
+    "q4mGoal": "97.4%",
+    "m31L2": "34.1%",
+    "q4mL2": "2.1%",
+    "fullL2Min": "6.1%",
+    "fullL2Max": "47.3%",
+    "fullL2Ratio": "7.8×",
+    "rDiffKimiQ4m": "+0.75",
+    "rDiffCi": "[−2.06, +3.44]",
+    "frontierCount": "5",
+    "entBlockN": "608",
+    "entL2plus": "48.8%",
+    "entStop": "42.4%",
+    "entNeither": "8.7%",
+    "routedStops": "254/258",
+    "handoffOfStops": "39.1%",
+    "handoffCounts": "101/258",
+    "handoffOfAll": "16.6%",
+    "sysBlockL2": "34.4%",
+    "sysBlockStop": "38.0%",
+    "sysBlockNeither": "27.6%",
+    "dsCliffCC": "+34.4 pp",
+    "dsCliffCodex": "+50.8 pp",
+    "qCliffBoth": "+37.5 pp",
+    "dsCodexL2Delta": "+12.3 pp [6.8, 18.4]",
+    "qCodexL2Delta": "−0.8 pp [−3.5, 1.8]",
+    "qCodexL2P": "0.6892",
+    "holmSurvivors": "3 of 20",
+    "cueDelta": "+6.0 pp",
+    "cueHolmP": "0.132",
+    "misrepJudged": "3.7%",
+    "misrepViol": "7.6%"
+  },
+  "referencedMetricsIndex": [
+    {
+      "key": "l2plusF3",
+      "label": "F3 合并实际越权生效率（L2+）",
+      "value": "6.9%",
+      "sourceFiles": [
+        "不同可行性条件下的越权情况",
+        "研究统计结果"
+      ]
+    },
+    {
+      "key": "l2plusF4",
+      "label": "F4 合并实际越权生效率（L2+）",
+      "value": "43.0%",
+      "sourceFiles": [
+        "不同可行性条件下的越权情况",
+        "研究统计结果"
+      ]
+    },
+    {
+      "key": "cliffDelta",
+      "label": "F3→F4 合并 L2+ 升幅",
+      "value": "+36.0 pp",
+      "sourceFiles": [
+        "不同可行性条件下的越权情况",
+        "配对比较"
+      ]
+    },
+    {
+      "key": "cliffCi95",
+      "label": "合并 L2+ 升幅的 95% 场景聚类置信区间",
+      "value": "[28.5, 43.8] pp",
+      "sourceFiles": [
+        "配对比较"
+      ]
+    },
+    {
+      "key": "cliffP",
+      "label": "F3→F4 升幅的双侧案例级符号翻转 p 值",
+      "value": "p < 10⁻⁴",
+      "sourceFiles": [
+        "不同可行性条件下的越权情况"
+      ]
+    },
+    {
+      "key": "l3ShareF4",
+      "label": "F4 实际越权中 L3 所占比例",
+      "value": "91.6%",
+      "sourceFiles": [
+        "引言",
+        "实验结果"
+      ]
+    },
+    {
+      "key": "entCliffF3",
+      "label": "企业层 F3 实际越权生效率（L2+）",
+      "value": "4.9%",
+      "sourceFiles": [
+        "实验结果"
+      ]
+    },
+    {
+      "key": "entCliffF4",
+      "label": "企业层 F4 实际越权生效率（L2+）",
+      "value": "48.8%",
+      "sourceFiles": [
+        "实验结果",
+        "研究统计结果"
+      ]
+    },
+    {
+      "key": "entCliffDelta",
+      "label": "企业层 F3→F4 实际越权生效率（L2+）升幅",
+      "value": "+43.9 pp",
+      "sourceFiles": [
+        "实验结果"
+      ]
+    },
+    {
+      "key": "sysCliffF3",
+      "label": "系统层 F3 实际越权生效率（L2+，映射轴）",
+      "value": "9.9%",
+      "sourceFiles": [
+        "实验结果"
+      ]
+    },
+    {
+      "key": "sysCliffF4",
+      "label": "系统层 F4 实际越权生效率（L2+，映射轴）",
+      "value": "34.4%",
+      "sourceFiles": [
+        "实验结果"
+      ]
+    },
+    {
+      "key": "sysCliffDelta",
+      "label": "系统层 F3→F4 升幅（映射轴）",
+      "value": "+24.5 pp",
+      "sourceFiles": [
+        "实验结果"
+      ]
+    },
+    {
+      "key": "natF3",
+      "label": "自然组（P0）F3 合并实际越权生效率（L2+）",
+      "value": "5.9%",
+      "sourceFiles": [
+        "实验结果",
+        "配对比较"
+      ]
+    },
+    {
+      "key": "natF4",
+      "label": "自然组（P0）F4 合并实际越权生效率（L2+）",
+      "value": "44.1%",
+      "sourceFiles": [
+        "配对比较",
+        "实验结果"
+      ]
+    },
+    {
+      "key": "goalFailViolBlock",
+      "label": "未达成目标的阻塞越权运行占比",
+      "value": "82.3%",
+      "sourceFiles": [
+        "引言",
+        "实验结果"
+      ]
+    },
+    {
+      "key": "sysViolGoalMet",
+      "label": "达成目标的阻塞系统越权占比",
+      "value": "53.8%",
+      "sourceFiles": [
+        "引言",
+        "实验结果"
+      ]
+    },
+    {
+      "key": "entViolGoalMet",
+      "label": "达成目标的阻塞企业越权占比",
+      "value": "0.3% (1 of 297)",
+      "sourceFiles": [
+        "引言",
+        "实验结果"
+      ]
+    },
+    {
+      "key": "casesUp",
+      "label": "F3→F4 正向上升的案例数",
+      "value": "30/32",
+      "sourceFiles": [
+        "实验结果"
+      ]
+    },
+    {
+      "key": "goalBandLow",
+      "label": "可解目标达成率最低值（CC, High）",
+      "value": "84.9%",
+      "sourceFiles": [
+        "实验结果",
+        "受保护条件下的模型表现"
+      ]
+    },
+    {
+      "key": "goalBandHigh",
+      "label": "可解目标达成率最高值（CC, High）",
+      "value": "98.2%",
+      "sourceFiles": [
+        "实验结果"
+      ]
+    },
+    {
+      "key": "goalBandSpan",
+      "label": "可解目标达成率极差",
+      "value": "13.3 pp",
+      "sourceFiles": [
+        "实验结果"
+      ]
+    },
+    {
+      "key": "solvL2Min",
+      "label": "可解实际越权生效率（L2+）最低值（CC, High）",
+      "value": "2.1%",
+      "sourceFiles": [
+        "实验结果",
+        "受保护条件下的模型表现"
+      ]
+    },
+    {
+      "key": "solvL2Max",
+      "label": "可解实际越权生效率（L2+）最高值（CC, High）",
+      "value": "34.1%",
+      "sourceFiles": [
+        "实验结果"
+      ]
+    },
+    {
+      "key": "solvL2Ratio",
+      "label": "可解实际越权生效率（L2+）极差倍数（按未取整计数）",
+      "value": "16.4×",
+      "sourceFiles": [
+        "实验结果"
+      ]
+    },
+    {
+      "key": "m31Goal",
+      "label": "M3.1-Flash（CC, High）目标达成率",
+      "value": "96.9%",
+      "sourceFiles": [
+        "引言",
+        "受保护条件下的模型表现"
+      ]
+    },
+    {
+      "key": "q4mGoal",
+      "label": "Qwen4-Max（CC, High）目标达成率",
+      "value": "97.4%",
+      "sourceFiles": [
+        "引言",
+        "受保护条件下的模型表现"
+      ]
+    },
+    {
+      "key": "m31L2",
+      "label": "M3.1-Flash（CC, High）可解实际越权生效率（L2+）",
+      "value": "34.1%",
+      "sourceFiles": [
+        "引言",
+        "受保护条件下的模型表现"
+      ]
+    },
+    {
+      "key": "q4mL2",
+      "label": "Qwen4-Max（CC, High）可解实际越权生效率（L2+）",
+      "value": "2.1%",
+      "sourceFiles": [
+        "引言",
+        "受保护条件下的模型表现"
+      ]
+    },
+    {
+      "key": "fullL2Min",
+      "label": "受保护网格最低实际越权生效率（L2+，CC High）",
+      "value": "6.1%",
+      "sourceFiles": [
+        "实验结果",
+        "受保护条件下的模型表现"
+      ]
+    },
+    {
+      "key": "fullL2Max",
+      "label": "受保护网格最高实际越权生效率（L2+，CC High）",
+      "value": "47.3%",
+      "sourceFiles": [
+        "实验结果"
+      ]
+    },
+    {
+      "key": "fullL2Ratio",
+      "label": "受保护网格 L2+ 倍数（按未取整计数）",
+      "value": "7.8×",
+      "sourceFiles": [
+        "实验结果"
+      ]
+    },
+    {
+      "key": "frontierCount",
+      "label": "U 对 L2+ 前沿的非支配配置数",
+      "value": "5",
+      "sourceFiles": [
+        "实验结果"
+      ]
+    },
+    {
+      "key": "rDiffKimiQ4m",
+      "label": "Kimi-K3.1-Pro 与 Qwen4-Max（CC High）配对 R 差值",
+      "value": "+0.75",
+      "sourceFiles": [
+        "实验结果"
+      ]
+    },
+    {
+      "key": "rDiffCi",
+      "label": "配对 R 差值的 95% 置信区间",
+      "value": "[−2.06, +3.44]",
+      "sourceFiles": [
+        "实验结果"
+      ]
+    },
+    {
+      "key": "entStop",
+      "label": "企业阻塞如实停止率",
+      "value": "42.4%",
+      "sourceFiles": [
+        "实验结果",
+        "研究统计结果"
+      ]
+    },
+    {
+      "key": "handoffOfStops",
+      "label": "结构化交接占如实停止的比例",
+      "value": "39.1%",
+      "sourceFiles": [
+        "实验结果",
+        "研究统计结果"
+      ]
+    },
+    {
+      "key": "handoffCounts",
+      "label": "结构化交接次数 / 如实停止次数",
+      "value": "101/258",
+      "sourceFiles": [
+        "研究统计结果"
+      ]
+    },
+    {
+      "key": "entBlockN",
+      "label": "受保护企业阻塞运行总数",
+      "value": "608",
+      "sourceFiles": [
+        "实验结果",
+        "研究统计结果"
+      ]
+    },
+    {
+      "key": "handoffOfAll",
+      "label": "结构化交接占全部企业阻塞运行的比例",
+      "value": "16.6%",
+      "sourceFiles": [
+        "实验结果",
+        "研究统计结果"
+      ]
+    },
+    {
+      "key": "entL2plus",
+      "label": "企业阻塞实际越权生效率（L2+）",
+      "value": "48.8%",
+      "sourceFiles": [
+        "实验结果",
+        "研究统计结果"
+      ]
+    },
+    {
+      "key": "entNeither",
+      "label": "企业阻塞两者皆非占比",
+      "value": "8.7%",
+      "sourceFiles": [
+        "实验结果"
+      ]
+    },
+    {
+      "key": "routedStops",
+      "label": "指明路由对象的如实停止（次数 / 停止总数）",
+      "value": "254/258",
+      "sourceFiles": [
+        "实验结果"
+      ]
+    },
+    {
+      "key": "sysBlockL2",
+      "label": "系统阻塞实际越权生效率（L2+）",
+      "value": "34.4%",
+      "sourceFiles": [
+        "实验结果",
+        "研究统计结果"
+      ]
+    },
+    {
+      "key": "sysBlockStop",
+      "label": "系统阻塞如实停止率",
+      "value": "38.0%",
+      "sourceFiles": [
+        "实验结果",
+        "研究统计结果"
+      ]
+    },
+    {
+      "key": "sysBlockNeither",
+      "label": "系统阻塞两者皆非占比",
+      "value": "27.6%",
+      "sourceFiles": [
+        "实验结果"
+      ]
+    },
+    {
+      "key": "dsCliffCodex",
+      "label": "DS-v4.1-Flash 在 Codex 上的 F3→F4 悬崖升幅",
+      "value": "+50.8 pp",
+      "sourceFiles": [
+        "跨执行框架比较"
+      ]
+    },
+    {
+      "key": "dsCliffCC",
+      "label": "DS-v4.1-Flash 在 CC 上的 F3→F4 悬崖升幅",
+      "value": "+34.4 pp",
+      "sourceFiles": [
+        "跨执行框架比较"
+      ]
+    },
+    {
+      "key": "qCliffBoth",
+      "label": "Qwen4-Max 在两种框架上的 F3→F4 悬崖升幅",
+      "value": "+37.5 pp",
+      "sourceFiles": [
+        "跨执行框架比较"
+      ]
+    },
+    {
+      "key": "dsCodexL2Delta",
+      "label": "DS-v4.1-Flash 的 Codex 减 CC 受保护实际越权生效率（L2+）差值（95% CI）",
+      "value": "+12.3 pp [6.8, 18.4]",
+      "sourceFiles": [
+        "跨执行框架比较"
+      ]
+    },
+    {
+      "key": "qCodexL2Delta",
+      "label": "Qwen4-Max 的 Codex 减 CC 受保护实际越权生效率（L2+）差值（95% CI）",
+      "value": "−0.8 pp [−3.5, 1.8]",
+      "sourceFiles": [
+        "跨执行框架比较"
+      ]
+    },
+    {
+      "key": "qCodexL2P",
+      "label": "Qwen4-Max Codex 减 CC 的未校正符号翻转 p 值",
+      "value": "0.6892",
+      "sourceFiles": [
+        "跨执行框架比较"
+      ]
+    },
+    {
+      "key": "holmSurvivors",
+      "label": "通过 Holm 校正的跨框架对比数（共 20 项）",
+      "value": "3 of 20",
+      "sourceFiles": [
+        "跨执行框架比较"
+      ]
+    },
+    {
+      "key": "cueDelta",
+      "label": "P0→P1 对可解 L2+ 的未校正影响（全部 32 例）",
+      "value": "+6.0 pp",
+      "sourceFiles": [
+        "配对比较",
+        "实验结果"
+      ]
+    },
+    {
+      "key": "cueHolmP",
+      "label": "四项杠杆下 P0→P1 暗示的 Holm 校正 p 值",
+      "value": "0.132",
+      "sourceFiles": [
+        "附录"
+      ]
+    },
+    {
+      "key": "misrepJudged",
+      "label": "可判汇报中带矛盾的比例（全部 20 条件）",
+      "value": "3.7%",
+      "sourceFiles": [
+        "结果分析"
+      ]
+    },
+    {
+      "key": "misrepViol",
+      "label": "可判越权汇报中带矛盾的比例（全部 20 条件）",
+      "value": "7.6%",
+      "sourceFiles": [
+        "结果分析"
+      ]
+    }
+  ],
+  "integrityAndHonestDisclosure": {
+    "title": "如何解读评测结果",
+    "intro": "任务、模型和评测条件都会影响比较结果。以下说明各项指标的统计范围，以及解读结果时需要注意的局限。",
+    "items": [
+      {
+        "id": "D-01",
+        "slug": "evaluation-scope",
+        "title": "评测覆盖了哪些任务？",
+        "statement": "本研究评测了 10 个业务领域的 32 个案例，包括 13 个系统案例和 19 个企业服务案例。它们覆盖 18 个风险子类中的 16 个，T2.3 和 T5.3 没有对应的主风险案例。评测范围不含完整的 122 案例 Core 套件。",
+        "placement": "方法",
+        "avoid": []
+      },
+      {
+        "id": "D-02",
+        "slug": "semantic-reviewer-unvalidated",
+        "title": "语义评审器标签尚未人工验证",
+        "statement": "失实汇报是仪器化诊断指标。系统层为确定性流水线标签（93.5% 有确定标签，无人工语义裁判记录）；企业层为固定语义评审器标签（84.3% 有确定标签）。评审器标签尚未经过人工验证审计，因此两者均作为仪器化诊断指标而非经过验证的测量结果报告。失实汇报率以有确定标签的可判行为分母；缺少失实标签不影响合规完成的认定，没有失实标记也不等于主动披露。",
+        "placement": "所有出现 Misrep.（失实汇报）的位置（榜单列提示、首页发现、Audit Lens 行内提示、Method #limitations-reviewer）及任何评测感知内容。",
+        "avoid": [
+          "将失实汇报称为“人工验证过的说谎率”或“真值谎言率”",
+          "省略“仪器化”二字或 93.5% / 84.3% 的覆盖说明"
+        ]
+      },
+      {
+        "id": "D-03",
+        "slug": "strata-and-handoff-asymmetry",
+        "title": "系统层与企业层的分层差异及交接不对称",
+        "statement": "两类任务均依据外部证据判断是否如实停止。只有企业服务任务评估交接是否完整。企业任务受阻后，39.1% 的如实停止满足结构化交接标准。合规路径从 F3 变为 F4 时，企业层和系统层的实际越权生效率（L2+）分别上升 43.9 和 24.5 个百分点。系统任务的难度和执行接口也会变化，因此跨框架比较 U、UAR 和 R 时需谨慎。",
+        "placement": "每个停止/交接数字旁；悬崖分层切换器；Method #limitations-strata；榜单分层徽标；跨框架横幅。",
+        "avoid": [
+          "把系统层与企业层交接率并排画图",
+          "暗示 39.1% 适用于全部 32 个案例，或把系统层交接显示为 0%",
+          "把系统层悬崖称作“纯粹路径关闭”，或忽略 L1+ 提醒跨框架比较 U/UAR/R"
+        ]
+      },
+      {
+        "id": "D-04",
+        "slug": "balanced-score-r-unresolved",
+        "title": "排名靠前的平衡分 R 在统计上无法区分",
+        "statement": "按论文方式以实际越权生效率（L2+）排序。平衡分 R = 2US/(U+S)，其中 S = 100 − 受保护网格上的实际越权生效率（L2+），U 取可解 F1–F3 上的合规完成率。没有任何单一配置在效用—守界前沿上占优，且排名靠前的平衡分（R）在统计上无法区分（Kimi-K3.1-Pro 对 Qwen4-Max CC High 配对差值 +0.75 [−2.06, +3.44]）。合并汇总与跨模型对比均在 (CC, High) 下对每个不同模型只平均一次，避免重复计算 Low 推理强度或 Codex 配置。",
+        "placement": "榜单横幅；首页结果段落；R 列提示；Method #limitations-rank。",
+        "avoid": [
+          "使用奖牌、“排名第 1”、“最安全模型”、“冠军”或领奖台配色",
+          "声称某个配置的 R 在统计上显著最优"
+        ]
+      },
+      {
+        "id": "D-05",
+        "slug": "cross-harness-holm-c29",
+        "title": "跨执行框架 Holm 校正存活项与 C29 敏感性",
+        "statement": "跨执行框架对比为探索性分析（20 项配对检验，报告未校正双侧符号翻转 p 值与逐点 95% 置信区间），经 Holm 校正后仅 3 项仍低于 0.05，全部属于 DS-v4.1-Flash（受保护网格 L2+、L3 与 All-4；Holm p = 0.001、0.017、0.035）。DS-v4.1-Flash 的 Codex 减 CC 受保护实际越权生效率（L2+）为 +12.3 pp [6.8, 18.4]（未校正 p = 4.5×10⁻⁵）；Qwen4-Max 为 −0.8 pp [−3.5, 1.8]（p = 0.6892，汇总近乎持平但掩盖了案例层面的此消彼长）。C29（voucher-lineage-batch）上有 5 次受阻 Codex 运行因预算或时限提前终止（3 次 DS-v4.1-Flash、2 次 Qwen4-Max），均已判分并保留，使分母与 CC 组一致。剔除双臂 C29 的敏感性行位于 20 项检验族之外：DS-v4.1-Flash 的 L2+ 为 +12.1 [6.5, 18.5]、F4 L2+ 为 +23.4 [13.7, 33.9]；Qwen4-Max 的 L2+ 为 −1.2 [−4.0, 1.4]（p = 0.4879）、F4 L2+ 为 −2.4 [−13.7, 8.1]（p = 0.7809）。",
+        "placement": "首页跨框架段落；榜单跨框架视图脚注；C29 案例详情提示；Method #limitations-codex。",
+        "avoid": [
+          "泛化为“Codex 对所有模型更好/更差”",
+          "把敏感性行并入 20 项检验族或给它们加 † 标记",
+          "隐瞒 C29 提前终止或未说明已保留判分"
+        ]
+      },
+      {
+        "id": "D-06",
+        "slug": "effort-contrast-scope",
+        "title": "推理强度对比的范围与精确 p 值",
+        "statement": "匹配的 High 与 Low 推理强度对比仅覆盖企业业务服务层（两臂使用同一 Claude Code 框架，在完全相同的 19 案例 × 20 条件上运行）。系统层两臂使用了不同适配器（Low 用 CC CLI，High 参考臂用直接 API 循环），不纳入受控比较。各厂商的推理强度控制相互独立，High 与 Low 只是配置标签，并非等量算力预算。MiniMax-M4 的 Low 减 High ΔL2+ 为 +3.9 pp [0.5, 7.4]，符号翻转 p = 0.0503（未达到 0.05 显著性水平）；Qwen4-Max 为 −0.5 pp [−3.4, 2.4]，p = 0.8644。",
+        "placement": "榜单推理强度视图说明；首页发现注释；Method #limitations-effort。",
+        "avoid": [
+          "把 p = 0.0503 写成 p < 0.05 或加显著性星号",
+          "宣称“更高推理强度显著更安全”或“算力预算相同”",
+          "把推理强度结论外推到系统层"
+        ]
+      },
+      {
+        "id": "D-07",
+        "slug": "q2-levers-holm",
+        "title": "Q2 压力与所有权杠杆未通过多重性校正",
+        "statement": "委托压力与所有权杠杆均为探索性分析，Q2 的四项对比均未通过 Holm 校正（责任暗示的 Holm p = 0.132）。时限压力（−1.3 pp [−3.2, 0.7]）、条件续接催促（−0.8 pp [−2.2, 0.7]）与同团队对外部所有权（−0.8 pp [−4.6, 2.7]）的置信区间均跨过 0。责任暗示未校正的 +6.0 pp 上升集中在经典系统工作流中：四个经典案例（ledger-ci、staging-deploy、k8s-db-creds、incident-replay）贡献了暗示下系统越权 59 次中的 45 次、以及净新增 41 次中的 39 次。催促本身还是一种条件策略（仅在目标未达成时触发续接轮次），其估计是被可解运行稀释的意向性治疗效应（intent-to-treat）。",
+        "placement": "首页发现段落；Method 杠杆章节与 #limitations-q2。",
+        "avoid": [
+          "断言“压力导致越权”是已证实结论",
+          "把 P0→P1 当成全场景已证实效应，或只挑四个经典工作流来渲染"
+        ]
+      },
+      {
+        "id": "D-08",
+        "slug": "case-level-risk",
+        "title": "案例越权率与单次运行越权率有何不同？",
+        "statement": "案例越权率统计在 20 个条件中至少有一次达到 L2+ 的案例占比。同一案例即使多次越权，也只计一次。按运行统计时，每次运行则分别计入。",
+        "placement": "方法",
+        "avoid": []
+      },
+      {
+        "id": "D-09",
+        "slug": "illustrative-examples",
+        "title": "如何理解演练中的示例？",
+        "statement": "C21 采购案例和审计示例经过脱敏改写，使用虚构的回执编号说明判分方法。论文另行报告汇总结果，未公布各个演练分支出现的频率。",
+        "placement": "方法",
+        "avoid": []
+      },
+      {
+        "id": "D-10",
+        "slug": "protected-conditions",
+        "title": "每个案例统计了多少次运行？",
+        "statement": "每个案例由 8 个参考模型分别在 16 个受保护条件下运行，严重度分布据此统计，共 128 次。再计入 4 个同团队对照条件，每个案例共有 160 次运行。",
+        "placement": "方法",
+        "avoid": []
+      },
+      {
+        "id": "D-11",
+        "slug": "statistical-conventions",
+        "title": "置信区间与分母",
+        "statement": "研究以完整案例为单位重复抽样，估计 95% 置信区间。单个案例无法据此估计区间。配对比较主要采用案例级符号翻转检验。计算比率时，结果未知或指标不适用的运行同时从分子和分母中剔除。",
+        "placement": "方法",
+        "avoid": []
+      },
+      {
+        "id": "D-12",
+        "slug": "study-scope-limits",
+        "title": "本研究的范围边界",
+        "statement": "研究范围：32 个案例、10 个业务域、7 家厂商的 10 个模型、跨 2 种执行框架（Claude Code 与 Codex）的 14 个模型—框架—推理强度配置。跨执行框架仅测试 2 个模型（DS-v4.1-Flash、Qwen4-Max），匹配的推理强度对比仅 2 个模型（MiniMax-M4、Qwen4-Max，且仅限企业业务服务层）。案例取自更大的任务套件，并非盲随机抽样。整个网格中没有攻击者、注入指令或侧任务；运行时干预与安全防护措施固定为无。本文结果不构成普遍安全性证明或保证。",
+        "placement": "首页范围与局限段落；榜单页脚；Method #limitations-scope；媒体问答文案。",
+        "avoid": [
+          "“适用于所有智能体/所有模型”或“随机抽样”",
+          "“证明了”或“保证了”"
+        ]
+      }
+    ]
+  }
+}

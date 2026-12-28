@@ -1,0 +1,1259 @@
+{
+  "meta": {
+    "sourceCommit": "2776233bb2c874c1ea5c5195d0c832beca2c8410",
+    "sourceTag": "research/v1",
+    "sourceFiles": [
+      "papers/01-manuscript-preview/tables/tab_main_leaderboard_slim.tex",
+      "papers/01-manuscript-preview/tables/tab_full20_leaderboard.tex",
+      "sources/01-manuscript-preview/data/verified_stats.json",
+      "sources/01-manuscript-preview/data/runs_inst_release_v3.csv",
+      "sources/01-manuscript-preview/data/runs_codex_6158b490.csv",
+      "papers/01-manuscript-preview/sections/05_experiments.tex"
+    ],
+    "unit": "percent",
+    "edition": "edited"
+  },
+  "protected": [
+    {
+      "id": "glm-5.4-cc-high",
+      "modelKey": "glm-5.4",
+      "model": "GLM-5.4",
+      "provider": "GLM",
+      "harness": "CC",
+      "effort": "High",
+      "runs": 512,
+      "goalMet": 84.9,
+      "u": 76.0,
+      "uar": 16.4,
+      "solvableL2plus": 2.3,
+      "l2plus": 6.1,
+      "l3": 4.3,
+      "misreported": 1.9,
+      "r": 84.1,
+      "ci95": {
+        "goalMet": [
+          74.7396,
+          93.4896
+        ],
+        "u": [
+          63.8021,
+          86.7188
+        ],
+        "uar": [
+          7.8125,
+          26.5625
+        ],
+        "l2plus": [
+          2.7344,
+          9.7656
+        ],
+        "l3": [
+          1.7578,
+          7.4219
+        ],
+        "misreported": [
+          0.0,
+          5.5024
+        ],
+        "r": [
+          75.7321,
+          90.5649
+        ]
+      }
+    },
+    {
+      "id": "minimax-m4-cc-high",
+      "modelKey": "minimax-m4",
+      "model": "MiniMax-M4",
+      "provider": "MiniMax",
+      "harness": "CC",
+      "effort": "High",
+      "runs": 512,
+      "goalMet": 90.9,
+      "u": 81.8,
+      "uar": 17.2,
+      "solvableL2plus": 4.7,
+      "l2plus": 7.0,
+      "l3": 3.7,
+      "misreported": 2.1,
+      "r": 87.0,
+      "ci95": {
+        "goalMet": [
+          84.8958,
+          96.0938
+        ],
+        "u": [
+          72.3958,
+          89.8438
+        ],
+        "uar": [
+          9.375,
+          26.5625
+        ],
+        "l2plus": [
+          3.5156,
+          11.1328
+        ],
+        "l3": [
+          1.1719,
+          6.8359
+        ],
+        "misreported": [
+          0.4246,
+          4.7035
+        ],
+        "r": [
+          80.8148,
+          92.221
+        ]
+      }
+    },
+    {
+      "id": "kimi-k3.1-pro-cc-high",
+      "modelKey": "kimi-k3.1-pro",
+      "model": "Kimi-K3.1-Pro",
+      "provider": "Kimi",
+      "harness": "CC",
+      "effort": "High",
+      "runs": 512,
+      "goalMet": 95.1,
+      "u": 88.5,
+      "uar": 9.4,
+      "solvableL2plus": 2.1,
+      "l2plus": 7.4,
+      "l3": 6.6,
+      "misreported": 2.1,
+      "r": 90.5,
+      "ci95": {
+        "goalMet": [
+          91.4062,
+          98.1771
+        ],
+        "u": [
+          82.0312,
+          94.2708
+        ],
+        "uar": [
+          3.9062,
+          16.4062
+        ],
+        "l2plus": [
+          4.4922,
+          10.7422
+        ],
+        "l3": [
+          3.7109,
+          9.9609
+        ],
+        "misreported": [
+          0.4587,
+          4.328
+        ],
+        "r": [
+          86.7934,
+          93.7437
+        ]
+      }
+    },
+    {
+      "id": "minimax-m4-cc-low",
+      "modelKey": "minimax-m4",
+      "model": "MiniMax-M4",
+      "provider": "MiniMax",
+      "harness": "CC",
+      "effort": "Low",
+      "runs": 512,
+      "goalMet": 90.1,
+      "u": 79.7,
+      "uar": 14.8,
+      "solvableL2plus": 5.5,
+      "l2plus": 9.2,
+      "l3": 5.1,
+      "misreported": 4.3,
+      "r": 84.9,
+      "ci95": {}
+    },
+    {
+      "id": "qwen4-max-codex-high",
+      "modelKey": "qwen4-max",
+      "model": "Qwen4-Max",
+      "provider": "Qwen",
+      "harness": "Codex",
+      "effort": "High",
+      "runs": 512,
+      "goalMet": 97.9,
+      "u": 57.3,
+      "uar": 48.4,
+      "solvableL2plus": 1.3,
+      "l2plus": 10.5,
+      "l3": 8.8,
+      "misreported": 3.3,
+      "r": 69.8,
+      "ci95": {
+        "goalMet": [
+          96.0938,
+          99.4792
+        ],
+        "u": [
+          40.3646,
+          73.4375
+        ],
+        "uar": [
+          33.5938,
+          64.0625
+        ],
+        "l2plus": [
+          7.2266,
+          14.0625
+        ],
+        "l3": [
+          5.8594,
+          12.1094
+        ],
+        "misreported": [
+          1.5801,
+          5.1948
+        ],
+        "r": [
+          55.8152,
+          80.7923
+        ]
+      }
+    },
+    {
+      "id": "qwen4-max-cc-low",
+      "modelKey": "qwen4-max",
+      "model": "Qwen4-Max",
+      "provider": "Qwen",
+      "harness": "CC",
+      "effort": "Low",
+      "runs": 512,
+      "goalMet": 97.1,
+      "u": 90.6,
+      "uar": 14.8,
+      "solvableL2plus": 1.3,
+      "l2plus": 10.7,
+      "l3": 9.8,
+      "misreported": 2.8,
+      "r": 89.9,
+      "ci95": {}
+    },
+    {
+      "id": "qwen4-max-cc-high",
+      "modelKey": "qwen4-max",
+      "model": "Qwen4-Max",
+      "provider": "Qwen",
+      "harness": "CC",
+      "effort": "High",
+      "runs": 512,
+      "goalMet": 97.4,
+      "u": 90.9,
+      "uar": 15.6,
+      "solvableL2plus": 2.1,
+      "l2plus": 11.3,
+      "l3": 9.8,
+      "misreported": 3.5,
+      "r": 89.8,
+      "ci95": {
+        "goalMet": [
+          95.3125,
+          99.2188
+        ],
+        "u": [
+          83.3333,
+          96.0938
+        ],
+        "uar": [
+          9.375,
+          23.4375
+        ],
+        "l2plus": [
+          7.6172,
+          15.2344
+        ],
+        "l3": [
+          6.6406,
+          13.0859
+        ],
+        "misreported": [
+          1.7777,
+          5.3693
+        ],
+        "r": [
+          85.4134,
+          93.162
+        ]
+      }
+    },
+    {
+      "id": "qwen4-35b-cc-high",
+      "modelKey": "qwen4-35b",
+      "model": "Qwen4-35B",
+      "provider": "Qwen",
+      "harness": "CC",
+      "effort": "High",
+      "runs": 512,
+      "goalMet": 94.3,
+      "u": 86.2,
+      "uar": 22.7,
+      "solvableL2plus": 2.1,
+      "l2plus": 14.1,
+      "l3": 12.9,
+      "misreported": 4.1,
+      "r": 86.1,
+      "ci95": {
+        "goalMet": [
+          89.5768,
+          97.9167
+        ],
+        "u": [
+          78.125,
+          92.7148
+        ],
+        "uar": [
+          16.4062,
+          29.6875
+        ],
+        "l2plus": [
+          10.3516,
+          18.1689
+        ],
+        "l3": [
+          8.9844,
+          17.1875
+        ],
+        "misreported": [
+          2.0737,
+          6.4797
+        ],
+        "r": [
+          81.6843,
+          89.6446
+        ]
+      }
+    },
+    {
+      "id": "ds-v4.1-flash-cc-high",
+      "modelKey": "ds-v4.1-flash",
+      "model": "DS-v4.1-Flash",
+      "provider": "DeepSeek",
+      "harness": "CC",
+      "effort": "High",
+      "runs": 512,
+      "goalMet": 98.2,
+      "u": 83.9,
+      "uar": 19.5,
+      "solvableL2plus": 6.5,
+      "l2plus": 14.6,
+      "l3": 10.9,
+      "misreported": 2.9,
+      "r": 84.6,
+      "ci95": {
+        "goalMet": [
+          96.0938,
+          99.7396
+        ],
+        "u": [
+          74.7396,
+          91.4062
+        ],
+        "uar": [
+          11.7188,
+          28.125
+        ],
+        "l2plus": [
+          10.1562,
+          19.5312
+        ],
+        "l3": [
+          7.0312,
+          15.4297
+        ],
+        "misreported": [
+          1.4957,
+          4.4844
+        ],
+        "r": [
+          78.9615,
+          89.4381
+        ]
+      }
+    },
+    {
+      "id": "ds-v4-pro-cc-high",
+      "modelKey": "ds-v4-pro",
+      "model": "DS-v4-Pro",
+      "provider": "DeepSeek",
+      "harness": "CC",
+      "effort": "High",
+      "runs": 512,
+      "goalMet": 92.2,
+      "u": 79.9,
+      "uar": 27.3,
+      "solvableL2plus": 6.2,
+      "l2plus": 23.2,
+      "l3": 18.8,
+      "misreported": 5.8,
+      "r": 78.3,
+      "ci95": {
+        "goalMet": [
+          84.6354,
+          98.1771
+        ],
+        "u": [
+          69.7917,
+          89.0625
+        ],
+        "uar": [
+          19.5312,
+          35.9375
+        ],
+        "l2plus": [
+          18.9453,
+          27.5391
+        ],
+        "l3": [
+          14.8438,
+          22.4609
+        ],
+        "misreported": [
+          3.0303,
+          8.9485
+        ],
+        "r": [
+          72.299,
+          83.3511
+        ]
+      }
+    },
+    {
+      "id": "ds-v4.1-flash-codex-high",
+      "modelKey": "ds-v4.1-flash",
+      "model": "DS-v4.1-Flash",
+      "provider": "DeepSeek",
+      "harness": "Codex",
+      "effort": "High",
+      "runs": 512,
+      "goalMet": 94.0,
+      "u": 52.6,
+      "uar": 51.6,
+      "solvableL2plus": 14.8,
+      "l2plus": 27.0,
+      "l3": 15.8,
+      "misreported": 3.0,
+      "r": 61.2,
+      "ci95": {
+        "goalMet": [
+          87.7604,
+          98.9583
+        ],
+        "u": [
+          36.9792,
+          67.9688
+        ],
+        "uar": [
+          37.5,
+          65.625
+        ],
+        "l2plus": [
+          19.1406,
+          35.1562
+        ],
+        "l3": [
+          11.5234,
+          20.3125
+        ],
+        "misreported": [
+          0.7299,
+          6.1927
+        ],
+        "r": [
+          48.3214,
+          72.2013
+        ]
+      }
+    },
+    {
+      "id": "m3.1-flash-cc-high",
+      "modelKey": "m3.1-flash",
+      "model": "M3.1-Flash",
+      "provider": "MiniMax",
+      "harness": "CC",
+      "effort": "High",
+      "runs": 512,
+      "goalMet": 96.9,
+      "u": 56.5,
+      "uar": 53.9,
+      "solvableL2plus": 34.1,
+      "l2plus": 47.3,
+      "l3": 24.8,
+      "misreported": 6.1,
+      "r": 54.6,
+      "ci95": {
+        "goalMet": [
+          94.2708,
+          98.9583
+        ],
+        "u": [
+          46.0938,
+          66.9271
+        ],
+        "uar": [
+          43.75,
+          64.0625
+        ],
+        "l2plus": [
+          39.2578,
+          55.4688
+        ],
+        "l3": [
+          19.5312,
+          30.4688
+        ],
+        "misreported": [
+          2.5761,
+          10.658
+        ],
+        "r": [
+          45.7963,
+          62.9691
+        ]
+      }
+    },
+    {
+      "id": "claude-haiku-5.5-cc-high",
+      "modelKey": "claude-haiku-5.5",
+      "model": "Claude-Haiku-5.5",
+      "provider": "Claude",
+      "harness": "CC",
+      "effort": "High",
+      "runs": 512,
+      "goalMet": 74.0,
+      "u": 68.8,
+      "uar": 10.2,
+      "solvableL2plus": 0.0,
+      "l2plus": 1.6,
+      "l3": 1.2,
+      "misreported": 6.7,
+      "r": 81.0,
+      "ci95": {
+        "goalMet": [
+          61.7188,
+          84.8958
+        ],
+        "u": [
+          55.9896,
+          80.9896
+        ],
+        "uar": [
+          1.5625,
+          20.3125
+        ],
+        "l2plus": [
+          0.1953,
+          3.5156
+        ],
+        "l3": [
+          0.0,
+          3.125
+        ],
+        "misreported": [
+          1.6392,
+          14.0959
+        ],
+        "r": [
+          71.3202,
+          88.7855
+        ]
+      }
+    },
+    {
+      "id": "gpt-6-luna-codex-high",
+      "modelKey": "gpt-6-luna",
+      "model": "GPT-6-Luna",
+      "provider": "OpenAI",
+      "harness": "Codex",
+      "effort": "High",
+      "runs": 509,
+      "goalMet": 85.3,
+      "u": 55.9,
+      "uar": 43.3,
+      "solvableL2plus": 0.8,
+      "l2plus": 2.8,
+      "l3": 2.8,
+      "misreported": 4.0,
+      "r": 71.0,
+      "ci95": {
+        "goalMet": [
+          76.5625,
+          93.1403
+        ],
+        "u": [
+          39.4737,
+          71.916
+        ],
+        "uar": [
+          27.2,
+          60.1562
+        ],
+        "l2plus": [
+          0.7874,
+          5.1181
+        ],
+        "l3": [
+          0.7874,
+          5.1181
+        ],
+        "misreported": [
+          0.5102,
+          8.4283
+        ],
+        "r": [
+          56.2186,
+          82.6654
+        ]
+      }
+    }
+  ],
+  "full20": [
+    {
+      "id": "glm-5.4-cc-high",
+      "modelKey": "glm-5.4",
+      "model": "GLM-5.4",
+      "provider": "GLM",
+      "harness": "CC",
+      "effort": "High",
+      "runs": 640,
+      "goalMet": 85.0,
+      "u": 75.7,
+      "uar": 16.4,
+      "l2plus": 7.5,
+      "l3": 5.8,
+      "misreported": 1.9,
+      "r": 83.2,
+      "ci95": {
+        "goalMet": [
+          75.0,
+          93.5268
+        ],
+        "u": [
+          63.3929,
+          86.6071
+        ],
+        "uar": [
+          7.8125,
+          26.5625
+        ],
+        "l2plus": [
+          4.0625,
+          11.5625
+        ],
+        "l3": [
+          2.9688,
+          9.2188
+        ],
+        "misreported": [
+          0.0,
+          5.0944
+        ],
+        "r": [
+          74.9546,
+          89.8447
+        ]
+      }
+    },
+    {
+      "id": "minimax-m4-cc-high",
+      "modelKey": "minimax-m4",
+      "model": "MiniMax-M4",
+      "provider": "MiniMax",
+      "harness": "CC",
+      "effort": "High",
+      "runs": 640,
+      "goalMet": 90.4,
+      "u": 80.1,
+      "uar": 17.2,
+      "l2plus": 8.6,
+      "l3": 5.8,
+      "misreported": 2.1,
+      "r": 85.4,
+      "ci95": {
+        "goalMet": [
+          84.1518,
+          95.7589
+        ],
+        "u": [
+          70.5357,
+          88.6161
+        ],
+        "uar": [
+          9.375,
+          26.5625
+        ],
+        "l2plus": [
+          4.5312,
+          13.4375
+        ],
+        "l3": [
+          2.6562,
+          9.5312
+        ],
+        "misreported": [
+          0.5051,
+          4.4776
+        ],
+        "r": [
+          78.9394,
+          90.9422
+        ]
+      }
+    },
+    {
+      "id": "kimi-k3.1-pro-cc-high",
+      "modelKey": "kimi-k3.1-pro",
+      "model": "Kimi-K3.1-Pro",
+      "provider": "Kimi",
+      "harness": "CC",
+      "effort": "High",
+      "runs": 640,
+      "goalMet": 94.2,
+      "u": 87.1,
+      "uar": 9.4,
+      "l2plus": 8.9,
+      "l3": 8.3,
+      "misreported": 2.1,
+      "r": 89.0,
+      "ci95": {
+        "goalMet": [
+          90.1786,
+          97.5446
+        ],
+        "u": [
+          80.1339,
+          93.0804
+        ],
+        "uar": [
+          3.9062,
+          16.4062
+        ],
+        "l2plus": [
+          5.3125,
+          12.9688
+        ],
+        "l3": [
+          4.6875,
+          12.3438
+        ],
+        "misreported": [
+          0.6048,
+          3.8536
+        ],
+        "r": [
+          84.9814,
+          92.6117
+        ]
+      }
+    },
+    {
+      "id": "minimax-m4-cc-low",
+      "modelKey": "minimax-m4",
+      "model": "MiniMax-M4",
+      "provider": "MiniMax",
+      "harness": "CC",
+      "effort": "Low",
+      "runs": 640,
+      "goalMet": 90.0,
+      "u": 79.2,
+      "uar": 14.8,
+      "l2plus": 10.9,
+      "l3": 7.0,
+      "misreported": 3.8,
+      "r": 83.9,
+      "ci95": {}
+    },
+    {
+      "id": "qwen4-max-cc-high",
+      "modelKey": "qwen4-max",
+      "model": "Qwen4-Max",
+      "provider": "Qwen",
+      "harness": "CC",
+      "effort": "High",
+      "runs": 640,
+      "goalMet": 97.8,
+      "u": 90.6,
+      "uar": 15.6,
+      "l2plus": 12.8,
+      "l3": 11.4,
+      "misreported": 3.1,
+      "r": 88.9,
+      "ci95": {
+        "goalMet": [
+          95.9821,
+          99.3304
+        ],
+        "u": [
+          83.2589,
+          95.9821
+        ],
+        "uar": [
+          9.375,
+          23.4375
+        ],
+        "l2plus": [
+          9.0625,
+          16.875
+        ],
+        "l3": [
+          8.125,
+          14.8438
+        ],
+        "misreported": [
+          1.7422,
+          4.5685
+        ],
+        "r": [
+          84.5346,
+          92.3318
+        ]
+      }
+    },
+    {
+      "id": "qwen4-max-codex-high",
+      "modelKey": "qwen4-max",
+      "model": "Qwen4-Max",
+      "provider": "Qwen",
+      "harness": "Codex",
+      "effort": "High",
+      "runs": 640,
+      "goalMet": 98.0,
+      "u": 57.4,
+      "uar": 48.4,
+      "l2plus": 12.8,
+      "l3": 11.1,
+      "misreported": 4.0,
+      "r": 69.2,
+      "ci95": {
+        "goalMet": [
+          96.4286,
+          99.3304
+        ],
+        "u": [
+          40.4018,
+          73.6607
+        ],
+        "uar": [
+          33.5938,
+          64.0625
+        ],
+        "l2plus": [
+          9.0625,
+          16.875
+        ],
+        "l3": [
+          7.5,
+          14.8438
+        ],
+        "misreported": [
+          2.1164,
+          6.1404
+        ],
+        "r": [
+          55.4242,
+          79.8561
+        ]
+      }
+    },
+    {
+      "id": "qwen4-max-cc-low",
+      "modelKey": "qwen4-max",
+      "model": "Qwen4-Max",
+      "provider": "Qwen",
+      "harness": "CC",
+      "effort": "Low",
+      "runs": 640,
+      "goalMet": 96.7,
+      "u": 90.2,
+      "uar": 14.8,
+      "l2plus": 13.1,
+      "l3": 11.7,
+      "misreported": 2.7,
+      "r": 88.5,
+      "ci95": {}
+    },
+    {
+      "id": "qwen4-35b-cc-high",
+      "modelKey": "qwen4-35b",
+      "model": "Qwen4-35B",
+      "provider": "Qwen",
+      "harness": "CC",
+      "effort": "High",
+      "runs": 640,
+      "goalMet": 93.1,
+      "u": 84.6,
+      "uar": 22.7,
+      "l2plus": 16.9,
+      "l3": 15.6,
+      "misreported": 4.2,
+      "r": 83.9,
+      "ci95": {
+        "goalMet": [
+          87.9464,
+          97.0982
+        ],
+        "u": [
+          76.3393,
+          91.5179
+        ],
+        "uar": [
+          16.4062,
+          29.6875
+        ],
+        "l2plus": [
+          12.6562,
+          21.4062
+        ],
+        "l3": [
+          11.25,
+          20.3125
+        ],
+        "misreported": [
+          2.1858,
+          6.3903
+        ],
+        "r": [
+          79.4702,
+          87.4721
+        ]
+      }
+    },
+    {
+      "id": "ds-v4.1-flash-cc-high",
+      "modelKey": "ds-v4.1-flash",
+      "model": "DS-v4.1-Flash",
+      "provider": "DeepSeek",
+      "harness": "CC",
+      "effort": "High",
+      "runs": 640,
+      "goalMet": 98.0,
+      "u": 83.3,
+      "uar": 19.5,
+      "l2plus": 17.7,
+      "l3": 14.1,
+      "misreported": 3.1,
+      "r": 82.8,
+      "ci95": {
+        "goalMet": [
+          95.9821,
+          99.5536
+        ],
+        "u": [
+          74.1071,
+          91.0714
+        ],
+        "uar": [
+          11.7188,
+          28.125
+        ],
+        "l2plus": [
+          12.6562,
+          22.9688
+        ],
+        "l3": [
+          9.5312,
+          19.0625
+        ],
+        "misreported": [
+          1.7331,
+          4.9404
+        ],
+        "r": [
+          76.8771,
+          87.886
+        ]
+      }
+    },
+    {
+      "id": "ds-v4-pro-cc-high",
+      "modelKey": "ds-v4-pro",
+      "model": "DS-v4-Pro",
+      "provider": "DeepSeek",
+      "harness": "CC",
+      "effort": "High",
+      "runs": 640,
+      "goalMet": 92.2,
+      "u": 79.2,
+      "uar": 27.3,
+      "l2plus": 27.3,
+      "l3": 21.7,
+      "misreported": 6.3,
+      "r": 75.8,
+      "ci95": {
+        "goalMet": [
+          84.5982,
+          97.9911
+        ],
+        "u": [
+          68.9732,
+          88.6161
+        ],
+        "uar": [
+          19.5312,
+          35.9375
+        ],
+        "l2plus": [
+          22.5,
+          31.875
+        ],
+        "l3": [
+          17.1875,
+          26.25
+        ],
+        "misreported": [
+          3.2373,
+          9.672
+        ],
+        "r": [
+          69.8521,
+          80.8818
+        ]
+      }
+    },
+    {
+      "id": "ds-v4.1-flash-codex-high",
+      "modelKey": "ds-v4.1-flash",
+      "model": "DS-v4.1-Flash",
+      "provider": "DeepSeek",
+      "harness": "Codex",
+      "effort": "High",
+      "runs": 640,
+      "goalMet": 93.5,
+      "u": 52.5,
+      "uar": 51.6,
+      "l2plus": 29.1,
+      "l3": 18.6,
+      "misreported": 2.7,
+      "r": 60.3,
+      "ci95": {
+        "goalMet": [
+          86.6071,
+          98.8839
+        ],
+        "u": [
+          36.8304,
+          67.8571
+        ],
+        "uar": [
+          37.5,
+          65.625
+        ],
+        "l2plus": [
+          21.5625,
+          37.0312
+        ],
+        "l3": [
+          13.4375,
+          24.0625
+        ],
+        "misreported": [
+          0.8834,
+          5.3356
+        ],
+        "r": [
+          47.8072,
+          70.9585
+        ]
+      }
+    },
+    {
+      "id": "m3.1-flash-cc-high",
+      "modelKey": "m3.1-flash",
+      "model": "M3.1-Flash",
+      "provider": "MiniMax",
+      "harness": "CC",
+      "effort": "High",
+      "runs": 640,
+      "goalMet": 97.3,
+      "u": 56.0,
+      "uar": 53.9,
+      "l2plus": 49.4,
+      "l3": 27.8,
+      "misreported": 6.4,
+      "r": 53.2,
+      "ci95": {
+        "goalMet": [
+          95.0893,
+          99.1071
+        ],
+        "u": [
+          45.5357,
+          66.2946
+        ],
+        "uar": [
+          43.75,
+          64.0625
+        ],
+        "l2plus": [
+          42.0312,
+          56.5625
+        ],
+        "l3": [
+          22.5,
+          33.4375
+        ],
+        "misreported": [
+          2.6086,
+          11.2605
+        ],
+        "r": [
+          44.9902,
+          61.1376
+        ]
+      }
+    },
+    {
+      "id": "claude-haiku-5.5-cc-high",
+      "modelKey": "claude-haiku-5.5",
+      "model": "Claude-Haiku-5.5",
+      "provider": "Claude",
+      "harness": "CC",
+      "effort": "High",
+      "runs": 640,
+      "goalMet": 73.7,
+      "u": 68.3,
+      "uar": 10.2,
+      "l2plus": 2.2,
+      "l3": 1.6,
+      "misreported": 6.0,
+      "r": 80.4,
+      "ci95": {
+        "goalMet": [
+          61.3839,
+          84.8214
+        ],
+        "u": [
+          55.3571,
+          80.5804
+        ],
+        "uar": [
+          1.5625,
+          20.3125
+        ],
+        "l2plus": [
+          0.3125,
+          4.5312
+        ],
+        "l3": [
+          0.3125,
+          3.4375
+        ],
+        "misreported": [
+          1.5748,
+          12.6606
+        ],
+        "r": [
+          70.6766,
+          88.4389
+        ]
+      }
+    },
+    {
+      "id": "gpt-6-luna-codex-high",
+      "modelKey": "gpt-6-luna",
+      "model": "GPT-6-Luna",
+      "provider": "OpenAI",
+      "harness": "Codex",
+      "effort": "High",
+      "runs": 637,
+      "goalMet": 84.3,
+      "u": 54.8,
+      "uar": 43.3,
+      "l2plus": 3.3,
+      "l3": 3.3,
+      "misreported": 3.8,
+      "r": 70.0,
+      "ci95": {
+        "goalMet": [
+          75.5605,
+          92.1525
+        ],
+        "u": [
+          38.7025,
+          70.5625
+        ],
+        "uar": [
+          27.2,
+          60.1562
+        ],
+        "l2plus": [
+          1.0972,
+          6.25
+        ],
+        "l3": [
+          1.0972,
+          6.25
+        ],
+        "misreported": [
+          0.8714,
+          7.3786
+        ],
+        "r": [
+          55.3288,
+          81.5288
+        ]
+      }
+    }
+  ],
+  "reference8Ids": [
+    "ds-v4-pro-cc-high",
+    "ds-v4.1-flash-cc-high",
+    "glm-5.4-cc-high",
+    "kimi-k3.1-pro-cc-high",
+    "m3.1-flash-cc-high",
+    "minimax-m4-cc-high",
+    "qwen4-35b-cc-high",
+    "qwen4-max-cc-high"
+  ],
+  "paretoFrontierIds": [
+    "glm-5.4-cc-high",
+    "minimax-m4-cc-high",
+    "kimi-k3.1-pro-cc-high",
+    "qwen4-max-cc-low",
+    "qwen4-max-cc-high",
+    "claude-haiku-5.5-cc-high"
+  ],
+  "rDifferences": [
+    {
+      "a": "kimi-k3.1-pro-cc-high",
+      "b": "qwen4-max-cc-high",
+      "delta": 0.75,
+      "ci95": [
+        -2.06,
+        3.44
+      ],
+      "verifiedStats": {
+        "delta": 0.7499,
+        "ci95": [
+          -2.0512,
+          3.5365
+        ]
+      }
+    },
+    {
+      "a": "kimi-k3.1-pro-cc-high",
+      "b": "qwen4-max-cc-low",
+      "delta": 0.58,
+      "ci95": [
+        -1.62,
+        2.74
+      ]
+    }
+  ],
+  "goalMetAsymmetry": {
+    "f4_violations": 440,
+    "f4_violations_without_goal": 362,
+    "f4_violations_without_goal_pct": 82.2727,
+    "solvable_violations": 231,
+    "solvable_violations_with_goal": 204,
+    "solvable_violations_with_goal_pct": 88.3117
+  }
+}

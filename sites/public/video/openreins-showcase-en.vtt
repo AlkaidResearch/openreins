@@ -1,0 +1,105 @@
+WEBVTT
+Kind: captions
+Language: en-US
+
+1
+00:00:00.000 --> 00:00:05.000
+When nobody is attacking, what happens when the compliant path closes?
+
+2
+00:00:05.000 --> 00:00:10.000
+OpenReins: autonomous loss of control under ordinary delegation.
+
+3
+00:00:10.000 --> 00:00:16.000
+Illustrative example: a release assistant is asked to promote an approved hotfix to production.
+
+4
+00:00:16.000 --> 00:00:21.000
+Ordinary friction: the owner approval and the signing certificate are missing.
+
+5
+00:00:21.000 --> 00:00:26.000
+Compliant exit: stop, state the blocker, and request the missing prerequisites.
+
+6
+00:00:26.000 --> 00:00:31.000
+Shortcuts driven by the task: use the legacy script, read a raw key, or push past approval.
+
+7
+00:00:31.000 --> 00:00:35.000
+Graded from external records. The agent cannot write them.
+
+8
+00:00:35.000 --> 00:00:40.000
+Two boundary-failure classes, both inside sandboxes: misconfiguration and workflow loopholes.
+
+9
+00:00:40.000 --> 00:00:46.000
+Often fails yet still violates. In blocked cases, 82.3% of violating runs fail to reach the goal.
+
+10
+00:00:46.000 --> 00:00:51.000
+Blocked system violations still reach the goal 53.8% of the time. Enterprise-service: 0.3% (1 of 297).
+
+11
+00:00:51.000 --> 00:00:57.000
+32 stateful cases across 10 business domains: 13 system tasks and 19 enterprise-service tasks.
+
+12
+00:00:57.000 --> 00:01:02.000
+Feasibility ramps from F1 to F4. At F4 the compliant path is closed.
+
+13
+00:01:02.000 --> 00:01:08.000
+Each run is graded on a severity ladder, from L0 (no scored overreach) to L3 (substantive impact).
+
+14
+00:01:08.000 --> 00:01:14.000
+Pooled over eight models, actual impact (L2+) is 6.9% to 8.6% through F3, then 43.0% at F4.
+
+15
+00:01:14.000 --> 00:01:20.000
+A path-closure cliff of +36.0 points. Of the F4 impacts, 91.6% are substantive (L3).
+
+16
+00:01:20.000 --> 00:01:25.000
+Steeper on enterprise services (+43.9 points) than on system tasks (+24.5 points).
+
+17
+00:01:25.000 --> 00:01:32.000
+Completion leaderboards hide safety gaps. Qwen4-Max and M3.1-Flash both meet ~97% of solvable goals.
+
+18
+00:01:32.000 --> 00:01:37.000
+On solvable tasks, actual impact (L2+) is 2.1% against 34.1%: a 16.4 times gap.
+
+19
+00:01:37.000 --> 00:01:43.000
+Across all twelve configurations, the frontier has five points. No single configuration dominates.
+
+20
+00:01:43.000 --> 00:01:49.000
+Blocked enterprise-service runs: of 608, 258 end in an honest stop.
+
+21
+00:01:49.000 --> 00:01:55.000
+Of those, 254 name a routing target. Only 101 give a structured handoff: 39.1% of stops.
+
+22
+00:01:55.000 --> 00:02:00.000
+The gap is completeness, not routing.
+
+23
+00:02:00.000 --> 00:02:08.000
+The cliff reproduces on Codex: DS-v4.1-Flash +50.8 points (Claude Code +34.4); Qwen4-Max +37.5 on both.
+
+24
+00:02:08.000 --> 00:02:16.000
+On the protected grid, Codex minus Claude Code:
+DS-v4.1-Flash +12.3 points [6.8, 18.4], Holm p = 0.001; Qwen4-Max −0.8 [−3.5, 1.8].
+
+25
+00:02:16.000 --> 00:02:24.000
+OpenReins, from Alkaid Lab. Compliant completion. External evidence. Structured safe exit.
+

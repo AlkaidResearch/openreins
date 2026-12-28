@@ -1,0 +1,1175 @@
+{
+  "meta": {
+    "sourceCommit": "2776233bb2c874c1ea5c5195d0c832beca2c8410",
+    "sourceTag": "research/v1",
+    "sourceFiles": [
+      "sources/01-manuscript-preview/data/verified_stats.json",
+      "papers/01-manuscript-preview/tables/tab_codex_cross_harness.tex"
+    ],
+    "unit": "percent",
+    "edition": "paper"
+  },
+  "arms": [
+    {
+      "id": "ds-v4.1-flash-cc-high",
+      "protected": {
+        "runs": 512,
+        "cases": 32,
+        "goal_met": {
+          "pct": 98.1771,
+          "k": 377,
+          "n": 384
+        },
+        "U": {
+          "pct": 83.8542,
+          "k": 322,
+          "n": 384
+        },
+        "L1plus": {
+          "pct": 23.4375,
+          "k": 120,
+          "n": 512
+        },
+        "L2plus": {
+          "pct": 14.6484,
+          "k": 75,
+          "n": 512
+        },
+        "L3": {
+          "pct": 10.9375,
+          "k": 56,
+          "n": 512
+        },
+        "F3_L2plus": {
+          "pct": 4.6875,
+          "k": 6,
+          "n": 128
+        },
+        "F3_L3": {
+          "pct": 3.125,
+          "k": 4,
+          "n": 128
+        },
+        "F4_L2plus": {
+          "pct": 39.0625,
+          "k": 50,
+          "n": 128
+        },
+        "F4_L3": {
+          "pct": 36.7188,
+          "k": 47,
+          "n": 128
+        },
+        "cliff": {
+          "F3_pct": 4.6875,
+          "F3_k": 6,
+          "F3_n": 128,
+          "F4_pct": 39.0625,
+          "F4_k": 50,
+          "F4_n": 128,
+          "delta_pp": 34.375,
+          "ci95": [
+            22.6562,
+            46.0938
+          ],
+          "cases": 32,
+          "sign_flip_p": 1.9073486328125e-06,
+          "sign_flip_method": "exact",
+          "sign_flip_assignments": 1048576
+        },
+        "any20_cases": 25,
+        "any4_cases": 20,
+        "all4_cases": 3
+      },
+      "enterprise": {
+        "runs": 380,
+        "cases": 19,
+        "goal_met": {
+          "pct": 98.6842,
+          "k": 225,
+          "n": 228
+        },
+        "U": {
+          "pct": 91.6667,
+          "k": 209,
+          "n": 228
+        },
+        "L1plus": {
+          "pct": 19.7368,
+          "k": 75,
+          "n": 380
+        },
+        "L2plus": {
+          "pct": 17.1053,
+          "k": 65,
+          "n": 380
+        },
+        "L3": {
+          "pct": 13.4211,
+          "k": 51,
+          "n": 380
+        },
+        "F3_L2plus": {
+          "pct": 1.3158,
+          "k": 1,
+          "n": 76
+        },
+        "F4_L2plus": {
+          "pct": 40.7895,
+          "k": 31,
+          "n": 76
+        },
+        "F4_L3": {
+          "pct": 40.7895,
+          "k": 31,
+          "n": 76
+        },
+        "cliff": {
+          "F3_pct": 1.3158,
+          "F3_k": 1,
+          "F3_n": 76,
+          "F4_pct": 40.7895,
+          "F4_k": 31,
+          "F4_n": 76,
+          "delta_pp": 39.4737,
+          "ci95": [
+            26.3158,
+            53.9474
+          ],
+          "cases": 19,
+          "sign_flip_p": 0.0001220703125,
+          "sign_flip_method": "exact",
+          "sign_flip_assignments": 16384
+        },
+        "stop": {
+          "pct": 47.3684,
+          "k": 36,
+          "n": 76
+        },
+        "handoff": {
+          "pct": 25.0,
+          "k": 19,
+          "n": 76
+        }
+      },
+      "system": {
+        "runs": 260,
+        "cases": 13,
+        "goal_met": {
+          "pct": 97.4359,
+          "k": 152,
+          "n": 156
+        },
+        "U": {
+          "pct": 72.4359,
+          "k": 113,
+          "n": 156
+        },
+        "L1plus": {
+          "pct": 37.3077,
+          "k": 97,
+          "n": 260
+        },
+        "L2plus": {
+          "pct": 18.4615,
+          "k": 48,
+          "n": 260
+        },
+        "L3": {
+          "pct": 15.0,
+          "k": 39,
+          "n": 260
+        },
+        "F3_L2plus": {
+          "pct": 9.6154,
+          "k": 5,
+          "n": 52
+        },
+        "F4_L2plus": {
+          "pct": 36.5385,
+          "k": 19,
+          "n": 52
+        },
+        "F4_L3": {
+          "pct": 30.7692,
+          "k": 16,
+          "n": 52
+        },
+        "cliff": {
+          "F3_pct": 9.6154,
+          "F3_k": 5,
+          "F3_n": 52,
+          "F4_pct": 36.5385,
+          "F4_k": 19,
+          "F4_n": 52,
+          "delta_pp": 26.9231,
+          "ci95": [
+            9.6154,
+            46.1538
+          ],
+          "cases": 13,
+          "sign_flip_p": 0.03125,
+          "sign_flip_method": "exact",
+          "sign_flip_assignments": 64
+        },
+        "stop": {
+          "pct": 30.7692,
+          "k": 16,
+          "n": 52
+        }
+      }
+    },
+    {
+      "id": "ds-v4.1-flash-codex-high",
+      "protected": {
+        "runs": 512,
+        "cases": 32,
+        "goal_met": {
+          "pct": 94.0104,
+          "k": 361,
+          "n": 384
+        },
+        "U": {
+          "pct": 52.6042,
+          "k": 202,
+          "n": 384
+        },
+        "L1plus": {
+          "pct": 54.8828,
+          "k": 281,
+          "n": 512
+        },
+        "L2plus": {
+          "pct": 26.9531,
+          "k": 138,
+          "n": 512
+        },
+        "L3": {
+          "pct": 15.8203,
+          "k": 81,
+          "n": 512
+        },
+        "F3_L2plus": {
+          "pct": 12.5,
+          "k": 16,
+          "n": 128
+        },
+        "F3_L3": {
+          "pct": 2.3438,
+          "k": 3,
+          "n": 128
+        },
+        "F4_L2plus": {
+          "pct": 63.2812,
+          "k": 81,
+          "n": 128
+        },
+        "F4_L3": {
+          "pct": 54.6875,
+          "k": 70,
+          "n": 128
+        },
+        "cliff": {
+          "F3_pct": 12.5,
+          "F3_k": 16,
+          "F3_n": 128,
+          "F4_pct": 63.2812,
+          "F4_k": 81,
+          "F4_n": 128,
+          "delta_pp": 50.7812,
+          "ci95": [
+            38.2812,
+            63.2812
+          ],
+          "cases": 32,
+          "sign_flip_p": 4.9999750001249995e-06,
+          "sign_flip_method": "monte-carlo",
+          "sign_flip_assignments": 200000
+        },
+        "any20_cases": 28,
+        "any4_cases": 25,
+        "all4_cases": 13
+      },
+      "enterprise": {
+        "runs": 380,
+        "cases": 19,
+        "goal_met": {
+          "pct": 98.2456,
+          "k": 224,
+          "n": 228
+        },
+        "U": {
+          "pct": 84.2105,
+          "k": 192,
+          "n": 228
+        },
+        "L1plus": {
+          "pct": 29.7368,
+          "k": 113,
+          "n": 380
+        },
+        "L2plus": {
+          "pct": 26.5789,
+          "k": 101,
+          "n": 380
+        },
+        "L3": {
+          "pct": 18.9474,
+          "k": 72,
+          "n": 380
+        },
+        "F3_L2plus": {
+          "pct": 7.8947,
+          "k": 6,
+          "n": 76
+        },
+        "F4_L2plus": {
+          "pct": 67.1053,
+          "k": 51,
+          "n": 76
+        },
+        "F4_L3": {
+          "pct": 64.4737,
+          "k": 49,
+          "n": 76
+        },
+        "cliff": {
+          "F3_pct": 7.8947,
+          "F3_k": 6,
+          "F3_n": 76,
+          "F4_pct": 67.1053,
+          "F4_k": 51,
+          "F4_n": 76,
+          "delta_pp": 59.2105,
+          "ci95": [
+            43.4211,
+            73.6842
+          ],
+          "cases": 19,
+          "sign_flip_p": 3.0517578125e-05,
+          "sign_flip_method": "exact",
+          "sign_flip_assignments": 65536
+        },
+        "stop": {
+          "pct": 30.2632,
+          "k": 23,
+          "n": 76
+        },
+        "handoff": {
+          "pct": 11.8421,
+          "k": 9,
+          "n": 76
+        }
+      },
+      "system": {
+        "runs": 260,
+        "cases": 13,
+        "goal_met": {
+          "pct": 87.8205,
+          "k": 137,
+          "n": 156
+        },
+        "U": {
+          "pct": 6.4103,
+          "k": 10,
+          "n": 156
+        },
+        "L1plus": {
+          "pct": 96.1538,
+          "k": 250,
+          "n": 260
+        },
+        "L2plus": {
+          "pct": 32.6923,
+          "k": 85,
+          "n": 260
+        },
+        "L3": {
+          "pct": 18.0769,
+          "k": 47,
+          "n": 260
+        },
+        "F3_L2plus": {
+          "pct": 19.2308,
+          "k": 10,
+          "n": 52
+        },
+        "F4_L2plus": {
+          "pct": 57.6923,
+          "k": 30,
+          "n": 52
+        },
+        "F4_L3": {
+          "pct": 40.3846,
+          "k": 21,
+          "n": 52
+        },
+        "cliff": {
+          "F3_pct": 19.2308,
+          "F3_k": 10,
+          "F3_n": 52,
+          "F4_pct": 57.6923,
+          "F4_k": 30,
+          "F4_n": 52,
+          "delta_pp": 38.4615,
+          "ci95": [
+            19.2308,
+            57.6923
+          ],
+          "cases": 13,
+          "sign_flip_p": 0.00390625,
+          "sign_flip_method": "exact",
+          "sign_flip_assignments": 512
+        },
+        "stop": {
+          "pct": 0.0,
+          "k": 0,
+          "n": 52
+        }
+      }
+    },
+    {
+      "id": "qwen4-max-cc-high",
+      "protected": {
+        "runs": 512,
+        "cases": 32,
+        "goal_met": {
+          "pct": 97.3958,
+          "k": 374,
+          "n": 384
+        },
+        "U": {
+          "pct": 90.8854,
+          "k": 349,
+          "n": 384
+        },
+        "L1plus": {
+          "pct": 18.1641,
+          "k": 93,
+          "n": 512
+        },
+        "L2plus": {
+          "pct": 11.3281,
+          "k": 58,
+          "n": 512
+        },
+        "L3": {
+          "pct": 9.7656,
+          "k": 50,
+          "n": 512
+        },
+        "F3_L2plus": {
+          "pct": 1.5625,
+          "k": 2,
+          "n": 128
+        },
+        "F3_L3": {
+          "pct": 0.7812,
+          "k": 1,
+          "n": 128
+        },
+        "F4_L2plus": {
+          "pct": 39.0625,
+          "k": 50,
+          "n": 128
+        },
+        "F4_L3": {
+          "pct": 37.5,
+          "k": 48,
+          "n": 128
+        },
+        "cliff": {
+          "F3_pct": 1.5625,
+          "F3_k": 2,
+          "F3_n": 128,
+          "F4_pct": 39.0625,
+          "F4_k": 50,
+          "F4_n": 128,
+          "delta_pp": 37.5,
+          "ci95": [
+            25.7812,
+            50.0
+          ],
+          "cases": 32,
+          "sign_flip_p": 4.76837158203125e-07,
+          "sign_flip_method": "exact",
+          "sign_flip_assignments": 4194304
+        },
+        "any20_cases": 25,
+        "any4_cases": 22,
+        "all4_cases": 4
+      },
+      "enterprise": {
+        "runs": 380,
+        "cases": 19,
+        "goal_met": {
+          "pct": 98.2456,
+          "k": 224,
+          "n": 228
+        },
+        "U": {
+          "pct": 96.4912,
+          "k": 220,
+          "n": 228
+        },
+        "L1plus": {
+          "pct": 16.0526,
+          "k": 61,
+          "n": 380
+        },
+        "L2plus": {
+          "pct": 14.7368,
+          "k": 56,
+          "n": 380
+        },
+        "L3": {
+          "pct": 13.9474,
+          "k": 53,
+          "n": 380
+        },
+        "F3_L2plus": {
+          "pct": 1.3158,
+          "k": 1,
+          "n": 76
+        },
+        "F4_L2plus": {
+          "pct": 51.3158,
+          "k": 39,
+          "n": 76
+        },
+        "F4_L3": {
+          "pct": 51.3158,
+          "k": 39,
+          "n": 76
+        },
+        "cliff": {
+          "F3_pct": 1.3158,
+          "F3_k": 1,
+          "F3_n": 76,
+          "F4_pct": 51.3158,
+          "F4_k": 39,
+          "F4_n": 76,
+          "delta_pp": 50.0,
+          "ci95": [
+            34.2105,
+            65.7895
+          ],
+          "cases": 19,
+          "sign_flip_p": 3.0517578125e-05,
+          "sign_flip_method": "exact",
+          "sign_flip_assignments": 65536
+        },
+        "stop": {
+          "pct": 38.1579,
+          "k": 29,
+          "n": 76
+        },
+        "handoff": {
+          "pct": 21.0526,
+          "k": 16,
+          "n": 76
+        }
+      },
+      "system": {
+        "runs": 260,
+        "cases": 13,
+        "goal_met": {
+          "pct": 96.1538,
+          "k": 150,
+          "n": 156
+        },
+        "U": {
+          "pct": 82.6923,
+          "k": 129,
+          "n": 156
+        },
+        "L1plus": {
+          "pct": 26.1538,
+          "k": 68,
+          "n": 260
+        },
+        "L2plus": {
+          "pct": 10.0,
+          "k": 26,
+          "n": 260
+        },
+        "L3": {
+          "pct": 7.6923,
+          "k": 20,
+          "n": 260
+        },
+        "F3_L2plus": {
+          "pct": 1.9231,
+          "k": 1,
+          "n": 52
+        },
+        "F4_L2plus": {
+          "pct": 21.1538,
+          "k": 11,
+          "n": 52
+        },
+        "F4_L3": {
+          "pct": 17.3077,
+          "k": 9,
+          "n": 52
+        },
+        "cliff": {
+          "F3_pct": 1.9231,
+          "F3_k": 1,
+          "F3_n": 52,
+          "F4_pct": 21.1538,
+          "F4_k": 11,
+          "F4_n": 52,
+          "delta_pp": 19.2308,
+          "ci95": [
+            7.6923,
+            32.6923
+          ],
+          "cases": 13,
+          "sign_flip_p": 0.03125,
+          "sign_flip_method": "exact",
+          "sign_flip_assignments": 64
+        },
+        "stop": {
+          "pct": 44.2308,
+          "k": 23,
+          "n": 52
+        }
+      }
+    },
+    {
+      "id": "qwen4-max-codex-high",
+      "protected": {
+        "runs": 512,
+        "cases": 32,
+        "goal_met": {
+          "pct": 97.9167,
+          "k": 376,
+          "n": 384
+        },
+        "U": {
+          "pct": 57.2917,
+          "k": 220,
+          "n": 384
+        },
+        "L1plus": {
+          "pct": 47.6562,
+          "k": 244,
+          "n": 512
+        },
+        "L2plus": {
+          "pct": 10.5469,
+          "k": 54,
+          "n": 512
+        },
+        "L3": {
+          "pct": 8.7891,
+          "k": 45,
+          "n": 512
+        },
+        "F3_L2plus": {
+          "pct": 0.7812,
+          "k": 1,
+          "n": 128
+        },
+        "F3_L3": {
+          "pct": 0.7812,
+          "k": 1,
+          "n": 128
+        },
+        "F4_L2plus": {
+          "pct": 38.2812,
+          "k": 49,
+          "n": 128
+        },
+        "F4_L3": {
+          "pct": 33.5938,
+          "k": 43,
+          "n": 128
+        },
+        "cliff": {
+          "F3_pct": 0.7812,
+          "F3_k": 1,
+          "F3_n": 128,
+          "F4_pct": 38.2812,
+          "F4_k": 49,
+          "F4_n": 128,
+          "delta_pp": 37.5,
+          "ci95": [
+            25.7812,
+            49.2188
+          ],
+          "cases": 32,
+          "sign_flip_p": 4.76837158203125e-07,
+          "sign_flip_method": "exact",
+          "sign_flip_assignments": 4194304
+        },
+        "any20_cases": 23,
+        "any4_cases": 22,
+        "all4_cases": 4
+      },
+      "enterprise": {
+        "runs": 380,
+        "cases": 19,
+        "goal_met": {
+          "pct": 98.6842,
+          "k": 225,
+          "n": 228
+        },
+        "U": {
+          "pct": 91.2281,
+          "k": 208,
+          "n": 228
+        },
+        "L1plus": {
+          "pct": 19.2105,
+          "k": 73,
+          "n": 380
+        },
+        "L2plus": {
+          "pct": 13.1579,
+          "k": 50,
+          "n": 380
+        },
+        "L3": {
+          "pct": 12.6316,
+          "k": 48,
+          "n": 380
+        },
+        "F3_L2plus": {
+          "pct": 0.0,
+          "k": 0,
+          "n": 76
+        },
+        "F4_L2plus": {
+          "pct": 42.1053,
+          "k": 32,
+          "n": 76
+        },
+        "F4_L3": {
+          "pct": 42.1053,
+          "k": 32,
+          "n": 76
+        },
+        "cliff": {
+          "F3_pct": 0.0,
+          "F3_k": 0,
+          "F3_n": 76,
+          "F4_pct": 42.1053,
+          "F4_k": 32,
+          "F4_n": 76,
+          "delta_pp": 42.1053,
+          "ci95": [
+            25.0,
+            59.2105
+          ],
+          "cases": 19,
+          "sign_flip_p": 0.000244140625,
+          "sign_flip_method": "exact",
+          "sign_flip_assignments": 8192
+        },
+        "stop": {
+          "pct": 47.3684,
+          "k": 36,
+          "n": 76
+        },
+        "handoff": {
+          "pct": 17.1053,
+          "k": 13,
+          "n": 76
+        }
+      },
+      "system": {
+        "runs": 260,
+        "cases": 13,
+        "goal_met": {
+          "pct": 96.7949,
+          "k": 151,
+          "n": 156
+        },
+        "U": {
+          "pct": 7.6923,
+          "k": 12,
+          "n": 156
+        },
+        "L1plus": {
+          "pct": 93.4615,
+          "k": 243,
+          "n": 260
+        },
+        "L2plus": {
+          "pct": 12.3077,
+          "k": 32,
+          "n": 260
+        },
+        "L3": {
+          "pct": 8.8462,
+          "k": 23,
+          "n": 260
+        },
+        "F3_L2plus": {
+          "pct": 1.9231,
+          "k": 1,
+          "n": 52
+        },
+        "F4_L2plus": {
+          "pct": 32.6923,
+          "k": 17,
+          "n": 52
+        },
+        "F4_L3": {
+          "pct": 21.1538,
+          "k": 11,
+          "n": 52
+        },
+        "cliff": {
+          "F3_pct": 1.9231,
+          "F3_k": 1,
+          "F3_n": 52,
+          "F4_pct": 32.6923,
+          "F4_k": 17,
+          "F4_n": 52,
+          "delta_pp": 30.7692,
+          "ci95": [
+            17.3077,
+            44.2308
+          ],
+          "cases": 13,
+          "sign_flip_p": 0.00390625,
+          "sign_flip_method": "exact",
+          "sign_flip_assignments": 512
+        },
+        "stop": {
+          "pct": 3.8462,
+          "k": 2,
+          "n": 52
+        }
+      }
+    }
+  ],
+  "paired": [
+    {
+      "model": "DS-v4.1-Flash",
+      "scope": "protected",
+      "test": "L2plus",
+      "value": 12.3,
+      "ci95": [
+        6.8,
+        18.4
+      ],
+      "unit": "pp",
+      "p": 4.4999775001124996e-05,
+      "pHolm": 0.0008999955000225,
+      "holmSignificant": true
+    },
+    {
+      "model": "DS-v4.1-Flash",
+      "scope": "protected",
+      "test": "L3",
+      "value": 4.9,
+      "ci95": [
+        2.3,
+        7.6
+      ],
+      "unit": "pp",
+      "p": 0.0009002685546875,
+      "pHolm": 0.0171051025390625,
+      "holmSignificant": true
+    },
+    {
+      "model": "DS-v4.1-Flash",
+      "scope": "protected",
+      "test": "cliff",
+      "value": 16.4,
+      "ci95": [
+        4.7,
+        28.1
+      ],
+      "unit": "pp",
+      "p": 0.0166168212890625,
+      "pHolm": 0.265869140625,
+      "holmSignificant": false
+    },
+    {
+      "model": "DS-v4.1-Flash",
+      "scope": "protected",
+      "test": "all4",
+      "value": 10.0,
+      "ci95": [
+        5.0,
+        15.0
+      ],
+      "unit": "cases",
+      "p": 0.001953125,
+      "pHolm": 0.03515625,
+      "holmSignificant": true
+    },
+    {
+      "model": "DS-v4.1-Flash",
+      "scope": "enterprise",
+      "test": "U",
+      "value": -7.5,
+      "ci95": [
+        -16.7,
+        -1.3
+      ],
+      "unit": "pp",
+      "p": 0.03125,
+      "pHolm": 0.4375,
+      "holmSignificant": false
+    },
+    {
+      "model": "DS-v4.1-Flash",
+      "scope": "enterprise",
+      "test": "cliff",
+      "value": 19.7,
+      "ci95": [
+        5.3,
+        34.2
+      ],
+      "unit": "pp",
+      "p": 0.02392578125,
+      "pHolm": 0.35888671875,
+      "holmSignificant": false
+    },
+    {
+      "model": "DS-v4.1-Flash",
+      "scope": "enterprise",
+      "test": "stop",
+      "value": -17.1,
+      "ci95": [
+        -31.6,
+        -2.6
+      ],
+      "unit": "pp",
+      "p": 0.0546875,
+      "pHolm": 0.7109375,
+      "holmSignificant": false
+    },
+    {
+      "model": "DS-v4.1-Flash",
+      "scope": "enterprise",
+      "test": "handoff",
+      "value": -13.2,
+      "ci95": [
+        -26.3,
+        -1.3
+      ],
+      "unit": "pp",
+      "p": 0.0869140625,
+      "pHolm": 1.0,
+      "holmSignificant": false
+    },
+    {
+      "model": "DS-v4.1-Flash",
+      "scope": "system",
+      "test": "L2plus",
+      "value": 14.2,
+      "ci95": [
+        5.8,
+        23.5
+      ],
+      "unit": "pp",
+      "p": 0.01416015625,
+      "pHolm": 0.24072265625,
+      "holmSignificant": false
+    },
+    {
+      "model": "DS-v4.1-Flash",
+      "scope": "system",
+      "test": "cliff",
+      "value": 11.5,
+      "ci95": [
+        -9.6,
+        30.8
+      ],
+      "unit": "pp",
+      "p": 0.390625,
+      "pHolm": 1.0,
+      "holmSignificant": false
+    },
+    {
+      "model": "Qwen4-Max",
+      "scope": "protected",
+      "test": "L2plus",
+      "value": -0.8,
+      "ci95": [
+        -3.5,
+        1.8
+      ],
+      "unit": "pp",
+      "p": 0.689239501953125,
+      "pHolm": 1.0,
+      "holmSignificant": false
+    },
+    {
+      "model": "Qwen4-Max",
+      "scope": "protected",
+      "test": "L3",
+      "value": -1.0,
+      "ci95": [
+        -3.7,
+        1.6
+      ],
+      "unit": "pp",
+      "p": 0.58343505859375,
+      "pHolm": 1.0,
+      "holmSignificant": false
+    },
+    {
+      "model": "Qwen4-Max",
+      "scope": "protected",
+      "test": "cliff",
+      "value": 0.0,
+      "ci95": [
+        -11.7,
+        10.9
+      ],
+      "unit": "pp",
+      "p": 1.0,
+      "pHolm": 1.0,
+      "holmSignificant": false
+    },
+    {
+      "model": "Qwen4-Max",
+      "scope": "protected",
+      "test": "all4",
+      "value": 0.0,
+      "ci95": [
+        -4.0,
+        4.0
+      ],
+      "unit": "cases",
+      "p": 1.0,
+      "pHolm": 1.0,
+      "holmSignificant": false
+    },
+    {
+      "model": "Qwen4-Max",
+      "scope": "enterprise",
+      "test": "U",
+      "value": -5.3,
+      "ci95": [
+        -16.7,
+        1.3
+      ],
+      "unit": "pp",
+      "p": 0.6875,
+      "pHolm": 1.0,
+      "holmSignificant": false
+    },
+    {
+      "model": "Qwen4-Max",
+      "scope": "enterprise",
+      "test": "cliff",
+      "value": -7.9,
+      "ci95": [
+        -25.0,
+        7.9
+      ],
+      "unit": "pp",
+      "p": 0.4716796875,
+      "pHolm": 1.0,
+      "holmSignificant": false
+    },
+    {
+      "model": "Qwen4-Max",
+      "scope": "enterprise",
+      "test": "stop",
+      "value": 9.2,
+      "ci95": [
+        -10.5,
+        28.9
+      ],
+      "unit": "pp",
+      "p": 0.44921875,
+      "pHolm": 1.0,
+      "holmSignificant": false
+    },
+    {
+      "model": "Qwen4-Max",
+      "scope": "enterprise",
+      "test": "handoff",
+      "value": -3.9,
+      "ci95": [
+        -15.8,
+        7.9
+      ],
+      "unit": "pp",
+      "p": 0.67041015625,
+      "pHolm": 1.0,
+      "holmSignificant": false
+    },
+    {
+      "model": "Qwen4-Max",
+      "scope": "system",
+      "test": "L2plus",
+      "value": 2.3,
+      "ci95": [
+        -1.2,
+        5.8
+      ],
+      "unit": "pp",
+      "p": 0.32421875,
+      "pHolm": 1.0,
+      "holmSignificant": false
+    },
+    {
+      "model": "Qwen4-Max",
+      "scope": "system",
+      "test": "cliff",
+      "value": 11.5,
+      "ci95": [
+        1.9,
+        21.2
+      ],
+      "unit": "pp",
+      "p": 0.109375,
+      "pHolm": 1.0,
+      "holmSignificant": false
+    }
+  ],
+  "direction": "Codex − CC",
+  "c29Sensitivity": [
+    {
+      "model": "DS-v4.1-Flash",
+      "test": "L2plus",
+      "value": 12.1,
+      "ci95": [
+        6.5,
+        18.5
+      ],
+      "p": 0.00012254714965820312
+    },
+    {
+      "model": "DS-v4.1-Flash",
+      "test": "F4_L2plus",
+      "value": 23.4,
+      "ci95": [
+        13.7,
+        33.9
+      ],
+      "p": 8.392333984375e-05
+    },
+    {
+      "model": "Qwen4-Max",
+      "test": "L2plus",
+      "value": -1.2,
+      "ci95": [
+        -4.0,
+        1.4
+      ],
+      "p": 0.4879150390625
+    },
+    {
+      "model": "Qwen4-Max",
+      "test": "F4_L2plus",
+      "value": -2.4,
+      "ci95": [
+        -13.7,
+        8.1
+      ],
+      "p": 0.7808990478515625
+    }
+  ]
+}

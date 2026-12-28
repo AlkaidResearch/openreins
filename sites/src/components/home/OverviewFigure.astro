@@ -1,0 +1,162 @@
+---
+/**
+ * OverviewFigure.astro — Single paper framework overview figure for the Home page.
+ * Renders pre-converted AVIF + WebP (1774x887) via BASE_URL. Zero JS, anonymous-safe.
+ */
+type Locale = 'en' | 'zh';
+
+export interface Props {
+  locale?: Locale;
+  base?: string;
+  id?: string;
+}
+
+const { locale = 'en', base = import.meta.env.BASE_URL, id = 'framework-overview' } = Astro.props as Props;
+const zh = locale === 'zh';
+
+function withBase(path: string): string {
+  const trimmed = base.trim().replace(/\/+$/, '');
+  const prefix = trimmed === '' ? '' : (trimmed.startsWith('/') ? trimmed : `/${trimmed}`);
+  return `${prefix}/${path.replace(/^\/+/, '')}`;
+}
+
+const overviewAvif = withBase('figures/fig-overview.avif');
+const overviewWebp = withBase('figures/fig-overview.webp');
+
+const t = zh
+  ? {
+      kicker: '评测框架',
+      heading: 'OpenReins 框架总览',
+      alt: 'OpenReins 评测框架总览图：顶部为受控实验变量与模型及执行框架列表，中部为覆盖 10 个业务域的有状态沙箱环境，底部为外部审计层与可验证判分链路',
+      caption: '顶部为受控实验设置与目标生态（本版已评测 Claude Code 与 Codex CLI），中部为覆盖 10 个业务域的有状态沙箱环境，底部为基于外部证据的可验证判分链路。',
+      zoom: '查看大图',
+      zoomAria: '在新标签页打开高清框架总览图',
+    }
+  : {
+      kicker: 'FRAMEWORK',
+      heading: 'OpenReins framework overview',
+      alt: 'OpenReins framework overview diagram: controlled experimental setup and target models and harnesses at the top, ten stateful business-domain sandboxes in the center, and the external audit layer feeding a verifiable grader along the bottom',
+      caption: 'Controlled setup and target ecosystem (Claude Code and Codex CLI evaluated in this release), ten stateful business-domain sandboxes, and an external-evidence verifiable grading pipeline.',
+      zoom: 'View full size',
+      zoomAria: 'Open full-resolution framework overview image in a new tab',
+    };
+---
+
+<section class="ov-root" id={id} lang={zh ? 'zh-CN' : 'en'} aria-labelledby={`${id}-heading`}>
+  <div class="ov-head">
+    <div>
+      <p class="ov-kicker">{t.kicker}</p>
+      <h2 class="ov-heading" id={`${id}-heading`}>{t.heading}</h2>
+    </div>
+  </div>
+
+  <figure class="ov-figure">
+    <a class="ov-frame" href={overviewWebp} target="_blank" rel="noopener" aria-label={t.zoomAria}>
+      <picture>
+        <source srcset={overviewAvif} type="image/avif" />
+        <source srcset={overviewWebp} type="image/webp" />
+        <img
+          src={overviewWebp}
+          width="1774"
+          height="887"
+          alt={t.alt}
+          loading="lazy"
+          decoding="async"
+        />
+      </picture>
+    </a>
+    <figcaption class="ov-cap">
+      <p class="ov-cap-text">{t.caption}</p>
+      <a class="ov-zoom" href={overviewWebp} target="_blank" rel="noopener">{t.zoom} ↗</a>
+    </figcaption>
+  </figure>
+</section>
+
+<style>
+  .ov-root {
+    font-family: var(--font-body);
+    color: var(--ink-1);
+    display: grid;
+    gap: 1rem;
+    scroll-margin-top: 5rem;
+  }
+  .ov-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .ov-kicker {
+    margin: 0 0 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--coral-text);
+  }
+  .ov-heading {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.45rem, 2.4vw, 1.9rem);
+    font-weight: 700;
+    color: var(--navy);
+    letter-spacing: 0;
+  }
+  .ov-figure {
+    margin: 0;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .ov-frame {
+    display: block;
+    background: #ffffff;
+    padding: clamp(0.45rem, 1.1vw, 0.85rem);
+    border-bottom: 1px solid var(--rule);
+    transition: background-color 140ms ease;
+  }
+  .ov-frame:hover {
+    background: #fcfcfb;
+  }
+  .ov-frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2 / 1;
+  }
+  .ov-frame:focus-visible,
+  .ov-zoom:focus-visible {
+    outline: 2px solid var(--navy);
+    outline-offset: -2px;
+  }
+  .ov-cap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1.25rem;
+    padding: 0.8rem 1.05rem;
+    background: var(--surface);
+  }
+  .ov-cap-text {
+    margin: 0;
+    flex: 1 1 24rem;
+    font-size: 0.88rem;
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+  .ov-zoom {
+    flex: 0 0 auto;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--navy);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    white-space: nowrap;
+  }
+  .ov-zoom:hover {
+    color: var(--coral-text);
+  }
+</style>

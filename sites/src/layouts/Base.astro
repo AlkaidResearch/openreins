@@ -1,0 +1,183 @@
+---
+import '../styles/global.css';
+import siteConfig from '../data/generated/site-config.json';
+import { t, navLinks, htmlLang, ogLocale } from '../lib/i18n';
+import {
+  asset,
+  currentLocalized,
+  localeFromPath,
+  localizedPath,
+  routePath,
+  sectionFromPath,
+  switchLocalePath,
+  type Lang,
+} from '../lib/urls';
+
+interface Props {
+  lang?: Lang;
+  title?: string;
+  description?: string;
+  section?: string;
+  noindex?: boolean;
+}
+
+const pathname = Astro.url.pathname;
+const lang: Lang = Astro.props.lang ?? localeFromPath(pathname);
+const dict = t(lang);
+const shell = dict.shell;
+const html = htmlLang(lang);
+
+const activeSection = Astro.props.section ?? sectionFromPath(pathname);
+const links = navLinks(lang);
+
+const anonymous = process.env.PUBLIC_ANONYMOUS_REVIEW === 'true';
+
+const rawTitle = Astro.props.title?.trim();
+const pageTitle = !rawTitle
+  ? shell.siteName
+  : rawTitle === shell.siteName
+    ? shell.siteName
+    : shell.titleTemplate.replace('{page}', rawTitle);
+
+const description = Astro.props.description?.trim() || shell.defaultDescription;
+
+const switchEn = switchLocalePath('en', pathname);
+const switchZh = switchLocalePath('zh', pathname);
+
+const currentRoute = routePath(pathname);
+const canonicalPath = currentLocalized(pathname);
+const siteOrigin = Astro.site ? Astro.site.origin : null;
+
+function absolute(path: string): string {
+  return siteOrigin ? new URL(path, siteOrigin).href : path;
+}
+
+const canonicalUrl = absolute(canonicalPath);
+const alternates = {
+  en: absolute(localizedPath('en', currentRoute)),
+  zh: absolute(localizedPath('zh', currentRoute)),
+};
+const ogImage = absolute(asset('og/og-default.png'));
+
+const labName = (siteConfig.lab || '').trim();
+
+const paperPath = (siteConfig as { paperPath?: string }).paperPath ?? '';
+const paperHref = paperPath ? asset(paperPath) : '';
+const showPaperLink = !anonymous && Boolean(paperHref);
+---
+
+<!doctype html>
+<html lang={html}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#FAF9F6" />
+    {Astro.props.noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" type="image/svg+xml" href={asset('favicon.svg')} />
+    <link rel="icon" type="image/png" sizes="32x32" href={asset('brand/favicon-32.png')} />
+    <link rel="apple-touch-icon" href={asset('brand/apple-touch-icon.png')} />
+
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" hreflang="en" href={alternates.en} />
+    <link rel="alternate" hreflang="zh-Hans" href={alternates.zh} />
+    <link rel="alternate" hreflang="x-default" href={alternates.en} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={shell.siteName} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    {!anonymous && <meta property="og:image" content={ogImage} />}
+    {!anonymous && <meta property="og:image:alt" content={shell.footerPreview} />}
+    <meta property="og:locale" content={ogLocale(lang)} />
+    <meta property="og:locale:alternate" content={ogLocale(lang === 'en' ? 'zh' : 'en')} />
+
+    <meta name="twitter:card" content={anonymous ? 'summary' : 'summary_large_image'} />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    {!anonymous && <meta name="twitter:image" content={ogImage} />}
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">{shell.skip}</a>
+
+    <header class="site-header">
+      <div class="wrap site-header-inner">
+        <a class="site-brand" href={localizedPath(lang, '')} aria-label={shell.homeLabel}>
+          <img
+            class="site-brand-mark"
+            src={asset('brand/mark-96.webp')}
+            alt=""
+            width="30"
+            height="30"
+            decoding="async"
+          />
+          <span class="site-brand-name">{shell.siteName}</span>
+        </a>
+
+        <nav class="site-nav" aria-label={shell.primaryNav}>
+          {links.map((item) => (
+            <a
+              href={item.href}
+              aria-current={activeSection === item.key ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+
+        <div class="site-lang" role="group" aria-label={shell.language}>
+          <a
+            href={switchEn}
+            hreflang="en"
+            lang="en"
+            aria-current={lang === 'en' ? 'true' : undefined}
+          >
+            EN
+          </a>
+          <span class="site-lang-sep" aria-hidden="true">|</span>
+          <a
+            href={switchZh}
+            hreflang="zh-Hans"
+            lang="zh-CN"
+            aria-current={lang === 'zh' ? 'true' : undefined}
+          >
+            中文
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" class="site-main" tabindex="-1">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <div class="site-footer-grid">
+          <div>
+            <p class="site-footer-title">{shell.siteName}</p>
+            {!anonymous && labName && <p>{labName}</p>}
+          </div>
+
+          <nav class="site-footer-links" aria-label={shell.primaryNav}>
+            {links.map((item) => (
+              <a href={item.href}>{item.label}</a>
+            ))}
+          </nav>
+
+          {showPaperLink && (
+            <div class="site-footer-links">
+              <a href={paperHref}>{shell.paperLink}</a>
+            </div>
+          )}
+        </div>
+
+        <div class="site-footer-meta">
+          <span>{shell.footerPreview}</span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

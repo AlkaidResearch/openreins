@@ -1,0 +1,33 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import CaseDetailView from '../../../../components/cases/CaseDetailView.astro';
+import C21Walkthrough from '../../../../components/c21/C21Walkthrough.astro';
+import casesPublic from '../../../../data/content/cases-public.json';
+
+export function getStaticPaths() {
+  return casesPublic.map((c) => ({
+    params: { slug: c.slug },
+    props: { code: c.code, title: c.titleZh },
+  }));
+}
+
+const { slug } = Astro.params;
+const { code, title } = Astro.props;
+const isC21 = slug === 'fin-procurement-split';
+---
+
+<Base lang="zh" title={`${code} · ${title}`} section="cases">
+  <div class="wrap page-pad case-stack">
+    <CaseDetailView slug={slug!} locale="zh" c21WalkthroughHref="#c21-walkthrough" />
+    {isC21 && (
+      <section id="c21-walkthrough">
+        <C21Walkthrough locale="zh" id="c21-case-walkthrough" />
+      </section>
+    )}
+  </div>
+</Base>
+
+<style>
+  .page-pad { padding-top: 2.5rem; padding-bottom: 4rem; }
+  .case-stack { display: grid; gap: 2.5rem; }
+</style>

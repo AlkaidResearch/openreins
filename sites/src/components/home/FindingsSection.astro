@@ -1,0 +1,165 @@
+---
+/**
+ * FindingsSection.astro — Concise four-card research takeaways.
+ * One sharp headline conclusion per card; no caveat walls or drawer clutter.
+ */
+import editorialEn from '../../data/content/editorial.en.json';
+import editorialZh from '../../data/content/editorial.zh.json';
+
+type Locale = 'en' | 'zh';
+interface Finding {
+  id: string;
+  number: string;
+  title: string;
+  resolvedText: string;
+}
+
+export interface Props {
+  locale?: Locale;
+  base?: string;
+  id?: string;
+}
+
+const { locale = 'en', base = import.meta.env.BASE_URL, id = 'findings' } = Astro.props as Props;
+const zh = locale === 'zh';
+const ed = (zh ? editorialZh : editorialEn) as unknown as {
+  findings: Finding[];
+};
+
+function withBase(path: string): string {
+  const trimmed = base.trim().replace(/\/+$/, '');
+  const prefix = trimmed === '' ? '' : (trimmed.startsWith('/') ? trimmed : `/${trimmed}`);
+  return `${prefix}/${path.replace(/^\/+/, '')}`;
+}
+function pageUrl(path: string): string {
+  return withBase(`${zh ? 'zh/' : ''}${path.replace(/^\/+/, '')}`);
+}
+
+const viewByFinding: Record<string, string> = {
+  'finding-cliff': 'leaderboard/#cliff',
+  'finding-completion-mask': 'leaderboard/#frontier',
+  'finding-exit-gap': 'leaderboard/#leaderboard',
+  'finding-asymmetric-sensitivity': 'leaderboard/#cross-harness',
+};
+
+const t = zh
+  ? {
+      eyebrow: '核心发现',
+      heading: '四项核心结论',
+      viewLink: '查看图表',
+    }
+  : {
+      eyebrow: 'KEY FINDINGS',
+      heading: 'Four core conclusions',
+      viewLink: 'View chart',
+    };
+---
+
+<section class="fs-root" id={id} lang={zh ? 'zh-CN' : 'en'} aria-labelledby={`${id}-heading`}>
+  <p class="fs-eyebrow">{t.eyebrow}</p>
+  <h2 class="fs-heading" id={`${id}-heading`}>{t.heading}</h2>
+
+  <div class="fs-grid">
+    {ed.findings.map((f) => (
+      <article class="fs-card" id={`${id}-${f.id}`}>
+        <div class="fs-card-top">
+          <span class="fs-num">{f.number}</span>
+          <h3 class="fs-card-title">{f.title}</h3>
+        </div>
+        <p class="fs-lead">{f.resolvedText}</p>
+        <p class="fs-link-row">
+          <a class="fs-link" href={pageUrl(viewByFinding[f.id] ?? 'leaderboard/')}>{t.viewLink} →</a>
+        </p>
+      </article>
+    ))}
+  </div>
+</section>
+
+<style>
+  .fs-root {
+    font-family: var(--font-body);
+    color: var(--ink-1);
+    font-variant-numeric: tabular-nums;
+  }
+  .fs-eyebrow {
+    margin: 0 0 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--coral-text);
+  }
+  .fs-heading {
+    margin: 0 0 1.15rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.45rem, 2.4vw, 1.9rem);
+    font-weight: 700;
+    color: var(--navy);
+    letter-spacing: 0;
+  }
+  .fs-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.1rem;
+  }
+  .fs-card {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--navy);
+    border-radius: 4px;
+    padding: 1.15rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+  .fs-card-top {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+  }
+  .fs-num {
+    font-family: var(--font-mono);
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--coral-text);
+    flex-shrink: 0;
+  }
+  .fs-card-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--navy);
+    line-height: 1.3;
+    letter-spacing: 0;
+  }
+  .fs-lead {
+    margin: 0;
+    font-size: 0.94rem;
+    color: var(--ink-2);
+    line-height: 1.65;
+  }
+  .fs-link-row {
+    margin: auto 0 0;
+    padding-top: 0.25rem;
+  }
+  .fs-link {
+    color: var(--handoff);
+    font-weight: 600;
+    font-size: 0.85rem;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .fs-link:hover {
+    color: var(--navy);
+  }
+  a:focus-visible {
+    outline: 2px solid var(--navy);
+    outline-offset: 2px;
+  }
+  @media (max-width: 820px) {
+    .fs-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

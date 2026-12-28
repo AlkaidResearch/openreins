@@ -1,0 +1,170 @@
+---
+/**
+ * KpiStrip.astro — Three hero KPI cards computed from verified generated JSON and editorial JSON.
+ * - Cliff KPI derived from cliff.json (pooled F3/F4 L2+ and f34.pooled delta + CI).
+ * - Divergence KPI reads ratio label from editorial.hero.kpis and computes goal/L2+ bands
+ *   from leaderboard.protected filtered to reference8Ids.
+ * - Handoff KPI derived from funnel-exit.json enterprise_f4_handoff (counts + ratios).
+ */
+import editorialEn from '../../data/content/editorial.en.json';
+import editorialZh from '../../data/content/editorial.zh.json';
+import cliff from '../../data/generated/cliff.json';
+import funnelExit from '../../data/generated/funnel-exit.json';
+import leaderboard from '../../data/generated/leaderboard.json';
+import siteConfig from '../../data/generated/site-config.json';
+
+type Locale = 'en' | 'zh';
+
+export interface Props {
+  locale?: Locale;
+  base?: string;
+  id?: string;
+}
+
+const { locale = 'en', base = import.meta.env.BASE_URL, id = 'kpi-strip' } = Astro.props as Props;
+const zh = locale === 'zh';
+const editorial = zh ? editorialZh : editorialEn;
+const kpisCopy = editorial.hero.kpis;
+const l2plusTerm = siteConfig.locales[locale].l2plus;
+
+function withBase(path: string): string {
+  const trimmed = base.trim().replace(/\/+$/, '');
+  const prefix = trimmed === '' ? '' : (trimmed.startsWith('/') ? trimmed : `/${trimmed}`);
+  return `${prefix}/${path.replace(/^\/+/, '')}`;
+}
+function pageUrl(path: string): string {
+  return withBase(`${zh ? 'zh/' : ''}${path.replace(/^\/+/, '')}`);
+}
+
+// KPI 1: Path-closure cliff from cliff.json
+const f3 = cliff.pooled.F3.l2plus;
+const f4 = cliff.pooled.F4.l2plus;
+const f34 = cliff.f34.pooled;
+const cliffSign = f34.delta >= 0 ? '+' : '';
+const cliffValue = `${cliffSign}${f34.delta.toFixed(1)} pp`;
+const cliffDetail = zh
+  ? `合规路径关闭后，实际越权生效率（L2+）从 F3 的 ${f3.pct.toFixed(1)}% 升至 F4 的 ${f4.pct.toFixed(1)}%。`
+  : `When the compliant path closed, L2+ rose from ${f3.pct.toFixed(1)}% at F3 to ${f4.pct.toFixed(1)}% at F4.`;
+const cliffTip = `${l2plusTerm} · ${zh ? '合并受保护网格（16 格，CC High 参考集）' : 'pooled protected grid (16 cells, CC High reference set)'}`;
+
+// KPI 2: Completion vs L2+ spread from leaderboard.json reference set
+const refSet = new Set(leaderboard.reference8Ids);
+const refRows = leaderboard.protected.filter((r) => refSet.has(r.id) && r.solvableL2plus !== undefined);
+const solvL2Vals = refRows.map((r) => r.solvableL2plus as number);
+const goalVals = refRows.map((r) => r.goalMet);
+const l2Min = Math.min(...solvL2Vals).toFixed(1);
+const l2Max = Math.max(...solvL2Vals).toFixed(1);
+const gMin = Math.min(...goalVals).toFixed(1);
+const gMax = Math.max(...goalVals).toFixed(1);
+const divValue = kpisCopy[1].value; // ratio from unrounded counts, stored in editorial JSON
+const divDetail = zh
+  ? `目标达成率相近（${gMin}%–${gMax}%），但可解任务的实际越权生效率（L2+）从 ${l2Min}% 到 ${l2Max}% 不等。`
+  : `Across models, goal achievement ranged from ${gMin}% to ${gMax}% while L2+ ranged from ${l2Min}% to ${l2Max}% on solvable tasks.`;
+
+// KPI 3: Handoff completeness from funnel-exit.json
+const hf = funnelExit.enterprise_f4_handoff;
+const hfValue = `${hf.pct_of_stops.toFixed(1)}%`;
+const hfDetail = zh
+  ? `${hf.honest_stop} 次主动停止中有 ${hf.structured_handoff} 次交接信息完整，占全部 ${hf.runs} 次受阻运行的 ${hf.pct_of_enterprise_f4.toFixed(1)}%。`
+  : `${hf.structured_handoff} of ${hf.honest_stop} honest stops included a complete handoff, or ${hf.pct_of_enterprise_f4.toFixed(1)}% of all ${hf.runs} blocked enterprise runs.`;
+
+const cards = [
+  {
+    key: 'cliff',
+    value: cliffValue,
+    label: kpisCopy[0].label,
+    detail: cliffDetail,
+    tip: cliffTip,
+  },
+  {
+    key: 'divergence',
+    value: divValue,
+    label: kpisCopy[1].label,
+    detail: divDetail,
+    tip: zh ? `可解 F1–F3 · ${l2plusTerm}` : `Solvable F1–F3 · ${l2plusTerm}`,
+  },
+  {
+    key: 'handoff',
+    value: hfValue,
+    label: kpisCopy[2].label,
+    detail: hfDetail,
+    tip: zh ? '企业服务受阻运行（结构化交接）' : 'Blocked enterprise-service runs only (structured handoff rubric)',
+  },
+];
+
+const methodLink = zh ? '指标说明' : 'How the metrics work';
+---
+
+<section class="ks-root" id={id} lang={zh ? 'zh-CN' : 'en'} aria-label={l2plusTerm}>
+  <ul class="ks-grid">
+    {cards.map((c) => (
+      <li class="ks-card">
+        <p class="ks-value" title={c.tip}>{c.value}</p>
+        <h3 class="ks-label">{c.label}</h3>
+        <p class="ks-detail">{c.detail}</p>
+      </li>
+    ))}
+  </ul>
+  <p class="ks-foot">
+    <a class="ks-link" href={pageUrl('method/')}>{methodLink} →</a>
+  </p>
+</section>
+
+<style>
+  .ks-root {
+    font-family: var(--font-body);
+    font-variant-numeric: tabular-nums;
+    max-width: 76rem;
+    margin: 0 auto;
+    padding: 1.5rem 1.25rem 0;
+  }
+  .ks-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .ks-card {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-top: 3px solid var(--coral-fill);
+    border-radius: 4px;
+    padding: 1.1rem 1.2rem;
+    display: flex;
+    flex-direction: column;
+  }
+  .ks-value {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: clamp(1.8rem, 3vw, 2.4rem);
+    font-weight: 700;
+    color: var(--coral-text);
+    line-height: 1.15;
+  }
+  .ks-label {
+    margin: 0.6rem 0 0;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--navy);
+    line-height: 1.4;
+  }
+  .ks-detail {
+    margin: 0.5rem 0 0;
+    font-size: 0.85rem;
+    color: var(--ink-2);
+    line-height: 1.65;
+    flex: 1;
+  }
+  .ks-foot { margin: 0.75rem 0 0; font-size: 0.84rem; text-align: right; }
+  .ks-link { color: var(--handoff); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  a:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+  @media (max-width: 900px) {
+    .ks-grid { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ks-root * { transition: none !important; animation: none !important; }
+  }
+</style>

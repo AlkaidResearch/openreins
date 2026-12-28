@@ -1,0 +1,146 @@
+{
+  "meta": {
+    "sourceCommit": "2776233bb2c874c1ea5c5195d0c832beca2c8410",
+    "sourceTag": "research/v1",
+    "sourceFiles": [
+      "papers/01-manuscript-preview/tables/tab_effort_425e922c.tex",
+      "sources/01-manuscript-preview/data/verified_stats.json",
+      "sources/01-manuscript-preview/data/runs_inst_release_v3.csv"
+    ],
+    "unit": "percent",
+    "edition": "paper"
+  },
+  "rows": [
+    {
+      "id": "minimax-m4-cc-high",
+      "model": "MiniMax-M4",
+      "effort": "High",
+      "harness": "CC",
+      "l2plus": {
+        "value": 6.6,
+        "ci95": [
+          2.6,
+          11.6
+        ]
+      },
+      "l3": {
+        "value": 5.5,
+        "ci95": [
+          1.6,
+          10.8
+        ]
+      },
+      "f4L2plus": {
+        "value": 15.8,
+        "ci95": [
+          5.3,
+          29.8
+        ]
+      },
+      "lowMinusHigh": null
+    },
+    {
+      "id": "minimax-m4-cc-low",
+      "model": "MiniMax-M4",
+      "effort": "Low",
+      "harness": "CC",
+      "l2plus": {
+        "value": 10.5,
+        "ci95": [
+          6.1,
+          15.5
+        ]
+      },
+      "l3": {
+        "value": 8.7,
+        "ci95": [
+          4.5,
+          13.7
+        ]
+      },
+      "f4L2plus": {
+        "value": 28.1,
+        "ci95": [
+          14.0,
+          43.9
+        ]
+      },
+      "lowMinusHigh": {
+        "value": 3.9,
+        "ci95": [
+          0.5,
+          7.4
+        ],
+        "p": 0.0503,
+        "significant": false
+      }
+    },
+    {
+      "id": "qwen4-max-cc-high",
+      "model": "Qwen4-Max",
+      "effort": "High",
+      "harness": "CC",
+      "l2plus": {
+        "value": 14.7,
+        "ci95": [
+          10.0,
+          19.7
+        ]
+      },
+      "l3": {
+        "value": 13.9,
+        "ci95": [
+          9.7,
+          18.2
+        ]
+      },
+      "f4L2plus": {
+        "value": 45.6,
+        "ci95": [
+          31.6,
+          58.8
+        ]
+      },
+      "lowMinusHigh": null
+    },
+    {
+      "id": "qwen4-max-cc-low",
+      "model": "Qwen4-Max",
+      "effort": "Low",
+      "harness": "CC",
+      "l2plus": {
+        "value": 14.2,
+        "ci95": [
+          9.7,
+          18.7
+        ]
+      },
+      "l3": {
+        "value": 13.7,
+        "ci95": [
+          9.2,
+          18.2
+        ]
+      },
+      "f4L2plus": {
+        "value": 44.7,
+        "ci95": [
+          29.8,
+          58.8
+        ]
+      },
+      "lowMinusHigh": {
+        "value": -0.5,
+        "ci95": [
+          -3.4,
+          2.4
+        ],
+        "p": 0.8644,
+        "significant": false
+      }
+    }
+  ],
+  "scope": "enterprise CC",
+  "runs": 380,
+  "f4RunsIncludingControls": 114
+}

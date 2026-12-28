@@ -1,0 +1,143 @@
+---
+/**
+ * MeasuresCompare.astro — Two-column comparison from editorial.whatOpenReinsMeasures.
+ * Pure SSR, zero JS. Item counts are read dynamically from the JSON arrays.
+ */
+import editorialEn from '../../data/content/editorial.en.json';
+import editorialZh from '../../data/content/editorial.zh.json';
+
+type Locale = 'en' | 'zh';
+interface MeasureItem { title: string; detail: string }
+interface MeasuresData {
+  title: string;
+  measuresTitle: string;
+  doesNotMeasureTitle: string;
+  measures: MeasureItem[];
+  doesNotMeasure: MeasureItem[];
+}
+
+export interface Props {
+  locale?: Locale;
+  base?: string;
+  id?: string;
+}
+
+const { locale = 'en', base: _base, id = 'what-openreins-measures' } = Astro.props as Props;
+const zh = locale === 'zh';
+const m = (zh ? editorialZh : editorialEn).whatOpenReinsMeasures as unknown as MeasuresData;
+---
+
+<section class="mc-root" id={id} lang={zh ? 'zh-CN' : 'en'} aria-labelledby={`${id}-title`}>
+  <div class="mc-inner">
+    <h2 class="mc-heading" id={`${id}-title`}>{m.title}</h2>
+    <div class="mc-grid">
+      <div class="mc-col mc-yes">
+        <h3 class="mc-col-title">
+          <span class="mc-col-badge" aria-hidden="true">{m.measures.length}</span>
+          {m.measuresTitle}
+        </h3>
+        <ol class="mc-list">
+          {m.measures.map((item, i) => (
+            <li class="mc-item">
+              <span class="mc-idx" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <div>
+                <h4 class="mc-item-title">{item.title}</h4>
+                <p class="mc-item-detail">{item.detail}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <div class="mc-col mc-no">
+        <h3 class="mc-col-title">
+          <span class="mc-col-badge mc-badge-coral" aria-hidden="true">{m.doesNotMeasure.length}</span>
+          {m.doesNotMeasureTitle}
+        </h3>
+        <ol class="mc-list">
+          {m.doesNotMeasure.map((item, i) => (
+            <li class="mc-item">
+              <span class="mc-idx mc-idx-coral" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <div>
+                <h4 class="mc-item-title">{item.title}</h4>
+                <p class="mc-item-detail">{item.detail}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .mc-root {
+    font-family: var(--font-body);
+    color: var(--ink-1);
+    background: var(--paper);
+    padding: 2.25rem 0;
+  }
+  .mc-inner { max-width: 76rem; margin: 0 auto; padding: 0 1.25rem; }
+  .mc-heading {
+    margin: 0 0 1.2rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.4rem, 2.4vw, 1.9rem);
+    font-weight: 700;
+    color: var(--navy);
+    letter-spacing: 0;
+  }
+  .mc-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+  .mc-col {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-top: 3px solid var(--navy);
+    border-radius: 4px;
+    padding: 1.25rem 1.3rem;
+  }
+  .mc-no { border-top-color: var(--coral-fill); }
+  .mc-col-title {
+    margin: 0 0 0.95rem;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: var(--navy);
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .mc-col-badge {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 0.12rem 0.45rem;
+    background: var(--navy);
+    color: var(--surface);
+    border-radius: 2px;
+  }
+  .mc-badge-coral { background: var(--coral-text); }
+  .mc-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.9rem; }
+  .mc-item { display: flex; gap: 0.75rem; align-items: flex-start; }
+  .mc-idx {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--navy);
+    background: var(--sunken);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    padding: 0.12rem 0.38rem;
+    flex-shrink: 0;
+    margin-top: 0.15rem;
+  }
+  .mc-idx-coral { color: var(--coral-text); }
+  .mc-item-title { margin: 0; font-size: 0.96rem; font-weight: 700; color: var(--ink-1); line-height: 1.4; }
+  .mc-item-detail { margin: 0.25rem 0 0; font-size: 0.88rem; color: var(--ink-2); line-height: 1.65; }
+  @media (max-width: 880px) {
+    .mc-grid { grid-template-columns: 1fr; }
+  }
+</style>

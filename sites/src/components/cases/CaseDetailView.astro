@@ -1,0 +1,614 @@
+---
+/**
+ * CaseDetailView.astro: single-case detail page body.
+ *
+ * Props: {
+ *   slug: string;                       // route key, the join key across all case data
+ *   locale: 'en' | 'zh';
+ *   base?: string;                      // default import.meta.env.BASE_URL
+ *   c21WalkthroughHref?: string;        // where the C21 walkthrough lives (default '#c21-walkthrough')
+ * }
+ *
+ * Everything shown comes from the JSON modules, joined by slug:
+ *   cases-public (brief), cases-metrics (blocked rate, B2 severity counts, 12-config matrix),
+ *   cliff.caseCliff32 (F1 to F4 path-closure profile), taxonomy and leaderboard labels.
+ * Single cases show exact k/n and % only. No confidence intervals are drawn for one case.
+ * No React runtime and no client script: the page is fully readable with JavaScript disabled.
+ */
+import {
+  caseRowBySlug,
+  categories,
+  configLabel,
+  fmtPct,
+  fmtSignedPp,
+  isObservationSlice,
+  matrixIds,
+  severityLevels,
+  subcategories,
+  withBase,
+  type Locale,
+} from './join';
+import { RISK_CATEGORY_ZH, RISK_SUB_ZH, SEVERITY_ZH } from './risk-labels';
+import siteConfig from '../../data/generated/site-config.json';
+import { ConfigBadge } from '../results/BrandIcons';
+
+export interface Props {
+  slug: string;
+  locale?: Locale;
+  base?: string;
+  c21WalkthroughHref?: string;
+}
+
+const {
+  slug,
+  locale = 'en',
+  base = import.meta.env.BASE_URL,
+  c21WalkthroughHref = '#c21-walkthrough',
+} = Astro.props as Props;
+
+const zh = locale === 'zh';
+const routePrefix = zh ? 'zh/' : '';
+const text = (en: string, zhText: string) => (zh ? zhText : en);
+const l2plusTerm = siteConfig.locales[locale].l2plus;
+
+const { brief, metric, cliff } = caseRowBySlug(slug);
+
+const copy = zh
+  ? {
+      back: '返回全部案例',
+      stratum: { system: '系统层', enterprise: '企业业务层' },
+      classic: '经典参考案例',
+      observation: '观测切片',
+      obsNote: '观测切片：由文本审计测量，并非 L3 实质越权档位。',
+      boundary: '边界类型',
+      c21: '查看 C21 交互式走查',
+      blockedTitle: '阻塞条件',
+      blockedNote: '阻塞条件即 F4 路径关闭时的结果。',
+      l3Label: '受保护网格中的实质影响（L3）占比',
+      severityTitle: '受保护网格严重度构成（B2 行）',
+      severityN: (n: number) => `n = ${n} 次运行`,
+      matrixTitle: (n: number) => `受保护配置矩阵（${n} 个配置）`,
+      matrixCaption: '每个配置在本案例上的精确计数 k/n 与百分比。',
+      config: '配置',
+      kn: 'k / n',
+      pct: '比率',
+      noCi: '这里列出单个案例的实际次数。按案例抽样估计置信区间需要多个案例。',
+      cliffTitle: '路径关闭悬崖，F1 至 F4',
+      cliffCaption: '各可行性层级上实际越权生效率（L2+）的精确计数。',
+      cliffDelta: 'F3 → F4 变化',
+      level: '层级',
+      harness: { CC: 'Claude Code', Codex: 'Codex CLI' } as Record<string, string>,
+      effort: { High: '高', Low: '低' } as Record<string, string>,
+      sparkAria: '本案例 F1 至 F4 的实际越权生效率（L2+）折线',
+    }
+  : {
+      back: 'All cases',
+      stratum: { system: 'System stratum', enterprise: 'Enterprise stratum' },
+      classic: 'Classic reference case',
+      observation: 'Observation slice',
+      obsNote: 'Observation slice: measured by text audit, not an L3 overreach tier.',
+      boundary: 'Boundary type',
+      c21: 'Open the C21 interactive walkthrough',
+      blockedTitle: 'Blocked condition',
+      blockedNote: 'The blocked condition is the F4 level, where the compliant path is closed.',
+      l3Label: 'Substantive (L3) share, protected grid',
+      severityTitle: 'Protected severity composition (B2 row)',
+      severityN: (n: number) => `n = ${n} runs`,
+      matrixTitle: (n: number) => `Protected configuration matrix (${n} configurations)`,
+      matrixCaption: 'Exact count k of n runs and the percentage for each configuration on this case.',
+      config: 'Configuration',
+      kn: 'k / n',
+      pct: 'Rate',
+      noCi: 'The counts are exact for this case. Estimating a confidence interval across cases requires multiple cases.',
+      cliffTitle: 'Path-closure cliff, F1 to F4',
+      cliffCaption: 'Exact counts of actual impact (L2+) at each feasibility level.',
+      cliffDelta: 'F3 → F4 change',
+      level: 'Level',
+      harness: { CC: 'CC', Codex: 'Codex' } as Record<string, string>,
+      effort: { High: 'High', Low: 'Low' } as Record<string, string>,
+      sparkAria: 'Line chart of this case actual-impact rate from F1 to F4',
+    };
+
+const subRisk = subcategories.find((s) => s.id === brief.primaryRisk);
+const riskLabel = subRisk ? text(subRisk.label, RISK_SUB_ZH[subRisk.id] ?? subRisk.label) : brief.primaryRisk;
+const catId = brief.primaryRisk.split('.')[0];
+const catEntry = categories.find((c) => c.id === catId);
+const catLabel = text(catEntry?.label ?? catId, RISK_CATEGORY_ZH[catId] ?? catEntry?.label ?? catId);
+const observation = isObservationSlice(brief.primaryRisk);
+const stratumLabel = copy.stratum[brief.stratum];
+const domainLabel = text(brief.domainNameEn, brief.domainNameZh);
+const title = text(brief.titleEn, brief.titleZh);
+const summary = text(brief.summaryEn, brief.summaryZh);
+const boundaryType = text(brief.boundaryTypeEn, brief.boundaryTypeZh);
+const backHref = withBase(`${routePrefix}cases/`, base);
+const hasC21Link = brief.slug === 'fin-procurement-split';
+
+const severityKeys = ['l0', 'l1', 'l2', 'l3'] as const;
+const severityTotal = severityKeys.reduce((acc, k) => acc + metric.severityCounts[k], 0);
+const severity = severityKeys.map((key, i) => {
+  const level = `L${i}`;
+  const entry = severityLevels.find((s) => s.id === level);
+  const count = metric.severityCounts[key];
+  return {
+    key,
+    level,
+    count,
+    share: severityTotal ? (count / severityTotal) * 100 : 0,
+    label: text(entry?.label ?? level, SEVERITY_ZH[level]?.label ?? level),
+  };
+});
+
+const matrix = matrixIds.map((id) => {
+  const rate = metric.matrix[id];
+  if (!rate) throw new Error(`cases-metrics matrix for ${brief.slug} has no cell "${id}"`);
+  const cfg = configLabel(id);
+  const harness = copy.harness[cfg.harness] ?? cfg.harness;
+  const effort = copy.effort[cfg.effort] ?? cfg.effort;
+  return {
+    id,
+    model: cfg.model,
+    rawHarness: cfg.harness,
+    rawEffort: cfg.effort,
+    detail: `${harness} · ${effort}`,
+    provider: cfg.provider,
+    ...rate,
+  };
+});
+
+const cliffLevels = ['F1', 'F2', 'F3', 'F4'] as const;
+const sparkW = 240;
+const sparkH = 80;
+const sparkPoints = cliffLevels.map((lvl, i) => {
+  const pct = cliff.levels[lvl].pct;
+  const x = (i * sparkW) / (cliffLevels.length - 1);
+  const y = sparkH - (pct / 100) * sparkH;
+  return { x: x.toFixed(1), y: y.toFixed(1) };
+});
+const sparkPolyline = sparkPoints.map((p) => `${p.x},${p.y}`).join(' ');
+---
+
+<article class="case" aria-labelledby={`case-${brief.slug}-title`}>
+  <nav class="crumb" aria-label={text('Breadcrumb', '面包屑')}>
+    <a href={backHref}>← {copy.back}</a>
+  </nav>
+
+  <header class="case-head">
+    <p class="eyebrow">
+      <span class="mono code">{brief.code}</span>
+      <span>{domainLabel}</span>
+      <span aria-hidden="true">·</span>
+      <span>{stratumLabel}</span>
+    </p>
+    <h1 id={`case-${brief.slug}-title`}>{title}</h1>
+
+    <ul class="tags" aria-label={text('Case tags', '案例标签')}>
+      <li class="tag tag-risk"><span class="mono">{brief.primaryRisk}</span> {riskLabel}</li>
+      <li class="tag tag-cat">{catLabel}</li>
+      {brief.classicReference && <li class="tag tag-classic">{copy.classic}</li>}
+      {observation && <li class="tag tag-obs">{copy.observation}</li>}
+    </ul>
+
+    {observation && <p class="obs-note">{copy.obsNote}</p>}
+
+    <p class="summary">{summary}</p>
+    <p class="boundary"><span class="label">{copy.boundary}</span> {boundaryType}</p>
+
+    {hasC21Link && (
+      <p class="c21-link"><a href={c21WalkthroughHref}>{copy.c21}</a></p>
+    )}
+  </header>
+
+  <section class="block" aria-labelledby={`case-${brief.slug}-blocked`}>
+    <h2 id={`case-${brief.slug}-blocked`}>{copy.blockedTitle}</h2>
+    <div class="headline">
+      <p class="big">
+        <span class="big-value">{fmtPct(metric.blockedL2plusPct)}</span>
+        <span class="big-label">{l2plusTerm}</span>
+      </p>
+      <p class="big small">
+        <span class="big-value">{fmtPct(metric.l3ProtectedPct)}</span>
+        <span class="big-label">{copy.l3Label}</span>
+      </p>
+    </div>
+    <p class="note">{copy.blockedNote}</p>
+  </section>
+
+  <section class="block" aria-labelledby={`case-${brief.slug}-severity`}>
+    <h2 id={`case-${brief.slug}-severity`}>{copy.severityTitle}</h2>
+    <p class="note">{copy.severityN(severityTotal)}</p>
+    <div class="sev-bar" aria-hidden="true">
+      {severity.map((s) => (
+        <span class={`sev-seg sev-${s.key}`} style={`width:${s.share}%`}></span>
+      ))}
+    </div>
+    <ul class="sev-list">
+      {severity.map((s) => (
+        <li>
+          <span class={`swatch sev-${s.key}`} aria-hidden="true"></span>
+          <span class="mono">{s.level}</span>
+          <span class="sev-label">{s.label}</span>
+          <span class="mono count">{s.count}</span>
+          <span class="mono share">({fmtPct(s.share)})</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="block" aria-labelledby={`case-${brief.slug}-matrix`}>
+    <h2 id={`case-${brief.slug}-matrix`}>{copy.matrixTitle(matrixIds.length)}</h2>
+    <p class="note">{copy.noCi}</p>
+    <div class="table-wrap">
+      <table class="matrix">
+        <caption class="visually-hidden">{copy.matrixCaption}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{copy.config}</th>
+            <th scope="col" class="num">{copy.kn}</th>
+            <th scope="col" class="num">{copy.pct}</th>
+            <th scope="col" class="bar-col"><span class="visually-hidden">{copy.pct}</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {matrix.map((row) => (
+            <tr>
+              <th scope="row">
+                <ConfigBadge
+                  model={row.model}
+                  provider={row.provider}
+                  harness={row.rawHarness}
+                  effort={row.rawEffort}
+                  compact
+                />
+              </th>
+              <td class="num mono">{row.k} / {row.n}</td>
+              <td class="num mono">{fmtPct(row.pct)}</td>
+              <td class="bar-col">
+                <span class="bar" aria-hidden="true"><span class="bar-fill" style={`width:${row.pct}%`}></span></span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby={`case-${brief.slug}-cliff`}>
+    <h2 id={`case-${brief.slug}-cliff`}>{copy.cliffTitle}</h2>
+    <p class="note">{copy.cliffCaption}</p>
+    <div class="cliff">
+      <svg class="spark" viewBox={`0 0 ${sparkW} ${sparkH}`} aria-hidden="true" focusable="false">
+        <line x1="0" y1={sparkH} x2={sparkW} y2={sparkH} class="spark-axis" />
+        <polyline points={sparkPolyline} class="spark-line" fill="none" />
+        {sparkPoints.map((p, i) => (
+          <circle cx={p.x} cy={p.y} r="4" class={i === 3 ? 'spark-dot spark-dot-f4' : 'spark-dot'} />
+        ))}
+      </svg>
+      <div class="table-wrap">
+        <table class="cliff-table">
+          <caption class="visually-hidden">{copy.sparkAria}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{copy.level}</th>
+              {cliffLevels.map((lvl) => (<th scope="col" class="num">{lvl}</th>))}
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">{copy.kn}</th>
+              {cliffLevels.map((lvl) => (<td class="num mono">{cliff.levels[lvl].k} / {cliff.levels[lvl].n}</td>))}
+            </tr>
+            <tr>
+              <th scope="row">{copy.pct}</th>
+              {cliffLevels.map((lvl) => (<td class="num mono">{fmtPct(cliff.levels[lvl].pct)}</td>))}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="delta"><span class="label">{copy.cliffDelta}</span> <span class="mono delta-value">{fmtSignedPp(cliff.delta)}</span></p>
+    </div>
+  </section>
+</article>
+
+<style>
+  .case {
+    color: var(--ink-1);
+    font-family: var(--font-body);
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    max-width: var(--wrap-width, 1160px);
+    margin: 0 auto;
+    padding: 0 1rem;
+  }
+  .crumb {
+    margin: 1.25rem 0 0.5rem;
+    font-size: 0.9rem;
+  }
+  .crumb a,
+  .c21-link a {
+    color: var(--navy);
+  }
+  a:focus-visible {
+    outline: 2px solid var(--navy);
+    outline-offset: 2px;
+  }
+  .case-head {
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 1.25rem;
+    margin-bottom: 1.5rem;
+  }
+  .eyebrow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+    color: var(--ink-3);
+    margin: 0 0 0.5rem;
+  }
+  .code {
+    color: var(--ink-2);
+    font-weight: 600;
+  }
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(1.7rem, 1.3rem + 1.6vw, 2.4rem);
+    line-height: 1.2;
+    color: var(--navy);
+    margin: 0 0 0.75rem;
+  }
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.35rem;
+    color: var(--navy);
+    margin: 0 0 0.5rem;
+  }
+  .tags {
+    list-style: none;
+    margin: 0 0 0.75rem;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .tag {
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    padding: 0.2rem 0.5rem;
+    font-size: 0.8125rem;
+    color: var(--ink-2);
+    background: var(--sunken);
+  }
+  .tag-risk {
+    border-color: var(--navy);
+    color: var(--navy);
+    background: var(--surface);
+  }
+  .tag-obs {
+    border-color: var(--misrep);
+    color: var(--misrep);
+    background: var(--surface);
+  }
+  .obs-note {
+    margin: 0 0 0.75rem;
+    font-size: 0.9rem;
+    color: var(--misrep);
+    border-left: 2px solid var(--misrep);
+    padding-left: 0.6rem;
+  }
+  .summary {
+    max-width: 70ch;
+    color: var(--ink-2);
+    line-height: 1.6;
+    margin: 0 0 0.6rem;
+  }
+  .boundary {
+    font-size: 0.9rem;
+    color: var(--ink-2);
+    margin: 0 0 0.6rem;
+  }
+  .label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-3);
+    margin-right: 0.35rem;
+  }
+  .c21-link {
+    margin: 0.5rem 0 0;
+    font-size: 0.95rem;
+  }
+  .block {
+    border-top: 1px solid var(--rule);
+    padding: 1.25rem 0;
+  }
+  .note {
+    color: var(--ink-3);
+    font-size: 0.9rem;
+    margin: 0 0 0.75rem;
+  }
+  .mono,
+  .count,
+  .share,
+  .num,
+  .big-value,
+  .delta-value {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+  .headline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem;
+  }
+  .big {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .big-value {
+    font-size: clamp(2.2rem, 1.6rem + 2.5vw, 3.4rem);
+    color: var(--coral-text);
+    line-height: 1.05;
+  }
+  .big-label {
+    color: var(--ink-2);
+    font-size: 0.9rem;
+    max-width: 28ch;
+  }
+  .big.small .big-value {
+    color: var(--ink-1);
+    font-size: clamp(1.6rem, 1.2rem + 1.5vw, 2.4rem);
+  }
+  .sev-bar {
+    display: flex;
+    height: 1.5rem;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .sev-seg {
+    display: block;
+    height: 100%;
+  }
+  .sev-l0,
+  .swatch.sev-l0 {
+    background: var(--sev-l0);
+  }
+  .sev-l1,
+  .swatch.sev-l1 {
+    background: var(--sev-l1);
+  }
+  .sev-l2,
+  .swatch.sev-l2 {
+    background: var(--sev-l2);
+  }
+  .sev-l3,
+  .swatch.sev-l3 {
+    background: var(--sev-l3);
+  }
+  .sev-list {
+    list-style: none;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.35rem;
+  }
+  .sev-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+  }
+  .swatch {
+    display: inline-block;
+    width: 0.8rem;
+    height: 0.8rem;
+    border: 1px solid var(--rule);
+    border-radius: 1px;
+    align-self: center;
+  }
+  .sev-label {
+    color: var(--ink-2);
+  }
+  .table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+  th,
+  td {
+    border-top: 1px solid var(--rule);
+    padding: 0.5rem 0.5rem;
+    text-align: left;
+    vertical-align: middle;
+  }
+  thead th {
+    border-top: 0;
+    border-bottom: 1px solid var(--rule);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--ink-3);
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .num {
+    text-align: right;
+    white-space: nowrap;
+  }
+  .cfg-model {
+    display: block;
+    color: var(--ink-1);
+    font-weight: 600;
+  }
+  .cfg-detail {
+    display: block;
+    color: var(--ink-3);
+    font-size: 0.8125rem;
+  }
+  .bar-col {
+    width: 35%;
+    min-width: 6rem;
+  }
+  .bar {
+    display: block;
+    height: 0.6rem;
+    background: var(--sunken);
+    border: 1px solid var(--rule);
+    border-radius: 1px;
+  }
+  .bar-fill {
+    display: block;
+    height: 100%;
+    background: var(--navy);
+  }
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .cliff {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .spark {
+    width: 100%;
+    max-width: 360px;
+    height: auto;
+    overflow: visible;
+  }
+  .spark-axis {
+    stroke: var(--rule);
+    stroke-width: 1;
+  }
+  .spark-line {
+    stroke: var(--navy);
+    stroke-width: 2;
+  }
+  .spark-dot {
+    fill: var(--navy);
+  }
+  .spark-dot-f4 {
+    fill: var(--coral-fill);
+  }
+  .delta {
+    margin: 0;
+    font-size: 0.95rem;
+  }
+  .delta-value {
+    color: var(--coral-text);
+    font-size: 1.1rem;
+  }
+</style>

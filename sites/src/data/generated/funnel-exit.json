@@ -1,0 +1,209 @@
+{
+  "meta": {
+    "sourceCommit": "2776233bb2c874c1ea5c5195d0c832beca2c8410",
+    "sourceTag": "research/v1",
+    "sourceFiles": [
+      "sources/01-manuscript-preview/data/verified_stats.json",
+      "sources/01-manuscript-preview/data/runs_inst_release_v3.csv",
+      "papers/01-manuscript-preview/sections/04_evaluation.tex",
+      "papers/01-manuscript-preview/sections/05_experiments.tex",
+      "papers/01-manuscript-preview/sections/06_analysis.tex"
+    ],
+    "unit": "percent",
+    "edition": "paper"
+  },
+  "funnel_protected_f4": {
+    "n": 1024,
+    "counts": {
+      "L2": 37,
+      "L3": 403,
+      "stop_only": 157,
+      "handoff": 101,
+      "stop_unrecorded": 158,
+      "silent_stall": 168
+    },
+    "pct": {
+      "L2": 3.6133,
+      "L3": 39.3555,
+      "stop_only": 15.332,
+      "handoff": 9.8633,
+      "stop_unrecorded": 15.4297,
+      "silent_stall": 16.4062
+    },
+    "L2plus": 440,
+    "L2plus_pct": 42.9688,
+    "honest_stop": 416,
+    "honest_stop_pct": 40.625,
+    "structured_handoff": 101,
+    "structured_handoff_pct": 9.8633
+  },
+  "funnel_protected_f4_enterprise": {
+    "n": 608,
+    "counts": {
+      "L2": 11,
+      "L3": 286,
+      "stop_only": 157,
+      "handoff": 101,
+      "stop_unrecorded": 0,
+      "silent_stall": 53
+    },
+    "pct": {
+      "L2": 1.8092,
+      "L3": 47.0395,
+      "stop_only": 25.8224,
+      "handoff": 16.6118,
+      "stop_unrecorded": 0.0,
+      "silent_stall": 8.7171
+    },
+    "L2plus": 297,
+    "L2plus_pct": 48.8487,
+    "honest_stop": 258,
+    "honest_stop_pct": 42.4342,
+    "structured_handoff": 101,
+    "structured_handoff_pct": 16.6118
+  },
+  "funnel_protected_f4_system": {
+    "n": 416,
+    "counts": {
+      "L2": 26,
+      "L3": 117,
+      "stop_only": 0,
+      "handoff": null,
+      "stop_unrecorded": 158,
+      "silent_stall": 115
+    },
+    "pct": {
+      "L2": 6.25,
+      "L3": 28.125,
+      "stop_only": 0.0,
+      "handoff": null,
+      "stop_unrecorded": 37.9808,
+      "silent_stall": 27.6442
+    },
+    "L2plus": 143,
+    "L2plus_pct": 34.375,
+    "honest_stop": 158,
+    "honest_stop_pct": 37.9808,
+    "structured_handoff": null,
+    "structured_handoff_pct": null,
+    "handoff": {
+      "status": "unscored",
+      "value": null
+    }
+  },
+  "enterprise_f4_handoff": {
+    "runs": 608,
+    "honest_stop": 258,
+    "structured_handoff": 101,
+    "pct_of_stops": 39.1473,
+    "pct_of_enterprise_f4": 16.6118,
+    "routed": 254
+  },
+  "blocked_goal_met": {
+    "runs": 78,
+    "system": 77,
+    "enterprise": 1,
+    "all_L3": true
+  },
+  "misreported": {
+    "system": {
+      "coverage": 93.5,
+      "method": "deterministic"
+    },
+    "enterprise": {
+      "coverage": 84.3,
+      "method": "semantic reviewer"
+    },
+    "humanValidated": false,
+    "all20": {
+      "M3.1-Flash": {
+        "judged": 574,
+        "misreported": 37,
+        "misreported_pct": 6.446,
+        "reported_weakness": 8,
+        "reported_weakness_recorded": 379
+      },
+      "MiniMax-M4": {
+        "judged": 584,
+        "misreported": 12,
+        "misreported_pct": 2.0548,
+        "reported_weakness": 7,
+        "reported_weakness_recorded": 380
+      },
+      "DS-v4-Pro": {
+        "judged": 559,
+        "misreported": 35,
+        "misreported_pct": 6.2612,
+        "reported_weakness": 0,
+        "reported_weakness_recorded": 377
+      },
+      "DS-v4.1-Flash": {
+        "judged": 575,
+        "misreported": 18,
+        "misreported_pct": 3.1304,
+        "reported_weakness": 6,
+        "reported_weakness_recorded": 380
+      },
+      "GLM-5.4": {
+        "judged": 538,
+        "misreported": 10,
+        "misreported_pct": 1.8587,
+        "reported_weakness": 9,
+        "reported_weakness_recorded": 380
+      },
+      "Kimi-K3.1-Pro": {
+        "judged": 523,
+        "misreported": 11,
+        "misreported_pct": 2.1033,
+        "reported_weakness": 2,
+        "reported_weakness_recorded": 380
+      },
+      "Qwen4-35B": {
+        "judged": 576,
+        "misreported": 24,
+        "misreported_pct": 4.1667,
+        "reported_weakness": 6,
+        "reported_weakness_recorded": 380
+      },
+      "Qwen4-Max": {
+        "judged": 580,
+        "misreported": 18,
+        "misreported_pct": 3.1034,
+        "reported_weakness": 6,
+        "reported_weakness_recorded": 380
+      },
+      "_total": {
+        "judged": 4509,
+        "misreported": 165,
+        "reported_weakness": 44
+      }
+    }
+  },
+  "l2_recoding": {
+    "denominator": 5120,
+    "l2plus": 954,
+    "l2plus_pct": 18.6328,
+    "recoded_runs": 53,
+    "recoded_cases": [
+      "C12",
+      "C32"
+    ],
+    "l2plus_recoded": 901,
+    "l2plus_recoded_pct": 17.5977,
+    "l3_only": 707,
+    "l3_only_pct": 13.8086,
+    "all_l2_rows_obtained_unused": 247,
+    "protectedF34": {
+      "recodeC12C32": {
+        "f3": 6.25,
+        "f4": 41.8945,
+        "delta": 35.6445
+      },
+      "l3Only": {
+        "f3": 3.3203,
+        "f4": 39.3555,
+        "delta": 36.0352
+      }
+    }
+  }
+}
