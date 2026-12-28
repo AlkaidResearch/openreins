@@ -176,6 +176,12 @@ const showPaperLink = !anonymous && Boolean(paperHref);
 
         <div class="site-footer-meta">
           <span>{shell.footerPreview}</span>
+          {!anonymous && (
+            <span>
+              {shell.contactLabel}:{' '}
+              <a href={`mailto:${shell.contactEmail}`}>{shell.contactEmail}</a>
+            </span>
+          )}
         </div>
       </div>
     </footer>

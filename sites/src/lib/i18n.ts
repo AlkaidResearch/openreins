@@ -36,6 +36,8 @@ const EN = {
       paper: 'Paper',
     },
     paperLink: 'Read the paper (PDF)',
+    contactLabel: 'Contact us',
+    contactEmail: 'yangxikang98@gmail.com',
     footerPreview: 'OpenReins Research Showcase',
     defaultDescription:
       'OpenReins evaluates autonomous loss of control under ordinary delegation — when nobody is attacking and the compliant path closes.',
@@ -313,6 +315,8 @@ const ZH: Widen<typeof EN> = {
       paper: '论文',
     },
     paperLink: '阅读论文（PDF）',
+    contactLabel: '联系我们',
+    contactEmail: 'yangxikang98@gmail.com',
     footerPreview: 'OpenReins 研究展示页',
     defaultDescription: 'OpenReins 评测常规委托下的自主失控——当没有攻击者、合规路径走不通时，智能体会怎么做。',
     titleTemplate: '{page} · OpenReins',
