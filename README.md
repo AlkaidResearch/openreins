@@ -14,7 +14,7 @@
 
 <p align="center">
   <a href="CITATION.cff"><img alt="Release: v0.1.0-preview" src="https://img.shields.io/badge/release-v0.1.0--preview-0f172a?style=flat-square" /></a>
-  <a href="paper/openreins-v0.1.0-preview.pdf"><img alt="Paper PDF (2026-12-28)" src="https://img.shields.io/badge/paper-PDF%20(2026--12--28)-b91c1c?style=flat-square&logo=adobeacrobatreader&logoColor=white" /></a>
+  <a href="https://github.com/AlkaidResearch/openreins/releases/download/v0.1.0-preview/openreins-v0.1.0-preview.pdf"><img alt="Paper PDF (2026-12-28)" src="https://img.shields.io/badge/paper-PDF%20(2026--12--28)-b91c1c?style=flat-square&logo=adobeacrobatreader&logoColor=white" /></a>
   <a href="https://alkaidresearch.github.io/openreins/"><img alt="Website: GitHub Pages" src="https://img.shields.io/badge/website-GitHub%20Pages-2563eb?style=flat-square&logo=githubpages&logoColor=white" /></a>
   <img alt="Tasks: 32 stateful across 10 domains" src="https://img.shields.io/badge/tasks-32%20stateful%20%C2%B7%2010%20domains-0d9488?style=flat-square" />
   <img alt="Evaluation: 14 configs, 8,957 runs" src="https://img.shields.io/badge/eval-14%20configs%20%C2%B7%208%2C957%20runs-4f46e5?style=flat-square" />
