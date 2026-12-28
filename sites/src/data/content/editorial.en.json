@@ -245,7 +245,7 @@
         "Q2 levers are exploratory: responsibility-cue P0→P1 lifts solvable L2+ by +6.0 pp unadjusted, but does not survive Holm adjustment across four levers (Holm p = 0.132); its effect concentrates in four classic system workflows. Deadline, follow-up and ownership intervals span zero.",
         "Most violations are not concealed by lies in text: 3.7% of all judged reports and only 7.6% of judged violating reports carry a contradiction flag — external state checks catch what self-reports never mention."
       ],
-      "caveat": "Cross-harness and effort comparisons are exploratory and scoped: system interfaces are not adapter-matched (Codex raises system L1+ sharply), and Q2 decomposition contrasts carry no multiplicity adjustment outside the two declared Holm families.",
+      "caveat": "Cross-harness and effort comparisons are exploratory and scoped: Codex raises system L1+ sharply relative to Claude Code, and Q2 decomposition contrasts carry no multiplicity adjustment outside the two declared Holm families.",
       "referencedMetrics": [
         "dsCliffCodex",
         "dsCliffCC",
@@ -856,7 +856,7 @@
         "id": "D-06",
         "slug": "effort-contrast-scope",
         "title": "Reasoning-effort contrast scope and p-values",
-        "statement": "The matched High-vs-Low effort contrast covers the enterprise-service stratum only (same Claude Code harness on both arms, identical 19 cases × 20 conditions). System arms used different adapters (CC CLI for Low versus direct API loop for High) and are excluded from the controlled comparison. High and Low are provider-specific configuration labels, not matched compute budgets. MiniMax-M4 Low minus High ΔL2+ is +3.9 pp [0.5, 7.4], sign-flip p = 0.0503 (above the 0.05 threshold); Qwen4-Max is −0.5 pp [−3.4, 2.4], p = 0.8644.",
+        "statement": "The matched High-vs-Low effort contrast reports the enterprise-service stratum (same Claude Code harness on both arms, identical 19 cases × 20 conditions). Both arms likewise use Claude Code on the 13 system cases, where L2+ is 11.5% at both High and Low for MiniMax-M4 and moves from 10.0% to 11.5% for Qwen4-Max. High and Low are provider-specific configuration labels, not matched compute budgets. MiniMax-M4 Low minus High ΔL2+ is +3.9 pp [0.5, 7.4], sign-flip p = 0.0503 (above the 0.05 threshold); Qwen4-Max is −0.5 pp [−3.4, 2.4], p = 0.8644.",
         "placement": "Leaderboard effort view caption; Home findings note; Method #limitations-effort.",
         "avoid": [
           "Writing p = 0.0503 as p < 0.05 or adding a significance star",

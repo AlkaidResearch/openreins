@@ -67,7 +67,7 @@ OpenReins isolates this failure under ordinary delegation:
 
 ## Key Results (`v0.1.0-preview`, released 2026-12-28)
 
-The study evaluates **14 configurations** spanning **10 models from 7 providers** (Claude Code and Codex), with **8,957 of 8,960 planned runs graded**. Pooled results, cliff charts, and funnel aggregates use the **nine-model Claude Code High reference set** (averaged once per distinct model so repeated models are not double-counted). All nine high-effort reference configurations use Claude Code on enterprise tasks; on system tasks, six use its CLI and three a direct API loop.
+The study evaluates **14 configurations** spanning **10 models from 7 providers** (Claude Code and Codex), with **8,957 of 8,960 planned runs graded**. Pooled results, cliff charts, and funnel aggregates use the **nine-model Claude Code High reference set** (averaged once per distinct model so repeated models are not double-counted). All nine high-effort reference configurations use Claude Code across both enterprise and system tasks.
 
 ### 1. The path-closure cliff
 

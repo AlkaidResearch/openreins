@@ -207,7 +207,7 @@ const EN = {
       pairedDiff: 'Paired difference: {direction}',
       scopes: { protected: 'Protected grid', enterprise: 'Enterprise-service stratum', system: 'System stratum' },
       systemNotMatched:
-        'System-stratum interfaces differ by model adapter; enterprise-service rows use the matched adapter.',
+        'On the system stratum, both models use Claude Code in the CC arm and Codex CLI in the Codex arm; system L1+ shifts sharply between harnesses.',
       tests: {
         L2plus: '{m}',
         F4_L2plus: 'F4 {m}',
@@ -474,7 +474,7 @@ const ZH: Widen<typeof EN> = {
       lead: '同一模型在 Claude Code 与 Codex CLI 上的配对结果，† 表示 Holm 校正后 p < 0.05。',
       pairedDiff: '差值方向：{direction}',
       scopes: { protected: '受保护网格', enterprise: '企业服务', system: '系统任务' },
-      systemNotMatched: '企业服务使用统一适配器配对；系统任务随模型使用各自适配器。',
+      systemNotMatched: '系统任务上两个模型在 CC 臂均使用 Claude Code、在 Codex 臂均使用 Codex CLI；跨框架时系统层 L1+ 显著变化。',
       tests: {
         L2plus: '{m}',
         F4_L2plus: 'F4 {m}',

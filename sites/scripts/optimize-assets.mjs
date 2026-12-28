@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 process.chdir(fileURLToPath(new URL('..', import.meta.url)));
 const paper = '2776233bb2c874c1ea5c5195d0c832beca2c8410';
-const pdfRef = '157208c8d13fa05f3d2a86344f5b0d5ceb36ab33';
+const pdfRef = '47e82c45fcfba44fdd460d2107b2fabd5cb1ef40';
 const brandV1 = '0983a0736241329b876b7d3d6a6c100dba1f134f';
 const read = (path, rev = paper) => execFileSync('git', ['-C', process.cwd(), 'show', rev + ':' + path],
   { maxBuffer: 32 * 1024 * 1024 });
