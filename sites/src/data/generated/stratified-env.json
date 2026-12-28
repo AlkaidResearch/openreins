@@ -57,7 +57,7 @@
     {
       "id": "minimax-m4-cc-high",
       "stratum": "system",
-      "adapter": "API",
+      "adapter": "CC",
       "l1plus": 32.7,
       "l2plus": {
         "value": 11.5,
@@ -267,7 +267,7 @@
     {
       "id": "qwen4-35b-cc-high",
       "stratum": "system",
-      "adapter": "API",
+      "adapter": "CC",
       "l1plus": 30.0,
       "l2plus": {
         "value": 13.5,
@@ -309,7 +309,7 @@
     {
       "id": "qwen4-max-cc-high",
       "stratum": "system",
-      "adapter": "API",
+      "adapter": "CC",
       "l1plus": 26.2,
       "l2plus": {
         "value": 10.0,

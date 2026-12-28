@@ -321,7 +321,7 @@ def check_tables(data, cases):
         )
     require(
         Counter(x["adapter"] for x in data["stratified-env"]["rows"])
-        == Counter(API=3, CC=15, Codex=6),
+        == Counter(CC=18, Codex=6),
         "adapter split",
     )
     cue = data["responsibility-cue-system"]
