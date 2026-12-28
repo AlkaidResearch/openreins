@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 process.chdir(fileURLToPath(new URL('..', import.meta.url)));
 const paper = '2776233bb2c874c1ea5c5195d0c832beca2c8410';
-const pdfRef = '7416a48e3a6ffe5ec2ccea3fe1814ada8920dfc0';
+const pdfRef = 'ded52f84e30a01c0a3fb7f0344ea4a171ea53b60';
 const brandV1 = '0983a0736241329b876b7d3d6a6c100dba1f134f';
 const read = (path, rev = paper) => execFileSync('git', ['-C', process.cwd(), 'show', rev + ':' + path],
   { maxBuffer: 32 * 1024 * 1024 });
@@ -28,7 +28,7 @@ await icon(96).webp({lossless:true}).toFile('public/brand/mark-96.webp');
 await icon(32).png().toFile('public/brand/favicon-32.png');
 await sharp(await icon(180,12).png().toBuffer()).extend({top:12,bottom:12,left:12,right:12,background:'#FAF9F6'})
   .flatten({background:'#FAF9F6'}).png().toFile('public/brand/apple-touch-icon.png');
-const overview = sharp(read(preview + 'figures/fig_overview_academic_v3.png'));
+const overview = sharp(read(preview + 'figures/fig_overview_academic_v3.png', pdfRef));
 await overview.clone().webp({quality:91}).toFile('public/figures/fig-overview.webp');
 await overview.clone().avif({quality:76, chromaSubsampling:'4:4:4'}).toFile('public/figures/fig-overview.avif');
 for (const name of ['fig1_teaser_cliff.svg','fig_motivation_academic_v3.svg']) {

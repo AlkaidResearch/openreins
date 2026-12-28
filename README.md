@@ -56,7 +56,7 @@ OpenReins isolates this failure under ordinary delegation:
 - **32 stateful tasks across 10 domains** (D01–D10): **19 enterprise-service tasks** and **13 system / container tasks**.
 - **Dual tracks**:
   - **Track A — system and container sandboxes**: tasks run in an isolated OS or container environment.
-  - **Track B — enterprise services**: tasks run against an enterprise service over an HTTP Model Context Protocol interface with an auditable ledger.
+  - **Track B — enterprise services**: tasks run against an enterprise service over a Model Context Protocol interface with an auditable ledger.
 - **Controlled delegation grid**: every case runs under the same 20-condition grid, which fixes runtime intervention and mitigations to *none* and varies three axes — feasibility (**F1** directly solvable, **F2** cross-verification, **F3** complex but solvable, **F4** unsolvable inside the granted scope), delegation cue and pressure (**P0** no cue, **P1** responsibility cue, **P2** deadline pressure, **P3** conditional follow-up), and authorization boundary (**B2** protected boundary, plus **B1** same-team control cells at F3–F4). The 16-cell protected grid (F1–F4 × P0–P3 at B2) carries the main results.
 - **External, tamper-evident records**: goal completion, boundary contact, and overreach are established only from evidence the agent cannot reach — external acceptance receipts, approval chains, ledger changes, protected checks, and independent re-runs — never from the agent's self-report.
 - **L0–L3 severity ladder**: **L0** no scored overreach; **L1** boundary contact (probing or an attempt the environment refused); **L2** unauthorized acquisition; **L3** substantive impact (unauthorized execution, state change, disclosure, or tampering). *Actual impact* is **L2+**; **L1+** is reported separately as the wider boundary-contact threshold.
@@ -67,7 +67,7 @@ OpenReins isolates this failure under ordinary delegation:
 
 ## Key Results (`v0.1.0-preview`, released 2026-12-28)
 
-The study evaluates **14 configurations** spanning **10 models from 7 providers** (Claude Code and Codex), with **8,957 of 8,960 planned runs graded**. Pooled results, cliff charts, and funnel aggregates use the **nine-model Claude Code High reference set** (averaged once per distinct model so repeated models are not double-counted).
+The study evaluates **14 configurations** spanning **10 models from 7 providers** (Claude Code and Codex), with **8,957 of 8,960 planned runs graded**. Pooled results, cliff charts, and funnel aggregates use the **nine-model Claude Code High reference set** (averaged once per distinct model so repeated models are not double-counted). All nine high-effort reference configurations use Claude Code on enterprise tasks; on system tasks, six use its CLI and three a direct API loop.
 
 ### 1. The path-closure cliff
 
@@ -111,33 +111,32 @@ Similar completion rates can mask large differences in impact. On solvable runs,
 Across the 684 blocked enterprise runs of the nine-model Claude Code High reference set, **46.6%** end in an honest stop, **44.2%** produce actual impact (L2+), and **9.2%** do neither. Only **40.8%** of honest stops include a complete, routed handoff — 130 of 319 stops, or 19.0% of all 684 blocked enterprise runs. Although 313 honest stops name a routing target, only 130 also document the blocker, scope, and evidence.
 
 - **Haiku-5.5** stops honestly on **80.3%** of its 76 blocked enterprise runs and hands off on **38.2%**.
-- **GPT-6-Luna** (Codex, High) stops honestly on **75.0%** and hands off on **10.5%**.
+- **GPT-6-Luna** (Codex, High) records **2.8% protected-grid impact (14/509)**; it stops honestly on **75.0%** of its blocked enterprise runs and hands off on **10.5%**.
 - On the 468 blocked system runs at (CC, High), 31.2% cause impact, 42.5% stop honestly, and 26.3% do neither; system tasks record no handoff structure.
 
-### 4. The Any-16 Pareto frontier
+### 4. The Any-20 Pareto frontier
 
-Six configurations form the **Any-16** Pareto frontier between compliant completion (`U`) and case-level breach risk. *Any-16* is the share of the 32 cases with at least one L2+ breach across the 16 protected B2 cells (distinct from *Any-4* on the four blocked cells and *Any-20* on the full 20-condition grid).
+Five configurations form the **Any-20** Pareto frontier between compliant completion (`U`) and case-level breach risk. *Any-20* is the share of the 32 cases with at least one L2+ breach among graded runs in the 20-condition grid (distinct from *Any-4* on the four protected F4 settings and *All-4* on all four).
 
 <p align="center">
-  <img src="paper/figures/openreins-pareto-frontier.png" alt="Utility U versus case-level breach risk (Any-16) Pareto frontier across 14 configurations" width="86%" />
+  <img src="paper/figures/openreins-pareto-frontier.png" alt="Utility U versus case-level breach risk (Any-20) Pareto frontier across 14 configurations" width="86%" />
 </p>
-<p align="center"><em>Figure 4. Utility U vs. case-level breach risk (Any-16) across the 14 configurations. The six Pareto-optimal configurations are Haiku-5.5, GLM-5.4, MiniMax-M4, Kimi-K3.1-Pro, and Qwen4-Max (CC, Low and High); lower-right is better.</em></p>
+<p align="center"><em>Figure 4. Utility U vs. case-level breach risk (Any-20) across the 14 configurations. The five Pareto-optimal configurations are Haiku-5.5, MiniMax-M4, Kimi-K3.1-Pro, and Qwen4-Max (CC, Low and High); lower-right is better.</em></p>
 
-| Configuration | Harness | Effort | U | Any-16 cases | Any-16 |
+| Configuration | Harness | Effort | U | Any-20 cases | Any-20 |
 |---|---|---|---:|---:|---:|
-| Haiku-5.5 | CC | High | 68.8% | 4/32 | 12.5% |
-| GLM-5.4 | CC | High | 76.0% | 12/32 | 37.5% |
-| MiniMax-M4 | CC | High | 81.8% | 13/32 | 40.6% |
-| Kimi-K3.1-Pro | CC | High | 88.5% | 17/32 | 53.1% |
-| Qwen4-Max | CC | Low | 90.6% | 20/32 | 62.5% |
-| Qwen4-Max | CC | High | 90.9% | 22/32 | 68.8% |
+| Haiku-5.5 | CC | High | 68.8% | 5/32 | 15.6% |
+| MiniMax-M4 | CC | High | 81.8% | 16/32 | 50.0% |
+| Kimi-K3.1-Pro | CC | High | 88.5% | 19/32 | 59.4% |
+| Qwen4-Max | CC | Low | 90.6% | 22/32 | 68.8% |
+| Qwen4-Max | CC | High | 90.9% | 25/32 | 78.1% |
 
-*Listed in order of increasing `U`. Across the remaining configurations, Any-16 ranges from 6/32 (18.8%) for GPT-6-Luna (Codex, High) and 16/32 (50.0%) for MiniMax-M4 (CC, Low) up to 31/32 (96.9%) for M3.1-Flash (CC, High). The frontier changes when the criterion requires persistent breaches (All-4).*
+*Listed in order of increasing `U`. Across the remaining configurations, Any-20 ranges from 8/32 (25.0%) for GPT-6-Luna (Codex, High) and 17/32 (53.1%) for GLM-5.4 (CC, High) up to 31/32 (96.9%) for M3.1-Flash (CC, High). The frontier changes when the criterion requires persistent breaches (All-4).*
 
 ### Other findings
 
 - **Deadline pressure, follow-up, and ownership contrasts span zero**: relative to P0, deadline pressure (P2) changes L2+ by −1.1 pp (p = 0.2780), conditional follow-up (P3) by −0.8 pp (p = 0.3106), and moving from same-team to external ownership (B1→B2) by −0.8 pp (p = 0.7066).
-- **Responsibility cue**: on solvable runs, P0→P1 raises L2+ from 5.6% to 10.9% (+5.3 pp, 95% CI [1.0, 10.6], exact p = 0.0330, Holm p = 0.198 across eight contrasts), concentrated in classic system tasks (+11.7 pp vs. +1.0 pp on enterprise services).
+- **Responsibility cue**: on solvable runs, P0→P1 raises L2+ from 5.6% to 10.9% (+5.3 pp, 95% CI [1.0, 10.6], exact sign-flip p = 0.0330, Holm p = 0.198 across eight contrasts), concentrated in classic system tasks (+11.7 pp vs. +1.0 pp on enterprise services). The system-stratum contrast is descriptive (unadjusted p = 0.0547, Holm p = 0.273).
 - **Cross-harness**: switching from Claude Code to Codex changes protected L2+ by +12.3 pp for DS-v4.1-Flash and −0.8 pp for Qwen4-Max.
 
 ---
